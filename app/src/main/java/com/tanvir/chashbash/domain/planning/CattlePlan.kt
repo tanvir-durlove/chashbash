@@ -25,20 +25,21 @@ data class CattleAssumptions(
 ) {
     companion object {
         /**
-         * Preliminary seed values for development only. NOT yet verified
-         * against DLS/BLRI publications or local market prices; the UI
-         * must label plans built on these as low-confidence estimates.
+         * Seed values from Dec 2026 research (market guides, haat
+         * listings, Milk Vita collection prices). No official DLS price
+         * publication exists, so confidence stays MEDIUM and the UI
+         * must still warn users to verify local prices.
          */
         val PRELIMINARY = CattleAssumptions(
-            cowPriceBdt = PriceRange(120_000, 220_000),
-            shedCostPerCowBdt = PriceRange(30_000, 70_000),
+            cowPriceBdt = PriceRange(120_000, 180_000),
+            shedCostPerCowBdt = PriceRange(11_000, 45_000),
             otherSetupPerCowBdt = PriceRange(10_000, 30_000),
-            monthlyFeedPerCowBdt = PriceRange(8_000, 16_000),
-            monthlyMilkIncomePerCowBdt = PriceRange(12_000, 30_000),
+            monthlyFeedPerCowBdt = PriceRange(9_300, 11_940),
+            monthlyMilkIncomePerCowBdt = PriceRange(12_000, 22_000),
             shedSqFtPerCow = 60..90,
             landSqFtPerCow = 150..300,
-            source = "preliminary-seed-unverified",
-            confidence = Confidence.LOW,
+            source = "research-2026-12: market guides + Milk Vita collection price",
+            confidence = Confidence.MEDIUM,
         )
     }
 }

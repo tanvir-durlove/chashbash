@@ -33,4 +33,7 @@
     <string name="result_land_size">প্রয়োজনীয় জমি</string>
     <string name="unit_sqft">বর্গফুট</string>
     <string name="planning_confidence_warning">এটি প্রাথমিক ধারণা — দামগুলো এখনো যাচাই বাকি। সিদ্ধান্তের আগে নিজের এলাকায় দাম যাচাই করুন।</string>
+    <string name="planning_save">পরিকল্পনা save করুন</string>
+    <string name="planning_saved">Save হয়েছে। হোমে "আমার পরিকল্পনা"-তে দেখুন।</string>
+    <string name="home_plan_summary">%1$d–%2$dটি গরু · শুরুর খরচ ৳%3$s–৳%4$s</string>
 </resources>

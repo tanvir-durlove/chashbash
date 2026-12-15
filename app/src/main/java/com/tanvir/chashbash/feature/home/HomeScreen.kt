@@ -11,10 +11,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
+import com.tanvir.chashbash.data.SavedPlanStore
+import java.text.NumberFormat
+import java.util.Locale
 import com.tanvir.chashbash.ui.theme.ChashbashTheme
 
 @Composable
@@ -50,12 +55,37 @@ fun HomeScreen(
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(top = 32.dp, bottom = 12.dp),
         )
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = stringResource(R.string.home_no_plans),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(16.dp),
-            )
+        val context = LocalContext.current
+        val savedPlans = remember { SavedPlanStore(context).load() }
+        if (savedPlans.isEmpty()) {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(R.string.home_no_plans),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(16.dp),
+                )
+            }
+        } else {
+            val format = NumberFormat.getNumberInstance(Locale.US)
+            savedPlans.forEach { plan ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.home_plan_summary,
+                            plan.cattleCountMin,
+                            plan.cattleCountMax,
+                            format.format(plan.setupCostMinBdt),
+                            format.format(plan.setupCostMaxBdt),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                }
+            }
         }
     }
 }
