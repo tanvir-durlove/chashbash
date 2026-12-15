@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+tone_instructions: >
+  Be direct and specific. Prioritize security, correctness, data accuracy, and
+  Android performance over style. This is a public repository: flag any secret,
+  credential, signing key, or personal data immediately.
+reviews:
+  profile: assertive
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  sequence_diagrams: true
+  changed_files_summary: true
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: "**/*.kt"
+      instructions: >
+        Review Kotlin/Jetpack Compose code for correctness, state handling,
+        recomposition and performance issues, null safety, coroutine misuse,
+        and accessibility. The app UI is Bangla-first with an English option;
+        flag hard-coded user-facing strings that should be localized.
+    - path: "**/data/**"
+      instructions: >
+        This app gives farming planning and cost estimates to new entrepreneurs
+        in Bangladesh. Flag any calculation that presents an estimate as exact,
+        missing range/assumption/source/date/confidence metadata, or unsafe
+        livestock or crop disease advice. Disease features are triage only:
+        no diagnosis and no medicine doses.
+    - path: ".github/workflows/**"
+      instructions: >
+        Review GitHub Actions workflows for security: least-privilege
+        permissions, pinned actions where practical, and no secrets echoed
+        to logs. This repository is public.
+chat:
+  auto_reply: true
