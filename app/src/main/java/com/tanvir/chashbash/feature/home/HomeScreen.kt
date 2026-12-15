@@ -18,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.data.SavedPlanStore
+import com.tanvir.chashbash.ui.FieldHorizon
 import java.text.NumberFormat
 import java.util.Locale
 import com.tanvir.chashbash.ui.theme.ChashbashTheme
@@ -33,6 +34,7 @@ fun HomeScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.Top,
     ) {
+        FieldHorizon()
         Text(
             text = stringResource(R.string.app_name),
             style = MaterialTheme.typography.headlineLarge,
