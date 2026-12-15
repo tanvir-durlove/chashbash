@@ -71,4 +71,8 @@
     <string name="help_first_steps_title">নিরাপদ প্রথম পদক্ষেপ</string>
     <string name="help_first_steps">অসুস্থ গরুকে আলাদা রাখুন, পরিষ্কার পানি দিন, লক্ষণ লিখে রাখুন, উপজেলা প্রাণিসম্পদ অফিস বা পশুচিকিৎসকের সঙ্গে যোগাযোগ করুন। নিজে থেকে অ্যান্টিবায়োটিক বা ওষুধের ডোজ দেবেন না।</string>
     <string name="help_disclaimer">এই অ্যাপ রোগ নির্ণয় করে না এবং ওষুধের পরামর্শ দেয় না। জরুরি অবস্থায় পশুচিকিৎসকের সাহায্য নিন।</string>
+    <string name="planning_own_prices">নিজের এলাকার দাম জানা থাকলে দিন (ঐচ্ছিক)</string>
+    <string name="planning_own_cow_price">একটি গরুর দাম (টাকা)</string>
+    <string name="planning_own_feed">গরুপ্রতি মাসিক খাবার খরচ (টাকা)</string>
+    <string name="planning_own_prices_used">আপনার দেওয়া দাম দিয়ে হিসাব করা হয়েছে।</string>
 </resources>
