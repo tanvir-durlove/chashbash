@@ -3,7 +3,10 @@ package com.tanvir.chashbash.feature.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,18 +17,16 @@ import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.ui.theme.ChashbashTheme
 
-/**
- * Placeholder home/onboarding screen for the initial scaffold.
- * Planning, training, tracking and disease-triage features will be
- * added under their own feature packages.
- */
 @Composable
-fun HomeScreen(modifier: Modifier = Modifier) {
+fun HomeScreen(
+    onStartPlanning: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.Top,
     ) {
         Text(
             text = stringResource(R.string.app_name),
@@ -36,11 +37,26 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(top = 12.dp),
         )
+        Button(
+            onClick = onStartPlanning,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 32.dp),
+        ) {
+            Text(text = stringResource(R.string.home_start_cattle_plan))
+        }
         Text(
-            text = stringResource(R.string.home_coming_soon),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = 24.dp),
+            text = stringResource(R.string.home_my_plans),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(top = 32.dp, bottom = 12.dp),
         )
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = stringResource(R.string.home_no_plans),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(16.dp),
+            )
+        }
     }
 }
 
