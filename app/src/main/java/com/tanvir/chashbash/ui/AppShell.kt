@@ -21,7 +21,7 @@ import com.tanvir.chashbash.R
 import com.tanvir.chashbash.feature.disease.HelpScreen
 import com.tanvir.chashbash.feature.home.HomeScreen
 import com.tanvir.chashbash.feature.onboarding.OnboardingScreen
-import com.tanvir.chashbash.feature.planning.CattlePlanningScreen
+import com.tanvir.chashbash.feature.planning.PlanningScreen
 import com.tanvir.chashbash.feature.tracking.TasksScreen
 import com.tanvir.chashbash.feature.training.TrainingScreen
 
@@ -94,7 +94,7 @@ fun AppShell(modifier: Modifier = Modifier) {
         ) {
             when (tab) {
                 AppTab.HOME -> HomeScreen(onStartPlanning = { tab = AppTab.PLANNING })
-                AppTab.PLANNING -> CattlePlanningScreen()
+                AppTab.PLANNING -> PlanningScreen()
                 AppTab.TRAINING -> TrainingScreen()
                 AppTab.TASKS -> TasksScreen()
                 AppTab.HELP -> HelpScreen()
