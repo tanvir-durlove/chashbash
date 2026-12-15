@@ -35,8 +35,8 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;37.0.0" || true
 
-      - name: Lint, unit tests and debug APK
-        run: gradle lintDebug testDebugUnitTest assembleDebug --stacktrace
+      - name: Lint, unit tests, debug and release APK
+        run: gradle lintDebug testDebugUnitTest assembleDebug assembleRelease --stacktrace
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
