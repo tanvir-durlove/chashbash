@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.feature.home.HomeScreen
+import com.tanvir.chashbash.feature.planning.CattlePlanningScreen
 
 enum class AppTab { HOME, PLANNING, TRAINING, TRACKING }
 
@@ -65,7 +66,7 @@ fun AppShell(modifier: Modifier = Modifier) {
         ) {
             when (tab) {
                 AppTab.HOME -> HomeScreen(onStartPlanning = { tab = AppTab.PLANNING })
-                AppTab.PLANNING -> PlaceholderScreen(R.string.planning_coming_soon)
+                AppTab.PLANNING -> CattlePlanningScreen()
                 AppTab.TRAINING -> PlaceholderScreen(R.string.training_coming_soon)
                 AppTab.TRACKING -> PlaceholderScreen(R.string.tracking_coming_soon)
             }

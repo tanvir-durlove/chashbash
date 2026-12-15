@@ -13,4 +13,24 @@
     <string name="planning_coming_soon">Cattle farm planning is coming soon.</string>
     <string name="training_coming_soon">Visual training is coming soon.</string>
     <string name="tracking_coming_soon">Progress tracking is coming soon.</string>
+    <string name="planning_title">Cattle farm planning</string>
+    <string name="planning_mode_budget">By budget</string>
+    <string name="planning_mode_count">By cattle count</string>
+    <string name="planning_budget_label">Your budget (BDT)</string>
+    <string name="planning_count_label">How many cattle to start with?</string>
+    <string name="purpose_dairy">Dairy</string>
+    <string name="purpose_fattening">Fattening</string>
+    <string name="purpose_both">Both</string>
+    <string name="planning_calculate">See plan</string>
+    <string name="planning_input_error">Enter a valid number.</string>
+    <string name="planning_not_feasible">Starting safely on this budget is difficult. Consider a larger budget or starting smaller.</string>
+    <string name="result_cattle_count">Cattle count</string>
+    <string name="result_setup_cost">Total setup cost</string>
+    <string name="result_monthly_feed">Monthly feed cost</string>
+    <string name="result_working_capital">Keep aside (3 months of feed)</string>
+    <string name="result_milk_income">Possible monthly milk income</string>
+    <string name="result_shed_size">Shed size</string>
+    <string name="result_land_size">Land needed</string>
+    <string name="unit_sqft">sq ft</string>
+    <string name="planning_confidence_warning">Preliminary estimate — prices are not yet verified. Check local prices before deciding.</string>
 </resources>

@@ -1,0 +1,198 @@
+package com.tanvir.chashbash.feature.planning
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.tanvir.chashbash.R
+import com.tanvir.chashbash.domain.model.PriceRange
+import com.tanvir.chashbash.domain.planning.CattlePlanCalculator
+import com.tanvir.chashbash.domain.planning.CattlePlanInput
+import com.tanvir.chashbash.domain.planning.CattlePlanResult
+import com.tanvir.chashbash.domain.planning.CattlePurpose
+import java.text.NumberFormat
+import java.util.Locale
+
+private enum class PlanMode { BUDGET, COUNT }
+
+@Composable
+fun CattlePlanningScreen(modifier: Modifier = Modifier) {
+    var mode by rememberSaveable { mutableStateOf(PlanMode.BUDGET) }
+    var amountText by rememberSaveable { mutableStateOf("") }
+    var purpose by rememberSaveable { mutableStateOf(CattlePurpose.DAIRY) }
+    var result by remember { mutableStateOf<CattlePlanResult?>(null) }
+    var showError by rememberSaveable { mutableStateOf(false) }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.planning_title),
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = mode == PlanMode.BUDGET,
+                onClick = { mode = PlanMode.BUDGET },
+                label = { Text(stringResource(R.string.planning_mode_budget)) },
+            )
+            FilterChip(
+                selected = mode == PlanMode.COUNT,
+                onClick = { mode = PlanMode.COUNT },
+                label = { Text(stringResource(R.string.planning_mode_count)) },
+            )
+        }
+        OutlinedTextField(
+            value = amountText,
+            onValueChange = { amountText = it.filter { ch -> ch.isDigit() } },
+            label = {
+                Text(
+                    stringResource(
+                        if (mode == PlanMode.BUDGET) {
+                            R.string.planning_budget_label
+                        } else {
+                            R.string.planning_count_label
+                        },
+                    ),
+                )
+            },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = purpose == CattlePurpose.DAIRY,
+                onClick = { purpose = CattlePurpose.DAIRY },
+                label = { Text(stringResource(R.string.purpose_dairy)) },
+            )
+            FilterChip(
+                selected = purpose == CattlePurpose.FATTENING,
+                onClick = { purpose = CattlePurpose.FATTENING },
+                label = { Text(stringResource(R.string.purpose_fattening)) },
+            )
+            FilterChip(
+                selected = purpose == CattlePurpose.BOTH,
+                onClick = { purpose = CattlePurpose.BOTH },
+                label = { Text(stringResource(R.string.purpose_both)) },
+            )
+        }
+        Button(
+            onClick = {
+                val amount = amountText.toLongOrNull()
+                if (amount == null || amount <= 0) {
+                    showError = true
+                    result = null
+                } else {
+                    showError = false
+                    result = CattlePlanCalculator.calculate(
+                        if (mode == PlanMode.BUDGET) {
+                            CattlePlanInput(budgetBdt = amount, purpose = purpose)
+                        } else {
+                            CattlePlanInput(cattleCount = amount.toInt(), purpose = purpose)
+                        },
+                    )
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(text = stringResource(R.string.planning_calculate))
+        }
+        if (showError) {
+            Text(
+                text = stringResource(R.string.planning_input_error),
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        result?.let { PlanResultCard(it) }
+    }
+}
+
+@Composable
+private fun PlanResultCard(result: CattlePlanResult) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (!result.feasible) {
+                Text(
+                    text = stringResource(R.string.planning_not_feasible),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            ResultRow(
+                stringResource(R.string.result_cattle_count),
+                "${result.cattleCountRange.first}–${result.cattleCountRange.last}",
+            )
+            ResultRow(
+                stringResource(R.string.result_setup_cost),
+                formatRange(result.totalSetupCostBdt),
+            )
+            ResultRow(
+                stringResource(R.string.result_monthly_feed),
+                formatRange(result.monthlyFeedCostBdt),
+            )
+            ResultRow(
+                stringResource(R.string.result_working_capital),
+                formatRange(result.workingCapitalBdt),
+            )
+            result.monthlyMilkIncomeBdt?.let {
+                ResultRow(stringResource(R.string.result_milk_income), formatRange(it))
+            }
+            ResultRow(
+                stringResource(R.string.result_shed_size),
+                "${result.shedSqFt.first}–${result.shedSqFt.last} " +
+                    stringResource(R.string.unit_sqft),
+            )
+            ResultRow(
+                stringResource(R.string.result_land_size),
+                "${result.landSqFt.first}–${result.landSqFt.last} " +
+                    stringResource(R.string.unit_sqft),
+            )
+            Text(
+                text = stringResource(R.string.planning_confidence_warning),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ResultRow(label: String, value: String) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(text = label, style = MaterialTheme.typography.bodyMedium)
+        Text(text = value, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+private fun formatRange(range: PriceRange): String {
+    val format = NumberFormat.getNumberInstance(Locale.US)
+    return "৳${format.format(range.minBdt)}–৳${format.format(range.maxBdt)}"
+}

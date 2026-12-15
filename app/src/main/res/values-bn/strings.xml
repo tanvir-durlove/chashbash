@@ -13,4 +13,24 @@
     <string name="planning_coming_soon">গরুর খামার পরিকল্পনা শীঘ্রই আসছে।</string>
     <string name="training_coming_soon">ভিজ্যুয়াল প্রশিক্ষণ শীঘ্রই আসছে।</string>
     <string name="tracking_coming_soon">অগ্রগতি ট্র্যাকিং শীঘ্রই আসছে।</string>
+    <string name="planning_title">গরুর খামার পরিকল্পনা</string>
+    <string name="planning_mode_budget">বাজেট দিয়ে</string>
+    <string name="planning_mode_count">গরুর সংখ্যা দিয়ে</string>
+    <string name="planning_budget_label">আপনার বাজেট (টাকা)</string>
+    <string name="planning_count_label">কয়টি গরু দিয়ে শুরু করতে চান?</string>
+    <string name="purpose_dairy">দুধ</string>
+    <string name="purpose_fattening">মোটাতাজাকরণ</string>
+    <string name="purpose_both">দুটোই</string>
+    <string name="planning_calculate">পরিকল্পনা দেখুন</string>
+    <string name="planning_input_error">সঠিক সংখ্যা দিন।</string>
+    <string name="planning_not_feasible">এই বাজেটে নিরাপদভাবে শুরু করা কঠিন। বাজেট বাড়ানো বা ছোট করে শুরু করার কথা ভাবুন।</string>
+    <string name="result_cattle_count">গরুর সংখ্যা</string>
+    <string name="result_setup_cost">শুরুর মোট খরচ</string>
+    <string name="result_monthly_feed">মাসিক খাবার খরচ</string>
+    <string name="result_working_capital">আলাদা রাখুন (৩ মাসের খাবার)</string>
+    <string name="result_milk_income">মাসিক দুধের সম্ভাব্য আয়</string>
+    <string name="result_shed_size">শেডের আকার</string>
+    <string name="result_land_size">প্রয়োজনীয় জমি</string>
+    <string name="unit_sqft">বর্গফুট</string>
+    <string name="planning_confidence_warning">এটি প্রাথমিক ধারণা — দামগুলো এখনো যাচাই বাকি। সিদ্ধান্তের আগে নিজের এলাকায় দাম যাচাই করুন।</string>
 </resources>
