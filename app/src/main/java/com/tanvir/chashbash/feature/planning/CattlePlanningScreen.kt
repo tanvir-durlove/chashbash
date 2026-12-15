@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.data.SavedPlanStore
 import com.tanvir.chashbash.domain.model.PriceRange
+import com.tanvir.chashbash.domain.planning.CattleAssumptions
 import com.tanvir.chashbash.domain.planning.CattlePlanCalculator
 import com.tanvir.chashbash.domain.planning.CattlePlanInput
 import com.tanvir.chashbash.domain.planning.CattlePlanResult
@@ -44,6 +45,9 @@ fun CattlePlanningScreen(modifier: Modifier = Modifier) {
     var amountText by rememberSaveable { mutableStateOf("") }
     var purpose by rememberSaveable { mutableStateOf(CattlePurpose.DAIRY) }
     var result by remember { mutableStateOf<CattlePlanResult?>(null) }
+    var ownCowPriceText by rememberSaveable { mutableStateOf("") }
+    var ownFeedText by rememberSaveable { mutableStateOf("") }
+    var usedOwnPrices by rememberSaveable { mutableStateOf(false) }
     var showError by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -104,6 +108,26 @@ fun CattlePlanningScreen(modifier: Modifier = Modifier) {
                 label = { Text(stringResource(R.string.purpose_both)) },
             )
         }
+        Text(
+            text = stringResource(R.string.planning_own_prices),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        OutlinedTextField(
+            value = ownCowPriceText,
+            onValueChange = { ownCowPriceText = it.filter { ch -> ch.isDigit() } },
+            label = { Text(stringResource(R.string.planning_own_cow_price)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = ownFeedText,
+            onValueChange = { ownFeedText = it.filter { ch -> ch.isDigit() } },
+            label = { Text(stringResource(R.string.planning_own_feed)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
         Button(
             onClick = {
                 val amount = amountText.toLongOrNull()
@@ -112,12 +136,23 @@ fun CattlePlanningScreen(modifier: Modifier = Modifier) {
                     result = null
                 } else {
                     showError = false
+                    val base = CattleAssumptions.PRELIMINARY
+                    val ownCow = ownCowPriceText.toLongOrNull()?.takeIf { it > 0 }
+                    val ownFeed = ownFeedText.toLongOrNull()?.takeIf { it > 0 }
+                    usedOwnPrices = ownCow != null || ownFeed != null
+                    val assumptions = base.copy(
+                        cowPriceBdt = ownCow?.let { PriceRange(it, it) } ?: base.cowPriceBdt,
+                        monthlyFeedPerCowBdt = ownFeed?.let { PriceRange(it, it) }
+                            ?: base.monthlyFeedPerCowBdt,
+                        source = if (usedOwnPrices) "user-provided" else base.source,
+                    )
                     result = CattlePlanCalculator.calculate(
                         if (mode == PlanMode.BUDGET) {
                             CattlePlanInput(budgetBdt = amount, purpose = purpose)
                         } else {
                             CattlePlanInput(cattleCount = amount.toInt(), purpose = purpose)
                         },
+                        assumptions,
                     )
                 }
             },
@@ -133,6 +168,12 @@ fun CattlePlanningScreen(modifier: Modifier = Modifier) {
         }
         result?.let { plan ->
             PlanResultCard(plan)
+            if (usedOwnPrices) {
+                Text(
+                    text = stringResource(R.string.planning_own_prices_used),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             val context = LocalContext.current
             var saved by remember { mutableStateOf(false) }
             Button(

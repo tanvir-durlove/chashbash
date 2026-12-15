@@ -71,4 +71,8 @@
     <string name="help_first_steps_title">Safe first steps</string>
     <string name="help_first_steps">Isolate the sick animal, give clean water, note symptoms, contact the upazila livestock office or a veterinarian. Do not give antibiotics or medicine doses yourself.</string>
     <string name="help_disclaimer">This app does not diagnose disease or advise medicine. In an emergency, get veterinary help.</string>
+    <string name="planning_own_prices">Your local prices, if known (optional)</string>
+    <string name="planning_own_cow_price">Price of one cow (BDT)</string>
+    <string name="planning_own_feed">Monthly feed cost per cow (BDT)</string>
+    <string name="planning_own_prices_used">Calculated with your own prices.</string>
 </resources>
