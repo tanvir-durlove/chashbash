@@ -21,6 +21,11 @@ These rules apply from the start, not as a later cleanup.
   caught in the PR, not at launch.
 - No secrets in the repo (public): signing keys, `google-services.json`,
   service accounts go to GitHub Secrets / secure storage only.
+- Always latest stable: before adding or upgrading any library, plugin,
+  or tool, verify the current stable version and that it is not
+  deprecated (e.g. R8 is the shrinker; the standalone ProGuard tool is
+  deprecated and must not be introduced). Prefer the current standard
+  API over legacy ones, and note the verified version in the PR.
 - Dependencies only via `gradle/libs.versions.toml`; prefer official
   AndroidX/Google libraries; check license before adding anything.
 
