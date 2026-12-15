@@ -1,0 +1,215 @@
+package com.tanvir.chashbash.feature.planning
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.tanvir.chashbash.R
+import com.tanvir.chashbash.domain.planning.CropPlanInput
+import com.tanvir.chashbash.domain.planning.CropRecommendation
+import com.tanvir.chashbash.domain.planning.CropRecommender
+import com.tanvir.chashbash.domain.planning.SoilType
+import com.tanvir.chashbash.domain.planning.WaterAccess
+import java.text.NumberFormat
+import java.util.Calendar
+import java.util.Locale
+
+@Composable
+fun CropPlanningScreen(modifier: Modifier = Modifier) {
+    var landText by rememberSaveable { mutableStateOf("") }
+    var budgetText by rememberSaveable { mutableStateOf("") }
+    var soil by rememberSaveable { mutableStateOf(SoilType.LOAM) }
+    var water by rememberSaveable { mutableStateOf(WaterAccess.RENTED_IRRIGATION) }
+    var marketNear by rememberSaveable { mutableStateOf(true) }
+    var results by remember { mutableStateOf<List<CropRecommendation>>(emptyList()) }
+    var showError by rememberSaveable { mutableStateOf(false) }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.crop_title),
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        OutlinedTextField(
+            value = landText,
+            onValueChange = { landText = it.filter { ch -> ch.isDigit() || ch == '.' } },
+            label = { Text(stringResource(R.string.crop_land_label)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = budgetText,
+            onValueChange = { budgetText = it.filter { ch -> ch.isDigit() } },
+            label = { Text(stringResource(R.string.crop_budget_label)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = stringResource(R.string.crop_soil_label),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SoilChip(SoilType.LOAM, R.string.soil_loam, soil) { soil = it }
+            SoilChip(SoilType.SANDY_LOAM, R.string.soil_sandy_loam, soil) { soil = it }
+            SoilChip(SoilType.CLAY_LOAM, R.string.soil_clay_loam, soil) { soil = it }
+            SoilChip(SoilType.CLAY, R.string.soil_clay, soil) { soil = it }
+        }
+        Text(
+            text = stringResource(R.string.crop_water_label),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = water == WaterAccess.OWN_PUMP,
+                onClick = { water = WaterAccess.OWN_PUMP },
+                label = { Text(stringResource(R.string.water_own_pump)) },
+            )
+            FilterChip(
+                selected = water == WaterAccess.RENTED_IRRIGATION,
+                onClick = { water = WaterAccess.RENTED_IRRIGATION },
+                label = { Text(stringResource(R.string.water_rented)) },
+            )
+            FilterChip(
+                selected = water == WaterAccess.RAIN_ONLY,
+                onClick = { water = WaterAccess.RAIN_ONLY },
+                label = { Text(stringResource(R.string.water_rain)) },
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = marketNear,
+                onClick = { marketNear = true },
+                label = { Text(stringResource(R.string.crop_market_near)) },
+            )
+            FilterChip(
+                selected = !marketNear,
+                onClick = { marketNear = false },
+                label = { Text(stringResource(R.string.crop_market_far)) },
+            )
+        }
+        Button(
+            onClick = {
+                val land = landText.toDoubleOrNull()
+                if (land == null || land <= 0) {
+                    showError = true
+                    results = emptyList()
+                } else {
+                    showError = false
+                    results = CropRecommender.recommend(
+                        CropPlanInput(
+                            landBigha = land,
+                            budgetBdt = budgetText.toLongOrNull()?.takeIf { it > 0 },
+                            soil = soil,
+                            water = water,
+                            month = Calendar.getInstance().get(Calendar.MONTH) + 1,
+                            marketNear = marketNear,
+                        ),
+                    ).filter { !it.excluded }.take(5)
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(text = stringResource(R.string.crop_recommend))
+        }
+        if (showError) {
+            Text(
+                text = stringResource(R.string.planning_input_error),
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        val format = NumberFormat.getNumberInstance(Locale.US)
+        results.forEach { rec ->
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = rec.crop.nameBn,
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            text = stringResource(R.string.crop_score, rec.score),
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    Text(
+                        text = stringResource(
+                            R.string.crop_duration,
+                            rec.crop.durationDays.first,
+                            rec.crop.durationDays.last,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    if (rec.totalCostBdt != null) {
+                        Text(
+                            text = stringResource(
+                                R.string.crop_cost,
+                                format.format(rec.totalCostBdt.minBdt),
+                                format.format(rec.totalCostBdt.maxBdt),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.crop_cost_unknown),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            }
+        }
+        if (results.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.planning_confidence_warning),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SoilChip(
+    type: SoilType,
+    labelRes: Int,
+    selected: SoilType,
+    onSelect: (SoilType) -> Unit,
+) {
+    FilterChip(
+        selected = selected == type,
+        onClick = { onSelect(type) },
+        label = { Text(stringResource(labelRes)) },
+    )
+}
