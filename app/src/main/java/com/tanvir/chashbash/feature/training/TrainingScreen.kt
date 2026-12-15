@@ -27,37 +27,72 @@ import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.data.TrainingProgressStore
 
+private enum class LessonTrack { CATTLE, CROP }
+
 private data class Lesson(
     val id: String,
+    val track: LessonTrack,
     val titleRes: Int,
     val stepRes: List<Int>,
 )
 
-/** Cattle-first lesson path; crop lessons follow in a later slice. */
+/** Two lesson paths: cattle first, then crop basics. Progress persists locally. */
 private val lessons = listOf(
     Lesson(
-        "shed", R.string.lesson_shed,
+        "shed", LessonTrack.CATTLE, R.string.lesson_shed,
         listOf(R.string.lesson_shed_step1, R.string.lesson_shed_step2, R.string.lesson_shed_step3),
     ),
     Lesson(
-        "buying", R.string.lesson_buying,
+        "buying", LessonTrack.CATTLE, R.string.lesson_buying,
         listOf(R.string.lesson_buying_step1, R.string.lesson_buying_step2, R.string.lesson_buying_step3),
     ),
     Lesson(
-        "feed", R.string.lesson_feed,
+        "feed", LessonTrack.CATTLE, R.string.lesson_feed,
         listOf(R.string.lesson_feed_step1, R.string.lesson_feed_step2, R.string.lesson_feed_step3),
     ),
     Lesson(
-        "health", R.string.lesson_health,
+        "health", LessonTrack.CATTLE, R.string.lesson_health,
         listOf(R.string.lesson_health_step1, R.string.lesson_health_step2, R.string.lesson_health_step3),
     ),
     Lesson(
-        "milk", R.string.lesson_milk,
+        "milk", LessonTrack.CATTLE, R.string.lesson_milk,
         listOf(R.string.lesson_milk_step1, R.string.lesson_milk_step2, R.string.lesson_milk_step3),
     ),
     Lesson(
-        "records", R.string.lesson_records,
+        "records", LessonTrack.CATTLE, R.string.lesson_records,
         listOf(R.string.lesson_records_step1, R.string.lesson_records_step2, R.string.lesson_records_step3),
+    ),
+    Lesson(
+        "crop_land", LessonTrack.CROP, R.string.lesson_crop_land,
+        listOf(R.string.lesson_crop_land_step1, R.string.lesson_crop_land_step2, R.string.lesson_crop_land_step3),
+    ),
+    Lesson(
+        "crop_seed", LessonTrack.CROP, R.string.lesson_crop_seed,
+        listOf(R.string.lesson_crop_seed_step1, R.string.lesson_crop_seed_step2, R.string.lesson_crop_seed_step3),
+    ),
+    Lesson(
+        "crop_fertilizer", LessonTrack.CROP, R.string.lesson_crop_fertilizer,
+        listOf(
+            R.string.lesson_crop_fertilizer_step1,
+            R.string.lesson_crop_fertilizer_step2,
+            R.string.lesson_crop_fertilizer_step3,
+        ),
+    ),
+    Lesson(
+        "crop_water", LessonTrack.CROP, R.string.lesson_crop_water,
+        listOf(R.string.lesson_crop_water_step1, R.string.lesson_crop_water_step2, R.string.lesson_crop_water_step3),
+    ),
+    Lesson(
+        "crop_pest", LessonTrack.CROP, R.string.lesson_crop_pest,
+        listOf(R.string.lesson_crop_pest_step1, R.string.lesson_crop_pest_step2, R.string.lesson_crop_pest_step3),
+    ),
+    Lesson(
+        "crop_harvest", LessonTrack.CROP, R.string.lesson_crop_harvest,
+        listOf(
+            R.string.lesson_crop_harvest_step1,
+            R.string.lesson_crop_harvest_step2,
+            R.string.lesson_crop_harvest_step3,
+        ),
     ),
 )
 
@@ -90,6 +125,19 @@ fun TrainingScreen(modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth(),
         )
         lessons.forEachIndexed { index, lesson ->
+            if (index == 0 || lessons[index - 1].track != lesson.track) {
+                Text(
+                    text = stringResource(
+                        if (lesson.track == LessonTrack.CATTLE) {
+                            R.string.training_track_cattle
+                        } else {
+                            R.string.training_track_crop
+                        },
+                    ),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
             val isDone = lesson.id in completed
             val isExpanded = expandedId == lesson.id
             Card(modifier = Modifier.fillMaxWidth()) {
@@ -99,7 +147,7 @@ fun TrainingScreen(modifier: Modifier = Modifier) {
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
-                            text = "${index + 1}",
+                            text = "${lessons.take(index + 1).count { it.track == lesson.track }}",
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.primary,
                         )
