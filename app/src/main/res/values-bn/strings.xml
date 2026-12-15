@@ -141,4 +141,18 @@
     <string name="help_urgency_monitor">পর্যবেক্ষণে রাখুন: আলাদা রাখুন, পরিষ্কার পানি দিন, লক্ষণ বাড়লে চিকিৎসক ডাকুন।</string>
     <string name="help_crop_title">ফসলের রোগ</string>
     <string name="help_crop_note">পাতার ছবি থেকে সম্ভাব্য রোগের তালিকা শীঘ্রই আসছে। ততদিন আক্রান্ত পাতা/গাছ আলাদা করুন, ছবি তুলে রাখুন এবং উপজেলা কৃষি অফিসে দেখান। নিজে থেকে কীটনাশকের মাত্রা ঠিক করবেন না।</string>
+    <string name="location_title">আপনার এলাকা</string>
+    <string name="location_note">জেলা অনুযায়ী ফসল, আবহাওয়া ও দামের পরামর্শ বদলায়। নিজে বেছে নিন, অথবা অটো-ডিটেক্ট করুন।</string>
+    <string name="location_current">বর্তমান জেলা: %1$s (%2$s বিভাগ)</string>
+    <string name="location_auto_detect">অটো-ডিটেক্ট করুন</string>
+    <string name="location_detecting">খুঁজছি…</string>
+    <string name="location_detected_note">কাছের জেলা বেছে নেওয়া হয়েছে। ভুল হলে নিচ থেকে বদলে নিন।</string>
+    <string name="location_detect_failed">অবস্থান পাওয়া যায়নি। নিচ থেকে জেলা বেছে নিন।</string>
+    <string name="location_permission_denied">অবস্থানের অনুমতি দেওয়া হয়নি। নিচ থেকে জেলা বেছে নিন।</string>
+    <string name="location_search_hint">জেলা খুঁজুন</string>
+    <string name="location_district_row">%1$s — %2$s বিভাগ</string>
+    <string name="location_done">হয়ে গেছে</string>
+    <string name="home_location_label">আমার জেলা: %1$s</string>
+    <string name="home_location_unset">জেলা বেছে নিন</string>
+    <string name="home_location_change">বদলান</string>
 </resources>
