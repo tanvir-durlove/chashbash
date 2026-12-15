@@ -141,4 +141,18 @@
     <string name="help_urgency_monitor">Monitor: isolate, give clean water, and call a veterinarian if signs worsen.</string>
     <string name="help_crop_title">Crop disease</string>
     <string name="help_crop_note">Photo-based possible-disease lists are coming soon. Until then, isolate affected leaves/plants, take photos, and show them at the upazila agriculture office. Do not decide pesticide doses yourself.</string>
+    <string name="location_title">Your area</string>
+    <string name="location_note">Crop, weather and price advice varies by district. Pick yours, or auto-detect it.</string>
+    <string name="location_current">Current district: %1$s (%2$s division)</string>
+    <string name="location_auto_detect">Auto-detect</string>
+    <string name="location_detecting">Detecting…</string>
+    <string name="location_detected_note">Nearest district selected. Change it below if it is wrong.</string>
+    <string name="location_detect_failed">Could not get your location. Pick your district below.</string>
+    <string name="location_permission_denied">Location permission was not granted. Pick your district below.</string>
+    <string name="location_search_hint">Search district</string>
+    <string name="location_district_row">%1$s — %2$s division</string>
+    <string name="location_done">Done</string>
+    <string name="home_location_label">My district: %1$s</string>
+    <string name="home_location_unset">Choose your district</string>
+    <string name="home_location_change">Change</string>
 </resources>
