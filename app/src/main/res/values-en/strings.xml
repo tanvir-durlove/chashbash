@@ -3,4 +3,14 @@
     <string name="app_name">Chashbash</string>
     <string name="home_tagline">Planning, training and step-by-step support for new farming entrepreneurs.</string>
     <string name="home_coming_soon">Coming soon: budget-based farm planning, crop advice, visual training and progress tracking.</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_planning">Planning</string>
+    <string name="tab_training">Training</string>
+    <string name="tab_tracking">Tracking</string>
+    <string name="home_start_cattle_plan">Start a cattle farm plan</string>
+    <string name="home_my_plans">My plans</string>
+    <string name="home_no_plans">No saved plans yet.</string>
+    <string name="planning_coming_soon">Cattle farm planning is coming soon.</string>
+    <string name="training_coming_soon">Visual training is coming soon.</string>
+    <string name="tracking_coming_soon">Progress tracking is coming soon.</string>
 </resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">চাষবাস</string>
+    <string name="home_tagline">নতুন কৃষি উদ্যোক্তার জন্য পরিকল্পনা, প্রশিক্ষণ ও ধাপে ধাপে সহায়তা।</string>
+    <string name="home_coming_soon">শীঘ্রই আসছে: বাজেট অনুযায়ী খামার পরিকল্পনা, ফসলের পরামর্শ, ভিজ্যুয়াল প্রশিক্ষণ ও অগ্রগতি ট্র্যাকিং।</string>
+    <string name="tab_home">হোম</string>
+    <string name="tab_planning">পরিকল্পনা</string>
+    <string name="tab_training">প্রশিক্ষণ</string>
+    <string name="tab_tracking">ট্র্যাকিং</string>
+    <string name="home_start_cattle_plan">গরুর খামার পরিকল্পনা শুরু করুন</string>
+    <string name="home_my_plans">আমার পরিকল্পনা</string>
+    <string name="home_no_plans">এখনো কোনো পরিকল্পনা save করা হয়নি।</string>
+    <string name="planning_coming_soon">গরুর খামার পরিকল্পনা শীঘ্রই আসছে।</string>
+    <string name="training_coming_soon">ভিজ্যুয়াল প্রশিক্ষণ শীঘ্রই আসছে।</string>
+    <string name="tracking_coming_soon">অগ্রগতি ট্র্যাকিং শীঘ্রই আসছে।</string>
+</resources>
