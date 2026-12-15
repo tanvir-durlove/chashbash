@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">চাষবাস</string>
+    <string name="home_tagline">নতুন কৃষি উদ্যোক্তার জন্য পরিকল্পনা, প্রশিক্ষণ ও ধাপে ধাপে সহায়তা।</string>
+    <string name="home_coming_soon">শীঘ্রই আসছে: বাজেট অনুযায়ী খামার পরিকল্পনা, ফসলের পরামর্শ, ভিজ্যুয়াল প্রশিক্ষণ ও অগ্রগতি ট্র্যাকিং।</string>
+</resources>
