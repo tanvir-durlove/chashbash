@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Chashbash</string>
+    <string name="home_tagline">Planning, training and step-by-step support for new farming entrepreneurs.</string>
+    <string name="home_coming_soon">Coming soon: budget-based farm planning, crop advice, visual training and progress tracking.</string>
+</resources>
