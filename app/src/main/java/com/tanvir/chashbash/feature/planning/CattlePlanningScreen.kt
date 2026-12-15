@@ -22,10 +22,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
+import com.tanvir.chashbash.data.SavedPlanStore
 import com.tanvir.chashbash.domain.model.PriceRange
 import com.tanvir.chashbash.domain.planning.CattlePlanCalculator
 import com.tanvir.chashbash.domain.planning.CattlePlanInput
@@ -129,7 +131,23 @@ fun CattlePlanningScreen(modifier: Modifier = Modifier) {
                 color = MaterialTheme.colorScheme.error,
             )
         }
-        result?.let { PlanResultCard(it) }
+        result?.let { plan ->
+            PlanResultCard(plan)
+            val context = LocalContext.current
+            var saved by remember { mutableStateOf(false) }
+            Button(
+                onClick = {
+                    SavedPlanStore(context).save(plan, purpose)
+                    saved = true
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(text = stringResource(R.string.planning_save))
+            }
+            if (saved) {
+                Text(text = stringResource(R.string.planning_saved))
+            }
+        }
     }
 }
 

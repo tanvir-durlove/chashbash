@@ -33,4 +33,7 @@
     <string name="result_land_size">Land needed</string>
     <string name="unit_sqft">sq ft</string>
     <string name="planning_confidence_warning">Preliminary estimate — prices are not yet verified. Check local prices before deciding.</string>
+    <string name="planning_save">Save plan</string>
+    <string name="planning_saved">Saved. See it under My plans on Home.</string>
+    <string name="home_plan_summary">%1$d–%2$d cattle · setup ৳%3$s–৳%4$s</string>
 </resources>
