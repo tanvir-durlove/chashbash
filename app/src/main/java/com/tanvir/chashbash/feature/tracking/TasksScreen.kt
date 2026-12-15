@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.data.SavedPlanStore
+import com.tanvir.chashbash.data.TaskProgressStore
 
 /** Calm task list derived from the saved plan; no punishment for misses. */
 @Composable
@@ -31,13 +32,14 @@ fun TasksScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val hasPlan = remember { SavedPlanStore(context).load().isNotEmpty() }
     val tasks = listOf(
-        R.string.task_visit_office,
-        R.string.task_check_prices,
-        R.string.task_prepare_shed,
-        R.string.task_feed_source,
-        R.string.task_buyer,
+        "visit_office" to R.string.task_visit_office,
+        "check_prices" to R.string.task_check_prices,
+        "prepare_shed" to R.string.task_prepare_shed,
+        "feed_source" to R.string.task_feed_source,
+        "buyer" to R.string.task_buyer,
     )
-    var done by remember { mutableStateOf(setOf<Int>()) }
+    val store = remember { TaskProgressStore(context) }
+    var done by remember { mutableStateOf(store.completedTaskIds()) }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -54,16 +56,25 @@ fun TasksScreen(modifier: Modifier = Modifier) {
                 if (hasPlan) R.string.tasks_subtitle else R.string.tasks_no_plan,
             ),
         )
-        tasks.forEachIndexed { index, titleRes ->
+        Text(
+            text = stringResource(
+                R.string.tasks_progress,
+                done.count { id -> tasks.any { it.first == id } },
+                tasks.size,
+            ),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        tasks.forEach { (taskId, titleRes) ->
             Card(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Checkbox(
-                        checked = index in done,
+                        checked = taskId in done,
                         onCheckedChange = { checked ->
-                            done = if (checked) done + index else done - index
+                            store.setCompleted(taskId, checked)
+                            done = store.completedTaskIds()
                         },
                     )
                     Text(text = stringResource(titleRes))
