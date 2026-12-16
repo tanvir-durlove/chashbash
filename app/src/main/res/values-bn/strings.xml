@@ -184,4 +184,19 @@
     <string name="task_add_hint">নিজের কাজ লিখুন</string>
     <string name="task_add">কাজ যোগ করুন</string>
     <string name="task_delete">মুছুন</string>
+    <string name="help_vet_checklist_title">পশুচিকিৎসককে যা জানাবেন</string>
+    <string name="help_vet_checklist">কখন থেকে লক্ষণ, খাওয়া-দাওয়া ও দুধের পরিবর্তন, তাপমাত্রা মাপা থাকলে তা, শেষ টিকা ও কৃমিনাশকের তারিখ, অন্য গরুর একই লক্ষণ আছে কিনা।</string>
+    <string name="help_crop_symptoms_title">ফসলের লক্ষণ বেছে নিন</string>
+    <string name="help_crop_symptoms_note">এটি রোগ নির্ণয় নয়; কত দ্রুত কৃষি অফিসে যাবেন তা বুঝতে সাহায্য করে।</string>
+    <string name="crop_symptom_wilting">গাছ নেতিয়ে পড়ছে</string>
+    <string name="crop_symptom_stem_rot">কাণ্ড/গোড়া পচছে</string>
+    <string name="crop_symptom_leaf_spots">পাতায় দাগ</string>
+    <string name="crop_symptom_yellowing">পাতা হলুদ হচ্ছে</string>
+    <string name="crop_symptom_holes">পাতায় ছিদ্র/খাওয়া দাগ</string>
+    <string name="crop_symptom_white_powder">পাতায় সাদা গুঁড়ো/ছত্রাক</string>
+    <string name="crop_symptom_insects">পোকা দেখা যাচ্ছে</string>
+    <string name="crop_symptom_stunted">গাছের বৃদ্ধি থেমে আছে</string>
+    <string name="help_crop_assess">করণীয় দেখুন</string>
+    <string name="help_crop_act_today">আজই ব্যবস্থা নিন: আক্রান্ত গাছ আলাদা করুন, পাতার ছবি তুলুন, উপজেলা কৃষি অফিসে দেখান। নিজে থেকে কীটনাশকের মাত্রা ঠিক করবেন না।</string>
+    <string name="help_crop_monitor">পর্যবেক্ষণে রাখুন: আক্রান্ত পাতা সরান, প্রতিদিন ক্ষেত দেখুন, ছড়ালে কৃষি অফিসে যান।</string>
 </resources>

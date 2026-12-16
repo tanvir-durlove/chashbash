@@ -180,8 +180,23 @@
     <string name="lesson_crop_harvest">Harvest and storage</string>
     <string name="lesson_crop_harvest_step1">Harvest at the right maturity; delay causes shattering and loss.</string>
     <string name="lesson_crop_harvest_step2">Dry the harvest in the sun to cut moisture; wet produce rots in storage.</string>
-    <string name="lesson_crop_harvest_step3">Record cost, yield and sale price — it feeds next season's plan.</string>
+    <string name="lesson_crop_harvest_step3">Record cost, yield and sale price — it feeds next season\'s plan.</string>
     <string name="task_add_hint">Write your own task</string>
     <string name="task_add">Add task</string>
     <string name="task_delete">Delete</string>
+    <string name="help_vet_checklist_title">What to tell the veterinarian</string>
+    <string name="help_vet_checklist">When signs started, changes in eating and milk, temperature if measured, last vaccine and deworming dates, and whether other cattle show the same signs.</string>
+    <string name="help_crop_symptoms_title">Pick the crop symptoms</string>
+    <string name="help_crop_symptoms_note">This is not a diagnosis; it helps you decide how quickly to visit the agriculture office.</string>
+    <string name="crop_symptom_wilting">Plants wilting</string>
+    <string name="crop_symptom_stem_rot">Stem or base rotting</string>
+    <string name="crop_symptom_leaf_spots">Spots on leaves</string>
+    <string name="crop_symptom_yellowing">Leaves turning yellow</string>
+    <string name="crop_symptom_holes">Holes or eaten patches in leaves</string>
+    <string name="crop_symptom_white_powder">White powder or mould on leaves</string>
+    <string name="crop_symptom_insects">Insects visible</string>
+    <string name="crop_symptom_stunted">Growth has stalled</string>
+    <string name="help_crop_assess">See what to do</string>
+    <string name="help_crop_act_today">Act today: isolate affected plants, photograph leaves, and show the upazila agriculture office. Never set pesticide doses yourself.</string>
+    <string name="help_crop_monitor">Monitor closely: remove affected leaves, walk the field daily, and visit the agriculture office if it spreads.</string>
 </resources>
