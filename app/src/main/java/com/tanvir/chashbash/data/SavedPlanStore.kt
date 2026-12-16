@@ -3,6 +3,8 @@ package com.tanvir.chashbash.data
 import android.content.Context
 import com.tanvir.chashbash.domain.planning.CattlePlanResult
 import com.tanvir.chashbash.domain.planning.CattlePurpose
+import com.tanvir.chashbash.domain.planning.SmallLivestockKind
+import com.tanvir.chashbash.domain.planning.SmallLivestockPlanResult
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -15,6 +17,8 @@ data class SavedPlan(
     val setupCostMinBdt: Long,
     val setupCostMaxBdt: Long,
     val usedOwnPrices: Boolean = false,
+    /** "CATTLE" or a SmallLivestockKind name (T-7d). */
+    val planKind: String = "CATTLE",
 )
 
 /**
@@ -25,10 +29,23 @@ data class SavedPlan(
 class SavedPlanStore(context: Context) {
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    fun saveSmall(result: SmallLivestockPlanResult, kind: SmallLivestockKind) {
+        add(
+            SavedPlan(
+                savedAtEpochMs = System.currentTimeMillis(),
+                purpose = CattlePurpose.BOTH,
+                cattleCountMin = result.headCountRange.first,
+                cattleCountMax = result.headCountRange.last,
+                setupCostMinBdt = result.totalSetupCostBdt.minBdt,
+                setupCostMaxBdt = result.totalSetupCostBdt.maxBdt,
+                usedOwnPrices = result.usedOwnPrices,
+                planKind = kind.name,
+            ),
+        )
+    }
+
     fun save(result: CattlePlanResult, purpose: CattlePurpose, usedOwnPrices: Boolean = false) {
-        val plans = load().toMutableList()
-        plans.add(
-            0,
+        add(
             SavedPlan(
                 savedAtEpochMs = System.currentTimeMillis(),
                 purpose = purpose,
@@ -39,6 +56,11 @@ class SavedPlanStore(context: Context) {
                 usedOwnPrices = usedOwnPrices,
             ),
         )
+    }
+
+    private fun add(plan: SavedPlan) {
+        val plans = load().toMutableList()
+        plans.add(0, plan)
         val array = JSONArray()
         plans.forEach { plan ->
             array.put(
@@ -49,7 +71,8 @@ class SavedPlanStore(context: Context) {
                     .put("countMax", plan.cattleCountMax)
                     .put("setupMin", plan.setupCostMinBdt)
                     .put("setupMax", plan.setupCostMaxBdt)
-                    .put("usedOwnPrices", plan.usedOwnPrices),
+                    .put("usedOwnPrices", plan.usedOwnPrices)
+                    .put("planKind", plan.planKind),
             )
         }
         prefs.edit().putString(KEY_PLANS, array.toString()).apply()
@@ -69,6 +92,7 @@ class SavedPlanStore(context: Context) {
                     setupCostMinBdt = obj.getLong("setupMin"),
                     setupCostMaxBdt = obj.getLong("setupMax"),
                     usedOwnPrices = obj.optBoolean("usedOwnPrices", false),
+                    planKind = obj.optString("planKind", "CATTLE"),
                 )
             }
         }.getOrDefault(emptyList())
