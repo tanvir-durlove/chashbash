@@ -714,7 +714,7 @@ private fun StepScreen(
                 }
             }
             LessonDiagramSection(lessonId = lesson.id)
-            VideoDownloadSection(lessonId = lesson.id)
+            VideoDownloadSection(lessonId = lesson.id, stepIndex = stepIndex)
             Button(
                 onClick = onStepUnderstood,
                 shape = RoundedCornerShape(16.dp),
@@ -755,7 +755,7 @@ private fun StepScreen(
                 }
             }
             LessonDiagramSection(lessonId = lesson.id)
-            VideoDownloadSection(lessonId = lesson.id)
+            VideoDownloadSection(lessonId = lesson.id, stepIndex = lesson.stepRes.size)
         }
     }
     }

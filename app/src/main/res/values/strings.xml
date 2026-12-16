@@ -356,7 +356,7 @@
     <string name="disclaimer_view_again">আনুমানিক হিসাবের সতর্কতা আবার দেখুন</string>
     <string name="video_section_title">ভিডিও প্রশিক্ষণ</string>
     <string name="video_coming_soon">এই পাঠের ভিডিও শীঘ্রই আসছে। ভিডিও অ্যাপের ভেতরে থাকবে না — একবার ডাউনলোড করে অফলাইনে দেখা যাবে, যাতে অ্যাপের আকার ছোট থাকে।</string>
-    <string name="video_meta">আকার প্রায় %1$d MB · দৈর্ঘ্য প্রায় %2$d মিনিট</string>
+    <string name="video_meta">আকার প্রায় %1$s MB · দৈর্ঘ্য প্রায় %2$d সেকেন্ড</string>
     <string name="video_download">ভিডিও ডাউনলোড করুন</string>
     <string name="video_downloading">ডাউনলোড হচ্ছে… %1$d%%</string>
     <string name="video_download_failed">ডাউনলোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</string>
