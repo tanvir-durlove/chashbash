@@ -12,6 +12,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +26,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.domain.help.AnimalSign
+import com.tanvir.chashbash.domain.help.GoatSign
+import com.tanvir.chashbash.domain.help.GoatTriageAssessor
+import com.tanvir.chashbash.domain.help.PoultrySign
+import com.tanvir.chashbash.domain.help.PoultryTriageAssessor
 import com.tanvir.chashbash.domain.help.CropHelpAssessor
 import com.tanvir.chashbash.domain.help.CropSymptom
 import com.tanvir.chashbash.domain.help.CropUrgency
@@ -38,6 +43,7 @@ import com.tanvir.chashbash.domain.help.TriageUrgency
  */
 @Composable
 fun HelpScreen(modifier: Modifier = Modifier) {
+    var species by rememberSaveable { mutableStateOf(0) }
     var selected by rememberSaveable { mutableStateOf<Set<String>>(emptySet()) }
     var urgency by rememberSaveable { mutableStateOf<String?>(null) }
     var cropSelected by rememberSaveable { mutableStateOf<Set<String>>(emptySet()) }
@@ -79,27 +85,62 @@ fun HelpScreen(modifier: Modifier = Modifier) {
             text = stringResource(R.string.help_triage_note),
             style = MaterialTheme.typography.bodySmall,
         )
-        AnimalSign.entries.forEach { sign ->
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(
+                R.string.help_species_cattle,
+                R.string.help_species_goat,
+                R.string.help_species_poultry,
+            ).forEachIndexed { index, labelRes ->
+                FilterChip(
+                    selected = species == index,
+                    onClick = {
+                        species = index
+                        selected = emptySet()
+                        urgency = null
+                    },
+                    label = { Text(stringResource(labelRes)) },
+                )
+            }
+        }
+        val signOptions: List<Pair<String, Int>> = when (species) {
+            1 -> GoatSign.entries.map { it.name to it.labelRes() }
+            2 -> PoultrySign.entries.map { it.name to it.labelRes() }
+            else -> AnimalSign.entries.map { it.name to it.labelRes() }
+        }
+        signOptions.forEach { (signName, labelRes) ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Checkbox(
-                    checked = sign.name in selected,
+                    checked = signName in selected,
                     onCheckedChange = { checked ->
-                        selected = if (checked) selected + sign.name else selected - sign.name
+                        selected = if (checked) selected + signName else selected - signName
                         urgency = null
                     },
                 )
-                Text(text = stringResource(sign.labelRes()))
+                Text(text = stringResource(labelRes))
             }
         }
         Button(
             onClick = {
-                val signs = selected.mapNotNull { name ->
-                    AnimalSign.entries.firstOrNull { it.name == name }
-                }.toSet()
-                urgency = TriageAssessor.assess(signs).urgency.name
+                urgency = when (species) {
+                    1 -> GoatTriageAssessor.assess(
+                        selected.mapNotNull { name ->
+                            GoatSign.entries.firstOrNull { it.name == name }
+                        }.toSet(),
+                    ).name
+                    2 -> PoultryTriageAssessor.assess(
+                        selected.mapNotNull { name ->
+                            PoultrySign.entries.firstOrNull { it.name == name }
+                        }.toSet(),
+                    ).name
+                    else -> TriageAssessor.assess(
+                        selected.mapNotNull { name ->
+                            AnimalSign.entries.firstOrNull { it.name == name }
+                        }.toSet(),
+                    ).urgency.name
+                }
             },
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -247,4 +288,31 @@ private fun CropSymptom.labelRes(): Int = when (this) {
     CropSymptom.WHITE_POWDER -> R.string.crop_symptom_white_powder
     CropSymptom.INSECTS_VISIBLE -> R.string.crop_symptom_insects
     CropSymptom.STUNTED_GROWTH -> R.string.crop_symptom_stunted
+}
+
+private fun GoatSign.labelRes(): Int = when (this) {
+    GoatSign.BREATHING_DIFFICULTY -> R.string.sign_breathing
+    GoatSign.BLOATED_BELLY -> R.string.sign_bloated
+    GoatSign.SUDDEN_COLLAPSE -> R.string.sign_collapse
+    GoatSign.PROLONGED_KIDDING -> R.string.goat_sign_kidding
+    GoatSign.NO_URINE -> R.string.sign_no_urine
+    GoatSign.MOUTH_SORES_DROOLING -> R.string.goat_sign_mouth_sores
+    GoatSign.DIARRHOEA -> R.string.goat_sign_diarrhoea
+    GoatSign.BLOODY_STOOL -> R.string.sign_bloody_stool
+    GoatSign.NOT_EATING -> R.string.sign_not_eating
+    GoatSign.FEVER_SUSPECTED -> R.string.sign_fever
+    GoatSign.LIMPING -> R.string.sign_limping
+    GoatSign.SKIN_SORES -> R.string.goat_sign_skin_sores
+}
+
+private fun PoultrySign.labelRes(): Int = when (this) {
+    PoultrySign.SUDDEN_MANY_DEATHS -> R.string.poultry_sign_sudden_deaths
+    PoultrySign.BREATHING_DIFFICULTY_GASPING -> R.string.poultry_sign_gasping
+    PoultrySign.NECK_TWISTING_PARALYSIS -> R.string.poultry_sign_neck_twist
+    PoultrySign.BLOODY_DROPPINGS -> R.string.poultry_sign_bloody_droppings
+    PoultrySign.GREEN_DROPPINGS -> R.string.poultry_sign_green_droppings
+    PoultrySign.NOT_EATING_DRINKING -> R.string.poultry_sign_not_eating
+    PoultrySign.EGG_DROP -> R.string.poultry_sign_egg_drop
+    PoultrySign.SWOLLEN_EYES_FACE -> R.string.poultry_sign_swollen_face
+    PoultrySign.RUFFLED_FEATHERS -> R.string.poultry_sign_ruffled
 }

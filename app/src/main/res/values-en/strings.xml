@@ -337,4 +337,20 @@
     <string name="lesson_poultry_records_step1">Keep chick, feed, mortality and sale records separately for each batch.</string>
     <string name="lesson_poultry_records_step2">Work out your production cost per kg; below that market price means loss risk.</string>
     <string name="lesson_poultry_records_step3">Empty and clean the shed between batches before placing new chicks.</string>
+    <string name="help_species_cattle">Cattle</string>
+    <string name="help_species_goat">Goat</string>
+    <string name="help_species_poultry">Poultry</string>
+    <string name="goat_sign_kidding">Prolonged kidding</string>
+    <string name="goat_sign_mouth_sores">Mouth sores and drooling</string>
+    <string name="goat_sign_diarrhoea">Diarrhoea</string>
+    <string name="goat_sign_skin_sores">Skin sores/scabs</string>
+    <string name="poultry_sign_sudden_deaths">Many birds dying suddenly</string>
+    <string name="poultry_sign_gasping">Gasping / breathing difficulty</string>
+    <string name="poultry_sign_neck_twist">Neck twisting / leg paralysis</string>
+    <string name="poultry_sign_bloody_droppings">Bloody droppings</string>
+    <string name="poultry_sign_green_droppings">Green droppings</string>
+    <string name="poultry_sign_not_eating">Not eating or drinking</string>
+    <string name="poultry_sign_egg_drop">Egg production dropped suddenly</string>
+    <string name="poultry_sign_swollen_face">Swollen eyes/face</string>
+    <string name="poultry_sign_ruffled">Ruffled feathers, dull</string>
 </resources>
