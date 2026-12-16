@@ -80,6 +80,7 @@ dependencies {
 // GitHub Actions annotations because job logs are not accessible here.
 tasks.register("printCiReports") {
     doLast {
+        println("::error::CIREPORTS-RAN")
         val lint = layout.buildDirectory.file("reports/lint-results-debug.txt").get().asFile
         if (lint.exists()) {
             lint.readLines().filter { it.contains("Error:") || it.contains("error:") }
@@ -96,6 +97,11 @@ tasks.register("printCiReports") {
 }
 tasks.named("lintDebug") { finalizedBy("printCiReports") }
 tasks.named("testDebugUnitTest") { finalizedBy("printCiReports") }
+tasks.configureEach {
+    if (name.startsWith("compile") && name.contains("Kotlin")) {
+        finalizedBy("printCiReports")
+    }
+}
 
 gradle.buildFinished {
     val failure = this.failure
