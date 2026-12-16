@@ -1,5 +1,7 @@
 package com.tanvir.chashbash.feature.auth
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -155,6 +157,27 @@ fun LoginScreen(
                     )
                 }
             }
+        }
+
+        val exportSubject = stringResource(R.string.export_data_subject)
+        OutlinedButton(
+            onClick = {
+                val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, exportSubject)
+                    putExtra(Intent.EXTRA_TEXT, LocalDataStore.exportJson(context))
+                }
+                try {
+                    context.startActivity(Intent.createChooser(sendIntent, exportSubject))
+                } catch (e: ActivityNotFoundException) {
+                    messageRes = R.string.export_data_failed
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 24.dp),
+        ) {
+            Text(text = stringResource(R.string.export_data_button))
         }
 
         if (working) {

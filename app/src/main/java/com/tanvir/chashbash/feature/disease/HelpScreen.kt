@@ -122,7 +122,15 @@ fun HelpScreen(modifier: Modifier = Modifier) {
                 Text(text = stringResource(labelRes))
             }
         }
+        if (selected.isEmpty()) {
+            Text(
+                text = stringResource(R.string.help_select_sign_first),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
         Button(
+            enabled = selected.isNotEmpty(),
             onClick = {
                 urgency = when (species) {
                     1 -> GoatTriageAssessor.assess(
@@ -157,17 +165,31 @@ fun HelpScreen(modifier: Modifier = Modifier) {
                     CardDefaults.cardColors()
                 },
             ) {
-                Text(
-                    text = stringResource(
-                        when (level) {
-                            TriageUrgency.EMERGENCY.name -> R.string.help_urgency_emergency
-                            TriageUrgency.URGENT.name -> R.string.help_urgency_urgent
-                            else -> R.string.help_urgency_monitor
-                        },
-                    ),
+                Column(
                     modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.titleSmall,
-                )
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(
+                            when (level) {
+                                TriageUrgency.EMERGENCY.name -> R.string.help_urgency_emergency
+                                TriageUrgency.URGENT.name -> R.string.help_urgency_urgent
+                                else -> R.string.help_urgency_monitor
+                            },
+                        ),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Text(
+                        text = stringResource(
+                            when (species) {
+                                1 -> R.string.help_isolation_goat
+                                2 -> R.string.help_isolation_poultry
+                                else -> R.string.help_isolation_cattle
+                            },
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
             }
         }
         Card(modifier = Modifier.fillMaxWidth()) {
