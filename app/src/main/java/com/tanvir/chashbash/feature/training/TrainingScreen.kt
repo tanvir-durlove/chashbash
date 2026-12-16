@@ -631,7 +631,6 @@ private fun StepScreen(
     onCheckDone: () -> Unit,
     onOpenNextLesson: (Lesson) -> Unit,
 ) {
-    val isCheckStage = stepIndex >= lesson.stepRes.size
     val context = LocalContext.current
     val reducedMotion = remember {
         Settings.Global.getFloat(
@@ -647,7 +646,10 @@ private fun StepScreen(
             easing = FastOutSlowInEasing,
         ),
         label = "stepTransition",
-    ) {
+    ) { target ->
+    // Content must be specific to the target state for a correct crossfade.
+    val currentStepIndex = target.second
+    val isCheckStage = currentStepIndex >= lesson.stepRes.size
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -665,13 +667,13 @@ private fun StepScreen(
             }
             StitchDots(
                 dots = lessonDotStates(lesson, completedSteps),
-                currentIndex = if (isCheckStage) -1 else stepIndex,
+                currentIndex = if (isCheckStage) -1 else currentStepIndex,
             )
             if (!isCheckStage) {
                 Text(
                     text = stringResource(
                         R.string.lesson_step_counter,
-                        stepIndex + 1,
+                        currentStepIndex + 1,
                         lesson.stepRes.size,
                     ),
                     fontSize = 14.sp,
@@ -692,7 +694,7 @@ private fun StepScreen(
             color = DeepGreen,
         )
         if (!isCheckStage) {
-            val stepText = stringResource(lesson.stepRes[stepIndex])
+            val stepText = stringResource(lesson.stepRes[currentStepIndex])
             Text(
                 text = stepText,
                 fontSize = 17.sp,
@@ -714,7 +716,7 @@ private fun StepScreen(
                 }
             }
             LessonDiagramSection(lessonId = lesson.id)
-            VideoDownloadSection(lessonId = lesson.id, stepIndex = stepIndex)
+            VideoDownloadSection(lessonId = lesson.id, currentStepIndex = currentStepIndex)
             Button(
                 onClick = onStepUnderstood,
                 shape = RoundedCornerShape(16.dp),
@@ -755,7 +757,7 @@ private fun StepScreen(
                 }
             }
             LessonDiagramSection(lessonId = lesson.id)
-            VideoDownloadSection(lessonId = lesson.id, stepIndex = lesson.stepRes.size)
+            VideoDownloadSection(lessonId = lesson.id, currentStepIndex = lesson.stepRes.size)
         }
     }
     }
