@@ -101,9 +101,6 @@
     <string name="lesson_steps">%1$d steps</string>
     <string name="lesson_done">Completed</string>
     <string name="lesson_expand">View steps</string>
-    <string name="lesson_collapse">Close</string>
-    <string name="lesson_mark_done">Mark as done</string>
-    <string name="lesson_mark_not_done">Mark as not done</string>
     <string name="lesson_shed_step1">Choose high, dry ground where water does not collect, with good airflow.</string>
     <string name="lesson_shed_step2">Give each cow separate lying and feeding space; the floor must not be slippery.</string>
     <string name="lesson_shed_step3">Plan drainage for dung and urine and a clean water supply from the start.</string>
@@ -359,7 +356,7 @@
     <string name="disclaimer_view_again">View the estimates disclaimer again</string>
     <string name="video_section_title">Video training</string>
     <string name="video_coming_soon">Video for this lesson is coming soon. Videos are not bundled in the app — download once and watch offline, keeping the app small.</string>
-    <string name="video_meta">About %1$d MB · about %2$d minutes</string>
+    <string name="video_meta">About %1$s MB · about %2$d seconds</string>
     <string name="video_download">Download video</string>
     <string name="video_downloading">Downloading… %1$d%%</string>
     <string name="video_download_failed">Download failed. Check your internet connection and try again.</string>
@@ -387,7 +384,7 @@
     <string name="lesson_shed_detail7">Mosquito netting is for the whole shed, not per cow: net the open sides, curtain the door, but always keep airflow gaps. Calves need a separate, dry, draught-free area.</string>
     <string name="lesson_shed_detail8">Common mistakes: lying space too long or too small, low roof, slippery floor, narrow passage, square manger corners.</string>
     <string name="lesson_shed_source">Sources: FAO and Bangladeshi farm guides, checked 2026-12-15; confidence medium-high. Sizes vary by breed — verify with your upazila livestock office before building.</string>
-    <string name="lesson_check_title">Small task</string>
+    <string name="lesson_check_title">Quick check</string>
     <string name="lesson_step_done">Done</string>
     <string name="lesson_shed_check">Measure with a tape on your land: does a 5-cow shed (about 18–20 × 11–14 ft) fit?</string>
     <string name="lesson_buying_check">Before the haat, write down your budget and preferred breed list.</string>
@@ -421,4 +418,14 @@
     <string name="help_isolation_goat">Keep the sick goat separate from the herd; isolate newly bought goats for a few days first.</string>
     <string name="help_isolation_poultry">Separate sick birds; do not throw dead birds in the open — bury or burn them and wash your hands.</string>
     <string name="export_data_failed">No app found to share with.</string>
+    <string name="training_today_step">Today\'s step</string>
+    <string name="training_start">Start</string>
+    <string name="training_all_done_title">All steps done!</string>
+    <string name="training_all_done_body">Congratulations — you finished every cattle, goat, poultry and crop lesson. Open any lesson again to review.</string>
+    <string name="lesson_step_counter">Step %1$d of %2$d</string>
+    <string name="lesson_understood_next">Got it, next step</string>
+    <string name="lesson_do_later">I\'ll do it later</string>
+    <string name="lesson_back">Back</string>
+    <string name="lesson_back_to_list">Back to lesson list</string>
+    <string name="lesson_next_lesson">Next lesson: %1$s</string>
 </resources>

@@ -49,9 +49,9 @@ fun LessonDiagramSection(lessonId: String, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(220.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(24.dp))
                 .background(Color(0xFFFEFEE3))
-                .border(2.dp, Color(0xFF2C6E49), RoundedCornerShape(12.dp)),
+                .border(2.dp, Color(0xFF2C6E49), RoundedCornerShape(24.dp)),
             contentAlignment = Alignment.Center,
         ) {
             if (drawableRes != null) {
