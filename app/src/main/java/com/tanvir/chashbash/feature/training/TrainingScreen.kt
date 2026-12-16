@@ -230,6 +230,7 @@ fun TrainingScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
+                        VideoDownloadSection(lessonId = lesson.id)
                         FilterChip(
                             selected = isDone,
                             onClick = {
