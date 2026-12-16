@@ -3,6 +3,8 @@ package com.tanvir.chashbash.feature.auth
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,7 +33,9 @@ import com.tanvir.chashbash.data.LocalDataStore
 import com.tanvir.chashbash.domain.auth.AccountDeletionOutcome
 import com.tanvir.chashbash.data.SignInResult
 import com.tanvir.chashbash.domain.auth.AuthState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Google / Facebook login. Optional: the whole app works signed-out. */
 @Composable
@@ -46,7 +50,40 @@ fun LoginScreen(
     var working by remember { mutableStateOf(false) }
     var messageRes by remember { mutableStateOf<Int?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var messageIsError by remember { mutableStateOf(true) }
+    // Backup parsed and validated, waiting for overwrite confirmation.
+    var pendingImport by remember { mutableStateOf<Map<String, Map<String, Any>>?>(null) }
     val scope = rememberCoroutineScope()
+
+    fun showMessage(res: Int, isError: Boolean = true) {
+        messageRes = res
+        messageIsError = isError
+    }
+
+    // Import (T-13a): pick the backup file, validate it fully, and only
+    // then ask before overwriting. A wrong file changes nothing.
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        working = true
+        messageRes = null
+        scope.launch {
+            val parsed = withContext(Dispatchers.IO) {
+                runCatching {
+                    val text = context.contentResolver.openInputStream(uri)
+                        ?.bufferedReader()?.use { it.readText() }
+                        ?: throw IllegalArgumentException("Unreadable file")
+                    // Backups are small; refuse anything implausibly large.
+                    require(text.length <= MAX_IMPORT_CHARS) { "Backup too large" }
+                    LocalDataStore.decodeImport(text)
+                }
+            }
+            working = false
+            parsed.onSuccess { pendingImport = it }
+                .onFailure { showMessage(R.string.import_data_invalid) }
+        }
+    }
 
     DisposableEffect(repository) {
         val listener = repository.addStateListener { state = it }
@@ -55,6 +92,7 @@ fun LoginScreen(
 
     fun handle(result: SignInResult) {
         working = false
+        messageIsError = true
         messageRes = when (result) {
             SignInResult.Success -> null
             SignInResult.Cancelled -> R.string.auth_cancelled
@@ -114,7 +152,7 @@ fun LoginScreen(
                 Button(
                     onClick = {
                         if (activity == null) {
-                            messageRes = R.string.auth_failed
+                            showMessage(R.string.auth_failed)
                         } else {
                             working = true
                             messageRes = null
@@ -131,7 +169,7 @@ fun LoginScreen(
                 OutlinedButton(
                     onClick = {
                         if (activity == null) {
-                            messageRes = R.string.auth_failed
+                            showMessage(R.string.auth_failed)
                         } else {
                             working = true
                             messageRes = null
@@ -170,7 +208,7 @@ fun LoginScreen(
                 try {
                     context.startActivity(Intent.createChooser(sendIntent, exportSubject))
                 } catch (e: ActivityNotFoundException) {
-                    messageRes = R.string.export_data_failed
+                    showMessage(R.string.export_data_failed)
                 }
             },
             modifier = Modifier
@@ -178,6 +216,15 @@ fun LoginScreen(
                 .padding(top = 24.dp),
         ) {
             Text(text = stringResource(R.string.export_data_button))
+        }
+        OutlinedButton(
+            onClick = { importLauncher.launch(arrayOf("*/*")) },
+            enabled = !working,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp),
+        ) {
+            Text(text = stringResource(R.string.import_data_button))
         }
 
         if (working) {
@@ -191,10 +238,43 @@ fun LoginScreen(
             Text(
                 text = stringResource(res),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
+                color = if (messageIsError) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
                 modifier = Modifier.padding(top = 16.dp),
             )
         }
+    }
+
+    pendingImport?.let { sections ->
+        AlertDialog(
+            onDismissRequest = { pendingImport = null },
+            title = { Text(stringResource(R.string.import_data_confirm_title)) },
+            text = { Text(stringResource(R.string.import_data_confirm_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingImport = null
+                        val restored = LocalDataStore.applyImport(context, sections)
+                        if (restored) {
+                            state = repository.currentState()
+                            showMessage(R.string.import_data_done, isError = false)
+                        } else {
+                            showMessage(R.string.import_data_failed)
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.import_data_confirm_yes))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingImport = null }) {
+                    Text(stringResource(R.string.import_data_confirm_no))
+                }
+            },
+        )
     }
 
     if (confirmDelete) {
@@ -222,6 +302,8 @@ fun LoginScreen(
                         scope.launch {
                             val outcome = repository.deleteAccount()
                             working = false
+                            messageIsError = outcome != AccountDeletionOutcome.DELETED &&
+                                outcome != AccountDeletionOutcome.NO_ACCOUNT
                             messageRes = when (outcome) {
                                 AccountDeletionOutcome.DELETED -> {
                                     LocalDataStore.deleteAllUserData(context)
@@ -254,3 +336,6 @@ fun LoginScreen(
         )
     }
 }
+
+/** Upper bound for an import file; real backups are a few KB. */
+private const val MAX_IMPORT_CHARS = 5_000_000

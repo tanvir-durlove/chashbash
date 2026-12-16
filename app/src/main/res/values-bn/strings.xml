@@ -421,6 +421,14 @@
     <string name="help_isolation_goat">অসুস্থ ছাগলকে পাল থেকে আলাদা রাখুন; নতুন ছাগল আনলে কিছুদিন আলাদা রেখে দেখুন।</string>
     <string name="help_isolation_poultry">অসুস্থ পাখি আলাদা করুন; মৃত পাখি খোলা জায়গায় ফেলবেন না—মাটিতে পুঁতে ফেলুন বা পুড়িয়ে ফেলুন, হাত ধুয়ে নিন।</string>
     <string name="export_data_failed">Share করার মতো app পাওয়া যায়নি।</string>
+    <string name="import_data_button">Backup থেকে data ফিরিয়ে আনুন (import)</string>
+    <string name="import_data_confirm_title">Data ফিরিয়ে আনবেন?</string>
+    <string name="import_data_confirm_body">Backup ফাইলের data দিয়ে বর্তমান পরিকল্পনা, কাজ, হিসাব ও অগ্রগতি বদলে যাবে। বর্তমান data আর ফেরত পাওয়া যাবে না।</string>
+    <string name="import_data_confirm_yes">হ্যাঁ, ফিরিয়ে আনুন</string>
+    <string name="import_data_confirm_no">বাতিল</string>
+    <string name="import_data_invalid">এই ফাইলটি চাষবাসের backup নয় বা ফাইলটি নষ্ট। আপনার বর্তমান data আগের মতোই আছে।</string>
+    <string name="import_data_done">Data ফিরিয়ে আনা হয়েছে।</string>
+    <string name="import_data_failed">Data ফিরিয়ে আনা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="training_today_step">আজকের ধাপ</string>
     <string name="training_start">শুরু করুন</string>
     <string name="training_all_done_title">সব ধাপ শেষ!</string>

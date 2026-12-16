@@ -421,6 +421,14 @@
     <string name="help_isolation_goat">Keep the sick goat separate from the herd; isolate newly bought goats for a few days first.</string>
     <string name="help_isolation_poultry">Separate sick birds; do not throw dead birds in the open — bury or burn them and wash your hands.</string>
     <string name="export_data_failed">No app found to share with.</string>
+    <string name="import_data_button">Restore data from backup (import)</string>
+    <string name="import_data_confirm_title">Restore this backup?</string>
+    <string name="import_data_confirm_body">The backup will replace your current plans, tasks, records and progress. Your current data cannot be recovered afterwards.</string>
+    <string name="import_data_confirm_yes">Yes, restore</string>
+    <string name="import_data_confirm_no">Cancel</string>
+    <string name="import_data_invalid">This file is not a Chashbash backup, or it is damaged. Your current data is unchanged.</string>
+    <string name="import_data_done">Your data has been restored.</string>
+    <string name="import_data_failed">Restore failed. Please try again.</string>
     <string name="training_today_step">Today\'s step</string>
     <string name="training_start">Start</string>
     <string name="training_all_done_title">All steps done!</string>
