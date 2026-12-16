@@ -254,4 +254,15 @@
     <string name="offline_cache_miss">ফোনে কোনো পরিকল্পনা রাখা নেই, আর ইন্টারনেটও নেই। পরিকল্পনা বানাতে বা নতুন তথ্য পেতে ইন্টারনেট চালু করে আবার চেষ্টা করুন।</string>
     <string name="offline_cache_stale">এই পরিকল্পনা ৩০ দিনের বেশি পুরোনো — দাম বদলে যেতে পারে, যাচাই করে নিন।</string>
     <string name="home_plan_saved_on">রাখা হয়েছে: %1$s</string>
+    <string name="delete_account_button">অ্যাকাউন্ট ও তথ্য মুছে ফেলুন</string>
+    <string name="delete_local_button">ফোনের সব তথ্য মুছে ফেলুন</string>
+    <string name="delete_confirm_title">সত্যিই মুছে ফেলবেন?</string>
+    <string name="delete_account_confirm_body">আপনার অ্যাকাউন্ট এবং ফোনে রাখা সব পরিকল্পনা, কাজ, খাতা ও অগ্রগতি স্থায়ীভাবে মুছে যাবে। এটা ফেরত আনা যাবে না।</string>
+    <string name="delete_local_confirm_body">ফোনে রাখা সব পরিকল্পনা, কাজ, খাতা ও অগ্রগতি স্থায়ীভাবে মুছে যাবে। এটা ফেরত আনা যাবে না।</string>
+    <string name="delete_confirm_yes">হ্যাঁ, মুছে ফেলুন</string>
+    <string name="delete_confirm_no">বাতিল</string>
+    <string name="delete_done">অ্যাকাউন্ট ও তথ্য মুছে ফেলা হয়েছে।</string>
+    <string name="delete_local_done">ফোনের তথ্য মুছে ফেলা হয়েছে।</string>
+    <string name="delete_needs_recent_login">নিরাপত্তার জন্য আগে লগআউট করে আবার লগইন করুন, তারপর মুছুন।</string>
+    <string name="delete_failed">মুছতে পারা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
 </resources>

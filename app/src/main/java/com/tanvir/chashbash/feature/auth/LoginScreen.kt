@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -24,6 +25,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.data.AuthRepository
+import com.tanvir.chashbash.data.LocalDataStore
+import com.tanvir.chashbash.domain.auth.AccountDeletionOutcome
 import com.tanvir.chashbash.data.SignInResult
 import com.tanvir.chashbash.domain.auth.AuthState
 import kotlinx.coroutines.launch
@@ -40,6 +43,7 @@ fun LoginScreen(
     var state by remember { mutableStateOf(repository.currentState()) }
     var working by remember { mutableStateOf(false) }
     var messageRes by remember { mutableStateOf<Int?>(null) }
+    var confirmDelete by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     DisposableEffect(repository) {
@@ -92,6 +96,17 @@ fun LoginScreen(
                 ) {
                     Text(text = stringResource(R.string.auth_sign_out))
                 }
+                TextButton(
+                    onClick = { confirmDelete = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.delete_account_button),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
             AuthState.SignedOut -> {
                 Button(
@@ -128,6 +143,17 @@ fun LoginScreen(
                 ) {
                     Text(text = stringResource(R.string.auth_facebook))
                 }
+                TextButton(
+                    onClick = { confirmDelete = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.delete_local_button),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
         }
 
@@ -146,5 +172,62 @@ fun LoginScreen(
                 modifier = Modifier.padding(top = 16.dp),
             )
         }
+    }
+
+    if (confirmDelete) {
+        val signedIn = state is AuthState.SignedIn
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.delete_confirm_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        if (signedIn) {
+                            R.string.delete_account_confirm_body
+                        } else {
+                            R.string.delete_local_confirm_body
+                        },
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmDelete = false
+                        working = true
+                        messageRes = null
+                        scope.launch {
+                            val outcome = repository.deleteAccount()
+                            working = false
+                            messageRes = when (outcome) {
+                                AccountDeletionOutcome.DELETED -> {
+                                    LocalDataStore.deleteAllUserData(context)
+                                    state = repository.currentState()
+                                    R.string.delete_done
+                                }
+                                AccountDeletionOutcome.NO_ACCOUNT -> {
+                                    LocalDataStore.deleteAllUserData(context)
+                                    R.string.delete_local_done
+                                }
+                                AccountDeletionOutcome.NEEDS_RECENT_LOGIN ->
+                                    R.string.delete_needs_recent_login
+                                AccountDeletionOutcome.FAILED ->
+                                    R.string.delete_failed
+                            }
+                        }
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.delete_confirm_yes),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(stringResource(R.string.delete_confirm_no))
+                }
+            },
+        )
     }
 }

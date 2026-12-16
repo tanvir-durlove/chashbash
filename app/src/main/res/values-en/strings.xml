@@ -254,4 +254,15 @@
     <string name="offline_cache_miss">No plan is saved on this phone and there is no internet. Turn on internet and try again to make a plan or get new data.</string>
     <string name="offline_cache_stale">This plan is over 30 days old — prices may have changed; please verify.</string>
     <string name="home_plan_saved_on">Saved on: %1$s</string>
+    <string name="delete_account_button">Delete account and data</string>
+    <string name="delete_local_button">Delete all data on this phone</string>
+    <string name="delete_confirm_title">Really delete?</string>
+    <string name="delete_account_confirm_body">Your account and all plans, tasks, records and progress on this phone will be permanently deleted. This cannot be undone.</string>
+    <string name="delete_local_confirm_body">All plans, tasks, records and progress on this phone will be permanently deleted. This cannot be undone.</string>
+    <string name="delete_confirm_yes">Yes, delete</string>
+    <string name="delete_confirm_no">Cancel</string>
+    <string name="delete_done">Your account and data have been deleted.</string>
+    <string name="delete_local_done">Data on this phone has been deleted.</string>
+    <string name="delete_needs_recent_login">For security, log out and log in again first, then delete.</string>
+    <string name="delete_failed">Could not delete. Check your internet and try again.</string>
 </resources>

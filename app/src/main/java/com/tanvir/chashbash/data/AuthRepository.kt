@@ -19,9 +19,12 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FacebookAuthProvider
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.GoogleAuthProvider
 import com.tanvir.chashbash.R
+import com.tanvir.chashbash.domain.auth.AccountDeletionOutcome
 import com.tanvir.chashbash.domain.auth.AuthState
+import com.tanvir.chashbash.domain.auth.deletionOutcomeForErrorCode
 import com.tanvir.chashbash.domain.auth.AuthUser
 import com.tanvir.chashbash.domain.auth.isPlaceholderConfig
 import com.tanvir.chashbash.domain.auth.providerFromFirebaseId
@@ -181,6 +184,39 @@ class AuthRepository(private val context: Context) {
                     continuation.resume(SignInResult.Failed(error.message))
                 }
             }
+    }
+
+    /**
+     * Deletes the Firebase account (Play account-deletion policy). Local
+     * data is wiped by the caller only on DELETED / NO_ACCOUNT, so a
+     * failed deletion never destroys the user's on-phone records first.
+     */
+    suspend fun deleteAccount(): AccountDeletionOutcome {
+        val user = auth?.currentUser ?: return AccountDeletionOutcome.NO_ACCOUNT
+        return suspendCancellableCoroutine { continuation ->
+            user.delete()
+                .addOnSuccessListener {
+                    try {
+                        if (FacebookSdk.isInitialized()) {
+                            LoginManager.getInstance().logOut()
+                        }
+                    } catch (e: Exception) {
+                        // Facebook session cleanup is best-effort.
+                    }
+                    if (continuation.isActive) {
+                        continuation.resume(AccountDeletionOutcome.DELETED)
+                    }
+                }
+                .addOnFailureListener { error ->
+                    if (continuation.isActive) {
+                        continuation.resume(
+                            deletionOutcomeForErrorCode(
+                                (error as? FirebaseAuthException)?.errorCode,
+                            ),
+                        )
+                    }
+                }
+        }
     }
 
     fun signOut() {
