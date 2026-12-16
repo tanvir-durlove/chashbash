@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 
 @Composable
-fun PlanningScreen(modifier: Modifier = Modifier) {
+fun PlanningScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
     var cattle by rememberSaveable { mutableStateOf(true) }
     Column(modifier = modifier.fillMaxSize()) {
         Row(modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
@@ -33,6 +33,6 @@ fun PlanningScreen(modifier: Modifier = Modifier) {
                 label = { Text(stringResource(R.string.planning_tab_crop)) },
             )
         }
-        if (cattle) CattlePlanningScreen() else CropPlanningScreen()
+        if (cattle) CattlePlanningScreen(dataEpoch = dataEpoch) else CropPlanningScreen()
     }
 }

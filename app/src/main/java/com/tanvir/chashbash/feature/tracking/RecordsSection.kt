@@ -49,10 +49,10 @@ private fun taka(amount: Long): String =
 
 /** Expense/income notebook with running totals; stored only on this phone. */
 @Composable
-fun RecordsSection(modifier: Modifier = Modifier) {
+fun RecordsSection(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
     val context = LocalContext.current
     val store = remember { FarmRecordStore(context) }
-    var records by remember { mutableStateOf(store.load()) }
+    var records by remember(dataEpoch) { mutableStateOf(store.load()) }
     var type by remember { mutableStateOf(RecordType.EXPENSE) }
     var category by remember { mutableStateOf(RecordCategory.FEED) }
     var amountText by remember { mutableStateOf("") }

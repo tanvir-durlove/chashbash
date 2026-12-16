@@ -47,6 +47,7 @@ import com.tanvir.chashbash.ui.theme.ChashbashTheme
 fun HomeScreen(
     onStartPlanning: () -> Unit = {},
     modifier: Modifier = Modifier,
+    dataEpoch: Int = 0,
 ) {
     var showLocationPicker by remember { mutableStateOf(false) }
     var showLogin by remember { mutableStateOf(false) }
@@ -76,7 +77,7 @@ fun HomeScreen(
             modifier = Modifier.padding(top = 12.dp),
         )
         val homeContext = LocalContext.current
-        val district = remember(showLocationPicker) { LocationStore(homeContext).selected() }
+        val district = remember(showLocationPicker, dataEpoch) { LocationStore(homeContext).selected() }
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -94,7 +95,7 @@ fun HomeScreen(
                 modifier = Modifier.padding(16.dp),
             )
         }
-        val authState = remember(showLogin) { AuthRepository(homeContext).currentState() }
+        val authState = remember(showLogin, dataEpoch) { AuthRepository(homeContext).currentState() }
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -163,7 +164,7 @@ fun HomeScreen(
         )
         val context = LocalContext.current
         var refreshCount by remember { mutableStateOf(0) }
-        val savedPlans = remember(refreshCount) { SavedPlanStore(context).load() }
+        val savedPlans = remember(refreshCount, dataEpoch) { SavedPlanStore(context).load() }
         val online = remember(refreshCount) { isOnline(context) }
         if (savedPlans.isEmpty()) {
             Card(modifier = Modifier.fillMaxWidth()) {
