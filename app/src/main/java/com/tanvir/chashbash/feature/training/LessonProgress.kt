@@ -68,15 +68,42 @@ internal fun lessonAfter(allLessons: List<Lesson>, lesson: Lesson): Lesson? {
     return if (index in 0 until allLessons.lastIndex) allLessons[index + 1] else null
 }
 
+/**
+ * Research detail to show on one stage of a lesson (Minor 4): each step
+ * screen carries that step's own research basis ([Lesson.stepDetailRes])
+ * instead of everything being piled onto the check stage; the check
+ * stage (stepIndex == step count) shows the lesson's full detail list
+ * for review. The source/date/confidence line is appended whenever
+ * detail is shown, so a measurement never appears without its basis.
+ * Lessons/steps without research detail return empty — the UI then
+ * shows no section at all, never an empty placeholder.
+ */
+internal fun researchDetailForStage(lesson: Lesson, stepIndex: Int): List<Int> {
+    val detail = if (stepIndex >= lesson.stepRes.size) {
+        lesson.detailRes
+    } else {
+        lesson.stepDetailRes[stepIndex].orEmpty()
+    }
+    if (detail.isEmpty()) return emptyList()
+    val source = lesson.detailSourceRes ?: return detail
+    return if (source in detail) detail else detail + source
+}
+
+private val measurementUnit =
+    """(?:বর্গফুট|ফুট|ইঞ্চি|কেজি|গ্রাম|লিটার|সপ্তাহ|মাস|দিন|ঘণ্টা|%|sq ft|feet|foot|inches|inch|days|weeks|months|hours|ft|kg|cm|mm)"""
+
 private val measurementPattern = Regex(
-    """[০-৯0-9][০-৯0-9.,]*(?:\s*[–—-]\s*[০-৯0-9][০-৯0-9.,]*)?\s*(?:বর্গফুট|ফুট|কেজি|সপ্তাহ|মাস|দিন|%|sq ft|feet|days|weeks|months|ft|kg)?""",
+    """[০-৯0-9][০-৯0-9.,]*(?:\s*$measurementUnit)?(?:\s*[–—-]\s*[০-৯0-9][০-৯0-9.,]*)?\s*$measurementUnit(?![A-Za-z])""",
 )
 
 /**
- * First measurement/example number in a step text (e.g. "৩.৫–৪.৫ ফুট",
- * "৭০%"), shown large in the hero and as a dimension chip on the step
- * screen. Null when the step carries no number. Derived from the text
- * itself so no separate dimension data can drift from the lesson.
+ * The step's actual measurement (e.g. "৩.৫–৪.৫ ফুট", "৭০%"), shown large
+ * in the hero and as a dimension chip on the step screen. A unit is
+ * required (Minor 5): a bare first number — a step/count number or a
+ * year like "২০২৬" — is not a measurement, and a step without one
+ * returns null so the hero shows no number rather than a wrong one.
+ * Derived from the text itself so no separate dimension data can drift
+ * from the lesson.
  */
 internal fun measurementHighlight(text: String): String? =
     measurementPattern.find(text)?.value?.trim()?.takeIf { it.isNotEmpty() }

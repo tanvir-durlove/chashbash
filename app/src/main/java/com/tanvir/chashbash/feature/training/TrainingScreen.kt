@@ -70,6 +70,15 @@ internal data class Lesson(
      * the video. See docs/training-videos.md.
      */
     val detailRes: List<Int> = emptyList(),
+    /**
+     * Per-step slice of [detailRes] (step index -> detail strings), so
+     * each step screen shows that step's research basis instead of the
+     * whole list only at the check stage (Minor 4). Steps without an
+     * entry show no research section.
+     */
+    val stepDetailRes: Map<Int, List<Int>> = emptyMap(),
+    /** Source/date/confidence line shown under any research detail. */
+    val detailSourceRes: Int? = null,
 )
 
 /**
@@ -101,6 +110,23 @@ internal val lessons = listOf(
             R.string.lesson_shed_detail8,
             R.string.lesson_shed_source,
         ),
+        // Each step's own research basis (Minor 4); the check stage
+        // still shows the full list above for review.
+        stepDetailRes = mapOf(
+            // Site choice: roof height/ventilation and raised floor.
+            0 to listOf(R.string.lesson_shed_detail5),
+            // Lying space: the common sizing mistakes to avoid.
+            1 to listOf(R.string.lesson_shed_detail8),
+            // Separate lying/feeding areas, non-slip floor: trough + drain slope.
+            2 to listOf(R.string.lesson_shed_detail2, R.string.lesson_shed_detail3),
+            // Passage/shed width: total covered area per cow.
+            3 to listOf(R.string.lesson_shed_detail6),
+            // Area per cow: netting the open sides, calf space.
+            4 to listOf(R.string.lesson_shed_detail7),
+            // Drain and water plan: drain width/slope and trough/water.
+            5 to listOf(R.string.lesson_shed_detail3, R.string.lesson_shed_detail2),
+        ),
+        detailSourceRes = R.string.lesson_shed_source,
     ),
     Lesson(
         "buying", LessonTrack.CATTLE, R.string.lesson_buying,
@@ -299,7 +325,7 @@ fun TrainingScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
+            .padding(horizontal = 24.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
@@ -514,7 +540,7 @@ private fun LessonCard(
                 )
             }
             Column(
-                modifier = Modifier.padding(20.dp),
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Row(
@@ -613,8 +639,9 @@ private fun StitchDots(
 }
 
 /**
- * One step, one screen. The check stage (stepIndex == step count) shows
- * the tonal check card, research detail, diagram and video sections.
+ * One step, one screen. Every stage shows its own research detail
+ * (Minor 4); the check stage (stepIndex == step count) shows the tonal
+ * check card, the full research detail, diagram and video sections.
  * "পরে করব"/back leave without completing; progress already saved stays.
  */
 @Composable
@@ -715,6 +742,7 @@ private fun StepScreen(
                     )
                 }
             }
+            ResearchDetailSection(lesson = lesson, stepIndex = currentStepIndex)
             LessonDiagramSection(lessonId = lesson.id)
             VideoDownloadSection(lessonId = lesson.id, stepIndex = currentStepIndex)
             Button(
@@ -743,23 +771,46 @@ private fun StepScreen(
                 onOpenNextLesson = onOpenNextLesson,
                 onBack = onBack,
             )
-            if (lesson.detailRes.isNotEmpty()) {
-                Text(
-                    text = stringResource(R.string.lesson_detail_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = DeepGreen,
-                )
-                lesson.detailRes.forEach { detailRes ->
-                    Text(
-                        text = "• ${stringResource(detailRes)}",
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                }
-            }
+            ResearchDetailSection(lesson = lesson, stepIndex = currentStepIndex)
             LessonDiagramSection(lessonId = lesson.id)
             VideoDownloadSection(lessonId = lesson.id, stepIndex = null) // T-16a: check stage lists every step video
         }
     }
+    }
+}
+
+/**
+ * Research basis for the current stage (Minor 4): the step's own detail
+ * on a step screen, the full list at the check stage, always ending
+ * with the source/date/confidence line. Renders nothing when the stage
+ * has no detail — no empty placeholder. One compact block inside the
+ * scrolling step screen, so large fonts scroll and buttons stay
+ * reachable below it.
+ */
+@Composable
+private fun ResearchDetailSection(lesson: Lesson, stepIndex: Int) {
+    val detail = researchDetailForStage(lesson, stepIndex)
+    if (detail.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.lesson_detail_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = DeepGreen,
+        )
+        detail.forEach { detailRes ->
+            if (detailRes == lesson.detailSourceRes) {
+                Text(
+                    text = stringResource(detailRes),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = SecondaryText,
+                )
+            } else {
+                Text(
+                    text = "• ${stringResource(detailRes)}",
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+        }
     }
 }
 
