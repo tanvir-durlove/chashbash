@@ -387,7 +387,7 @@
     <string name="lesson_shed_detail7">মশারি প্রতি গরুর আলাদা নয়—পুরো শেডের খোলা পাশ নেট দিয়ে ঘিরুন, দরজায় পর্দা রাখুন, তবে বাতাস চলাচলের ফাঁক অবশ্যই রাখুন। বাছুরের জায়গা আলাদা, শুকনো ও ঠান্ডা বাতাসমুক্ত।</string>
     <string name="lesson_shed_detail8">সাধারণ ভুল: শোয়ার জায়গা বেশি লম্বা/ছোট, ছাদ নিচু, পিছল মেঝে, সরু পথ, চাড়ির চৌকো কোণ।</string>
     <string name="lesson_shed_source">উৎস: FAO ও বাংলাদেশি খামার গাইডসমূহ, যাচাই ২০২৬-১২-১৫; আস্থা মাঝারি-উচ্চ। মাপ জাত অনুযায়ী বদলায়—বানানোর আগে উপজেলা প্রাণিসম্পদ অফিসে যাচাই করুন।</string>
-    <string name="lesson_check_title">ছোট কাজ</string>
+    <string name="lesson_check_title">ছোট্ট যাচাই</string>
     <string name="lesson_step_done">হয়ে গেছে</string>
     <string name="lesson_shed_check">নিজের জমিতে ফিতা দিয়ে মেপে দেখুন: ৫ গরুর শেডের জায়গা (প্রায় ১৮–২০ × ১১–১৪ ফুট) বসে কি না।</string>
     <string name="lesson_buying_check">হাটে যাওয়ার আগে বাজেট ও পছন্দের জাতের তালিকা লিখে নিন।</string>
@@ -421,4 +421,14 @@
     <string name="help_isolation_goat">অসুস্থ ছাগলকে পাল থেকে আলাদা রাখুন; নতুন ছাগল আনলে কিছুদিন আলাদা রেখে দেখুন।</string>
     <string name="help_isolation_poultry">অসুস্থ পাখি আলাদা করুন; মৃত পাখি খোলা জায়গায় ফেলবেন না—মাটিতে পুঁতে ফেলুন বা পুড়িয়ে ফেলুন, হাত ধুয়ে নিন।</string>
     <string name="export_data_failed">Share করার মতো app পাওয়া যায়নি।</string>
+    <string name="training_today_step">আজকের ধাপ</string>
+    <string name="training_start">শুরু করুন</string>
+    <string name="training_all_done_title">সব ধাপ শেষ!</string>
+    <string name="training_all_done_body">অভিনন্দন — গরু, ছাগল, মুরগি ও ফসলের সব পাঠ শেষ করেছেন। যেকোনো পাঠ আবার খুলে ঝালাই করে নিতে পারেন।</string>
+    <string name="lesson_step_counter">ধাপ %1$d / %2$d</string>
+    <string name="lesson_understood_next">বুঝেছি, পরের ধাপ</string>
+    <string name="lesson_do_later">পরে করব</string>
+    <string name="lesson_back">ফিরে যান</string>
+    <string name="lesson_back_to_list">পাঠের তালিকায় ফিরুন</string>
+    <string name="lesson_next_lesson">পরের পাঠ: %1$s</string>
 </resources>

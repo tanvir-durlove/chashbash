@@ -1,33 +1,59 @@
 package com.tanvir.chashbash.feature.training
 
+import android.provider.Settings
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.data.TrainingProgressStore
 
@@ -207,32 +233,94 @@ internal val lessonChecks: Map<String, Int> = mapOf(
     "crop_harvest" to R.string.lesson_crop_harvest_check,
 )
 
+private val DeepGreen = Color(0xFF2C6E49)
+private val MediumGreen = Color(0xFF4C956C)
+private val Cream = Color(0xFFFEFEE3)
+private val TonalGreen = Color(0xFFEFF6EC)
+private val CheckTonal = Color(0xFFFFF6E0)
+private val SecondaryText = Color(0xFF5A6B5E)
+private val BorderTone = Color(0xFFDCE8DC)
+
+/**
+ * Spoon-fed lesson UI (design spec v0.1): one "আজকের ধাপ" hero with the
+ * single next step, calm track paths below with per-lesson dot progress,
+ * and a one-step-one-screen flow ending in a tonal check card. Progress
+ * is persisted per step, so restart/offline/data-wipe behave: progress
+ * survives restart, wipe returns the hero to the first step. Video
+ * download structure is unchanged — it now sits on the step screen, and
+ * every step can be finished from text alone.
+ */
 @Composable
 fun TrainingScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
     val context = LocalContext.current
     val store = remember { TrainingProgressStore(context) }
     var completed by remember(dataEpoch) { mutableStateOf(store.completedLessonIds()) }
     var completedSteps by remember(dataEpoch) { mutableStateOf(store.completedStepIds()) }
-    var expandedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var activeLessonId by rememberSaveable(dataEpoch) { mutableStateOf<String?>(null) }
+    var activeStepIndex by rememberSaveable(dataEpoch) { mutableIntStateOf(0) }
+    var checkCelebrated by rememberSaveable(dataEpoch) { mutableStateOf(false) }
+
+    fun openLesson(lesson: Lesson) {
+        activeLessonId = lesson.id
+        activeStepIndex = lessonResumeIndex(lesson, completedSteps, completed)
+        checkCelebrated = false
+    }
+
+    val activeLesson = lessons.firstOrNull { it.id == activeLessonId }
+    if (activeLesson != null) {
+        BackHandler { activeLessonId = null }
+        StepScreen(
+            lesson = activeLesson,
+            stepIndex = activeStepIndex,
+            completedSteps = completedSteps,
+            isLessonCompleted = isLessonDone(activeLesson, completed),
+            checkCelebrated = checkCelebrated,
+            nextLesson = lessonAfter(lessons, activeLesson),
+            modifier = modifier,
+            onBack = { activeLessonId = null },
+            onStepUnderstood = {
+                store.setStepCompleted(stepId(activeLesson.id, activeStepIndex), true)
+                completedSteps = store.completedStepIds()
+                activeStepIndex += 1
+            },
+            onCheckDone = {
+                store.setCompleted(activeLesson.id, true)
+                completed = store.completedLessonIds()
+                checkCelebrated = true
+            },
+            onOpenNextLesson = { next -> openLesson(next) },
+        )
+        return
+    }
+
     val doneCount = completed.count { id -> lessons.any { it.id == id } }
+    val next = nextLearning(lessons, completedSteps, completed)
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(24.dp),
+            .padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
             text = stringResource(R.string.training_title),
             style = MaterialTheme.typography.headlineMedium,
         )
-        Image(
-            painter = painterResource(R.drawable.illustration_training_sprout_path),
-            contentDescription = stringResource(R.string.illustration_desc),
-            modifier = Modifier.fillMaxWidth().height(150.dp),
+        Text(
+            text = stringResource(R.string.training_subtitle),
+            style = MaterialTheme.typography.bodyLarge,
         )
-        Text(text = stringResource(R.string.training_subtitle))
+        if (next != null) {
+            TodayStepHero(
+                next = next,
+                completedSteps = completedSteps,
+                onStart = { openLesson(next.lesson) },
+            )
+        } else {
+            AllDoneHero()
+        }
+        Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = stringResource(R.string.training_progress, doneCount, lessons.size),
             style = MaterialTheme.typography.titleSmall,
@@ -241,132 +329,584 @@ fun TrainingScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
             progress = { if (lessons.isEmpty()) 0f else doneCount.toFloat() / lessons.size },
             modifier = Modifier.fillMaxWidth(),
         )
+        Image(
+            painter = painterResource(R.drawable.illustration_training_sprout_path),
+            contentDescription = stringResource(R.string.illustration_desc),
+            modifier = Modifier.fillMaxWidth().height(120.dp),
+        )
         lessons.forEachIndexed { index, lesson ->
             if (index == 0 || lessons[index - 1].track != lesson.track) {
                 Text(
-                    text = stringResource(
-                        when (lesson.track) {
-                            LessonTrack.CATTLE -> R.string.training_track_cattle
-                            LessonTrack.GOAT -> R.string.training_track_goat
-                            LessonTrack.POULTRY -> R.string.training_track_poultry
-                            LessonTrack.CROP -> R.string.training_track_crop
-                        },
-                    ),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(top = 8.dp),
+                    text = stringResource(trackTitleRes(lesson.track)),
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 20.sp,
+                    color = DeepGreen,
+                    modifier = Modifier.padding(top = 12.dp),
                 )
             }
-            val isDone = lesson.id in completed
-            val isExpanded = expandedId == lesson.id
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(
-                            text = "${lessons.take(index + 1).count { it.track == lesson.track }}",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Column {
-                            Text(
-                                text = stringResource(lesson.titleRes),
-                                style = MaterialTheme.typography.titleMedium,
-                            )
-                            Text(
-                                text = if (isDone) {
-                                    stringResource(R.string.lesson_done)
-                                } else {
-                                    stringResource(R.string.lesson_steps, lesson.stepRes.size)
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
-                    }
-                    if (isExpanded) {
-                        lesson.stepRes.forEachIndexed { stepIndex, stepRes ->
-                            val stepId = "${lesson.id}#$stepIndex"
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Checkbox(
-                                    checked = stepId in completedSteps,
-                                    onCheckedChange = { checked ->
-                                        store.setStepCompleted(stepId, checked)
-                                        completedSteps = store.completedStepIds()
-                                        val allDone = lesson.stepRes.indices.all {
-                                            "${lesson.id}#$it" in completedSteps
-                                        }
-                                        store.setCompleted(lesson.id, allDone)
-                                        completed = store.completedLessonIds()
-                                    },
-                                )
-                                Text(
-                                    text = "${stepIndex + 1}. ${stringResource(stepRes)}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.padding(top = 12.dp),
-                                )
-                            }
-                        }
-                        lessonChecks[lesson.id]?.let { checkRes ->
-                            Text(
-                                text = stringResource(R.string.lesson_check_title),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                            Text(
-                                text = stringResource(checkRes),
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
-                        if (lesson.detailRes.isNotEmpty()) {
-                            Text(
-                                text = stringResource(R.string.lesson_detail_title),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                            lesson.detailRes.forEach { detailRes ->
-                                Text(
-                                    text = "• ${stringResource(detailRes)}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                            }
-                        }
-                        LessonDiagramSection(lessonId = lesson.id)
-                        VideoDownloadSection(lessonId = lesson.id)
-                        FilterChip(
-                            selected = isDone,
-                            onClick = {
-                                store.setCompleted(lesson.id, !isDone)
-                                completed = store.completedLessonIds()
-                            },
-                            label = {
-                                Text(
-                                    stringResource(
-                                        if (isDone) {
-                                            R.string.lesson_mark_not_done
-                                        } else {
-                                            R.string.lesson_mark_done
-                                        },
-                                    ),
-                                )
-                            },
-                        )
-                    }
-                    TextButton(
-                        onClick = { expandedId = if (isExpanded) null else lesson.id },
-                    ) {
-                        Text(
-                            text = stringResource(
-                                if (isExpanded) R.string.lesson_collapse else R.string.lesson_expand,
-                            ),
-                        )
-                    }
-                }
-            }
+            LessonCard(
+                lesson = lesson,
+                numberInTrack = lessons.take(index + 1).count { it.track == lesson.track },
+                dots = lessonDotStates(lesson, completedSteps),
+                isDone = isLessonDone(lesson, completed),
+                isCurrent = next?.lesson?.id == lesson.id,
+                onClick = { openLesson(lesson) },
+            )
         }
         Text(
             text = stringResource(R.string.training_note),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(top = 8.dp),
         )
+    }
+}
+
+private fun trackTitleRes(track: LessonTrack): Int = when (track) {
+    LessonTrack.CATTLE -> R.string.training_track_cattle
+    LessonTrack.GOAT -> R.string.training_track_goat
+    LessonTrack.POULTRY -> R.string.training_track_poultry
+    LessonTrack.CROP -> R.string.training_track_crop
+}
+
+/** "আজকের ধাপ" hero: exactly one next step, one primary button. */
+@Composable
+private fun TodayStepHero(next: NextLearning, completedSteps: Set<String>, onStart: () -> Unit) {
+    val lesson = next.lesson
+    val stepText = if (next.isCheck) {
+        lessonChecks[lesson.id]?.let { stringResource(it) }
+    } else {
+        stringResource(lesson.stepRes[next.stepIndex])
+    }
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        colors = CardDefaults.cardColors(containerColor = DeepGreen, contentColor = Cream),
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.training_today_step),
+                fontSize = 13.sp,
+                letterSpacing = 1.2.sp,
+                color = Cream.copy(alpha = 0.7f),
+            )
+            Text(
+                text = stringResource(lesson.titleRes),
+                fontFamily = FontFamily.Serif,
+                fontSize = 26.sp,
+                lineHeight = 34.sp,
+                maxLines = 2,
+                color = Cream,
+            )
+            StitchDots(
+                dots = lessonDotStates(lesson, completedSteps),
+                currentIndex = if (next.isCheck) -1 else next.stepIndex,
+                doneColor = Cream,
+                currentColor = Cream,
+                upcomingColor = Cream.copy(alpha = 0.3f),
+                dotSize = 8,
+                currentSize = 12,
+                gap = 6,
+            )
+            if (!next.isCheck) {
+                Text(
+                    text = stringResource(
+                        R.string.lesson_step_counter,
+                        next.stepIndex + 1,
+                        lesson.stepRes.size,
+                    ),
+                    fontSize = 16.sp,
+                    lineHeight = 24.sp,
+                    color = Cream.copy(alpha = 0.85f),
+                )
+            }
+            stepText?.let { text ->
+                Text(
+                    text = text,
+                    fontSize = 16.sp,
+                    lineHeight = 24.sp,
+                    color = Cream.copy(alpha = 0.85f),
+                )
+                measurementHighlight(text)?.let { measurement ->
+                    Text(
+                        text = measurement,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Cream,
+                    )
+                }
+            }
+            Button(
+                onClick = onStart,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Cream,
+                    contentColor = DeepGreen,
+                ),
+            ) {
+                Text(
+                    text = stringResource(R.string.training_start),
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AllDoneHero() {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = TonalGreen, contentColor = DeepGreen),
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            SproutMark(grown = true)
+            Text(
+                text = stringResource(R.string.training_all_done_title),
+                fontFamily = FontFamily.Serif,
+                fontSize = 26.sp,
+                color = DeepGreen,
+            )
+            Text(
+                text = stringResource(R.string.training_all_done_body),
+                style = MaterialTheme.typography.bodyLarge,
+                color = DeepGreen,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LessonCard(
+    lesson: Lesson,
+    numberInTrack: Int,
+    dots: List<Boolean>,
+    isDone: Boolean,
+    isCurrent: Boolean,
+    onClick: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable { onClick() },
+        shape = RoundedCornerShape(24.dp),
+        colors = if (isDone) {
+            CardDefaults.cardColors(containerColor = TonalGreen)
+        } else {
+            CardDefaults.cardColors()
+        },
+    ) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            if (isCurrent && !isDone) {
+                Box(
+                    modifier = Modifier
+                        .width(4.dp)
+                        .height(88.dp)
+                        .background(DeepGreen),
+                )
+            }
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "$numberInTrack",
+                        fontFamily = FontFamily.Serif,
+                        fontSize = 22.sp,
+                        color = MediumGreen,
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(lesson.titleRes),
+                            fontSize = 18.sp,
+                            lineHeight = 26.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (isDone) SecondaryText else Color.Unspecified,
+                        )
+                        Text(
+                            text = if (isDone) {
+                                stringResource(R.string.lesson_done)
+                            } else {
+                                stringResource(R.string.lesson_steps, lesson.stepRes.size)
+                            },
+                            fontSize = 14.sp,
+                            color = SecondaryText,
+                        )
+                    }
+                    if (isDone) {
+                        Box(
+                            modifier = Modifier
+                                .size(24.dp)
+                                .clip(CircleShape)
+                                .background(DeepGreen),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(text = "✓", color = Cream, fontSize = 14.sp)
+                        }
+                    } else {
+                        Text(
+                            text = stringResource(R.string.lesson_expand),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = DeepGreen,
+                        )
+                    }
+                }
+                StitchDots(
+                    dots = dots,
+                    currentIndex = dots.indexOfFirst { !it },
+                    doneColor = MediumGreen,
+                    currentColor = DeepGreen,
+                    upcomingColor = BorderTone,
+                    dotSize = 8,
+                    currentSize = 8,
+                    gap = 6,
+                )
+            }
+        }
+    }
+}
+
+/** Stitch progress: filled dots done, current dot larger, rest hollow. */
+@Composable
+private fun StitchDots(
+    dots: List<Boolean>,
+    currentIndex: Int,
+    doneColor: Color = DeepGreen,
+    currentColor: Color = DeepGreen,
+    upcomingColor: Color = BorderTone,
+    dotSize: Int = 10,
+    currentSize: Int = 14,
+    gap: Int = 8,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(gap.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        dots.forEachIndexed { index, done ->
+            val isCurrent = index == currentIndex
+            Box(
+                modifier = Modifier
+                    .size(if (isCurrent) currentSize.dp else dotSize.dp)
+                    .clip(CircleShape)
+                    .background(
+                        when {
+                            done -> doneColor
+                            isCurrent -> currentColor
+                            else -> upcomingColor
+                        },
+                    ),
+            )
+        }
+    }
+}
+
+/**
+ * One step, one screen. The check stage (stepIndex == step count) shows
+ * the tonal check card, research detail, diagram and video sections.
+ * "পরে করব"/back leave without completing; progress already saved stays.
+ */
+@Composable
+private fun StepScreen(
+    lesson: Lesson,
+    stepIndex: Int,
+    completedSteps: Set<String>,
+    isLessonCompleted: Boolean,
+    checkCelebrated: Boolean,
+    nextLesson: Lesson?,
+    modifier: Modifier = Modifier,
+    onBack: () -> Unit,
+    onStepUnderstood: () -> Unit,
+    onCheckDone: () -> Unit,
+    onOpenNextLesson: (Lesson) -> Unit,
+) {
+    val isCheckStage = stepIndex >= lesson.stepRes.size
+    val context = LocalContext.current
+    val reducedMotion = remember {
+        Settings.Global.getFloat(
+            context.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        ) == 0f
+    }
+    Crossfade(
+        targetState = lesson.id to stepIndex,
+        animationSpec = tween(
+            durationMillis = if (reducedMotion) 0 else 350,
+            easing = FastOutSlowInEasing,
+        ),
+        label = "stepTransition",
+    ) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(onClick = onBack) {
+                Text(text = "← ${stringResource(R.string.lesson_back)}")
+            }
+            StitchDots(
+                dots = lessonDotStates(lesson, completedSteps),
+                currentIndex = if (isCheckStage) -1 else stepIndex,
+            )
+            if (!isCheckStage) {
+                Text(
+                    text = stringResource(
+                        R.string.lesson_step_counter,
+                        stepIndex + 1,
+                        lesson.stepRes.size,
+                    ),
+                    fontSize = 14.sp,
+                    color = SecondaryText,
+                )
+            }
+        }
+        Text(
+            text = stringResource(trackTitleRes(lesson.track)),
+            style = MaterialTheme.typography.labelLarge,
+            color = DeepGreen,
+        )
+        Text(
+            text = stringResource(lesson.titleRes),
+            fontFamily = FontFamily.Serif,
+            fontSize = 24.sp,
+            lineHeight = 32.sp,
+            color = DeepGreen,
+        )
+        if (!isCheckStage) {
+            val stepText = stringResource(lesson.stepRes[stepIndex])
+            Text(
+                text = stepText,
+                fontSize = 17.sp,
+                lineHeight = 27.sp,
+            )
+            measurementHighlight(stepText)?.let { measurement ->
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(TonalGreen)
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                ) {
+                    Text(
+                        text = measurement,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = DeepGreen,
+                    )
+                }
+            }
+            LessonDiagramSection(lessonId = lesson.id)
+            VideoDownloadSection(lessonId = lesson.id)
+            Button(
+                onClick = onStepUnderstood,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.lesson_understood_next),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            TextButton(
+                onClick = onBack,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            ) {
+                Text(text = stringResource(R.string.lesson_do_later), fontSize = 15.sp, color = SecondaryText)
+            }
+        } else {
+            CheckCard(
+                lesson = lesson,
+                isLessonCompleted = isLessonCompleted,
+                checkCelebrated = checkCelebrated,
+                nextLesson = nextLesson,
+                onCheckDone = onCheckDone,
+                onOpenNextLesson = onOpenNextLesson,
+                onBack = onBack,
+            )
+            if (lesson.detailRes.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.lesson_detail_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = DeepGreen,
+                )
+                lesson.detailRes.forEach { detailRes ->
+                    Text(
+                        text = "• ${stringResource(detailRes)}",
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+            }
+            LessonDiagramSection(lessonId = lesson.id)
+            VideoDownloadSection(lessonId = lesson.id)
+        }
+    }
+    }
+}
+
+@Composable
+private fun CheckCard(
+    lesson: Lesson,
+    isLessonCompleted: Boolean,
+    checkCelebrated: Boolean,
+    nextLesson: Lesson?,
+    onCheckDone: () -> Unit,
+    onOpenNextLesson: (Lesson) -> Unit,
+    onBack: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = CheckTonal),
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.lesson_check_title),
+                fontSize = 13.sp,
+                letterSpacing = 1.2.sp,
+                color = DeepGreen,
+            )
+            lessonChecks[lesson.id]?.let { checkRes ->
+                Text(
+                    text = stringResource(checkRes),
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 20.sp,
+                    lineHeight = 28.sp,
+                )
+            }
+            if (isLessonCompleted) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    SproutMark(grown = true, animate = checkCelebrated)
+                    Text(
+                        text = "✓ ${stringResource(R.string.lesson_done)}",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = DeepGreen,
+                    )
+                }
+                if (nextLesson != null) {
+                    Button(
+                        onClick = { onOpenNextLesson(nextLesson) },
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                    ) {
+                        Text(
+                            text = stringResource(
+                                R.string.lesson_next_lesson,
+                                stringResource(nextLesson.titleRes),
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+                } else {
+                    Text(
+                        text = stringResource(R.string.training_all_done_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = DeepGreen,
+                    )
+                }
+                TextButton(
+                    onClick = onBack,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                ) {
+                    Text(text = stringResource(R.string.lesson_back_to_list))
+                }
+            } else {
+                Button(
+                    onClick = onCheckDone,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.lesson_step_done),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
+                TextButton(
+                    onClick = onBack,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                ) {
+                    Text(text = stringResource(R.string.lesson_do_later), fontSize = 15.sp, color = SecondaryText)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Sprout-grow micro-animation for a finished check. Reduced motion
+ * (animator duration scale 0) shows the static grown sprout; completion
+ * is also stated in text, so it never depends on the animation.
+ */
+@Composable
+private fun SproutMark(grown: Boolean, animate: Boolean = false) {
+    val context = LocalContext.current
+    val reducedMotion = remember {
+        Settings.Global.getFloat(
+            context.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        ) == 0f
+    }
+    var started by remember { mutableStateOf(!animate || reducedMotion) }
+    LaunchedEffect(Unit) { started = true }
+    val growth by animateFloatAsState(
+        targetValue = if (grown && started) 1f else 0f,
+        animationSpec = tween(durationMillis = if (reducedMotion) 0 else 600, easing = FastOutSlowInEasing),
+        label = "sproutGrowth",
+    )
+    Canvas(modifier = Modifier.size(72.dp)) {
+        val groundY = size.height * 0.88f
+        drawLine(
+            color = MediumGreen,
+            start = Offset(size.width * 0.2f, groundY),
+            end = Offset(size.width * 0.8f, groundY),
+            strokeWidth = 4.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
+        val stemTop = groundY - size.height * 0.45f * growth
+        drawLine(
+            color = DeepGreen,
+            start = Offset(size.width / 2f, groundY),
+            end = Offset(size.width / 2f, stemTop),
+            strokeWidth = 5.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
+        if (growth > 0.4f) {
+            val leaf = (growth - 0.4f) / 0.6f
+            drawCircle(
+                color = MediumGreen,
+                radius = size.width * 0.16f * leaf,
+                center = Offset(size.width * 0.36f, stemTop + size.height * 0.06f),
+            )
+            drawCircle(
+                color = DeepGreen,
+                radius = size.width * 0.16f * leaf,
+                center = Offset(size.width * 0.64f, stemTop + size.height * 0.06f),
+            )
+        }
     }
 }
