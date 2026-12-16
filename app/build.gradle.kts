@@ -75,3 +75,24 @@ dependencies {
     androidTestImplementation(libs.androidx.test.espresso.core)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
+
+// TEMPORARY diagnostic (remove before merge): surface lint/test reports as
+// GitHub Actions annotations because job logs are not accessible here.
+tasks.register("printCiReports") {
+    doLast {
+        val lint = layout.buildDirectory.file("reports/lint-results-debug.txt").get().asFile
+        if (lint.exists()) {
+            lint.readLines().filter { it.contains("Error:") || it.contains("error:") }
+                .take(40).forEach { println("::error::LINT $it") }
+        }
+        val testDir = layout.buildDirectory.dir("test-results/testDebugUnitTest").get().asFile
+        testDir.listFiles()?.filter { it.extension == "xml" }?.forEach { f ->
+            val text = f.readText()
+            if (text.contains("<failure") || text.contains("<error")) {
+                println("::error::TEST ${f.name} ${text.take(1500)}")
+            }
+        }
+    }
+}
+tasks.named("lintDebug") { finalizedBy("printCiReports") }
+tasks.named("testDebugUnitTest") { finalizedBy("printCiReports") }
