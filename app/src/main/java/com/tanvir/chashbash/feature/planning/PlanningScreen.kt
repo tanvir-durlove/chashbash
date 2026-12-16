@@ -14,13 +14,31 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
+import com.tanvir.chashbash.data.DisclaimerStore
+import com.tanvir.chashbash.domain.planning.DisclaimerPolicy
+import com.tanvir.chashbash.ui.DisclaimerDialog
 
 @Composable
 fun PlanningScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
     var tab by rememberSaveable { mutableStateOf(0) }
+    val context = LocalContext.current
+    val disclaimerStore = remember { DisclaimerStore(context) }
+    var showDisclaimer by remember {
+        mutableStateOf(DisclaimerPolicy.shouldShowOnPlanning(disclaimerStore.acknowledged()))
+    }
+    if (showDisclaimer) {
+        DisclaimerDialog(
+            onDismiss = {
+                disclaimerStore.acknowledge()
+                showDisclaimer = false
+            },
+        )
+    }
     Column(modifier = modifier.fillMaxSize()) {
         Row(
             modifier = Modifier

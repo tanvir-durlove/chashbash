@@ -353,4 +353,18 @@
     <string name="poultry_sign_egg_drop">Egg production dropped suddenly</string>
     <string name="poultry_sign_swollen_face">Swollen eyes/face</string>
     <string name="poultry_sign_ruffled">Ruffled feathers, dull</string>
+    <string name="disclaimer_title">About these estimates</string>
+    <string name="disclaimer_body">All costs, income and yield figures in this app are estimates, only to give you an idea. Real prices may differ by area, season and market. Please check current prices in your own area before making a decision.</string>
+    <string name="disclaimer_understood">I understand</string>
+    <string name="disclaimer_view_again">View the estimates disclaimer again</string>
+    <string name="video_section_title">Video training</string>
+    <string name="video_coming_soon">Video for this lesson is coming soon. Videos are not bundled in the app — download once and watch offline, keeping the app small.</string>
+    <string name="video_meta">About %1$d MB · about %2$d minutes</string>
+    <string name="video_download">Download video</string>
+    <string name="video_downloading">Downloading… %1$d%%</string>
+    <string name="video_download_failed">Download failed. Check your internet connection and try again.</string>
+    <string name="video_watch_offline">Watch offline</string>
+    <string name="video_stop">Stop</string>
+    <string name="video_delete_download">Delete download</string>
+    <string name="ad_placeholder">Ad space (coming soon)</string>
 </resources>

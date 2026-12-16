@@ -353,4 +353,18 @@
     <string name="poultry_sign_egg_drop">ডিম হঠাৎ কমে গেছে</string>
     <string name="poultry_sign_swollen_face">চোখ/মুখ ফুলে গেছে</string>
     <string name="poultry_sign_ruffled">পালক ফুলিয়ে ঝিমাচ্ছে</string>
+    <string name="disclaimer_title">আনুমানিক হিসাব সম্পর্কে</string>
+    <string name="disclaimer_body">এই অ্যাপের সব খরচ, আয় ও ফলনের হিসাব আনুমানিক—শুধু একটি ধারণা দেওয়ার জন্য। এলাকা, মৌসুম ও বাজারভেদে আসল দাম এর থেকে আলাদা হতে পারে। সিদ্ধান্ত নেওয়ার আগে নিজের এলাকার বর্তমান বাজারদর যাচাই করে নিন।</string>
+    <string name="disclaimer_understood">বুঝেছি</string>
+    <string name="disclaimer_view_again">আনুমানিক হিসাবের সতর্কতা আবার দেখুন</string>
+    <string name="video_section_title">ভিডিও প্রশিক্ষণ</string>
+    <string name="video_coming_soon">এই পাঠের ভিডিও শীঘ্রই আসছে। ভিডিও অ্যাপের ভেতরে থাকবে না — একবার ডাউনলোড করে অফলাইনে দেখা যাবে, যাতে অ্যাপের আকার ছোট থাকে।</string>
+    <string name="video_meta">আকার প্রায় %1$d MB · দৈর্ঘ্য প্রায় %2$d মিনিট</string>
+    <string name="video_download">ভিডিও ডাউনলোড করুন</string>
+    <string name="video_downloading">ডাউনলোড হচ্ছে… %1$d%%</string>
+    <string name="video_download_failed">ডাউনলোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</string>
+    <string name="video_watch_offline">অফলাইনে দেখুন</string>
+    <string name="video_stop">বন্ধ করুন</string>
+    <string name="video_delete_download">ডাউনলোড মুছুন</string>
+    <string name="ad_placeholder">বিজ্ঞাপনের জায়গা (শীঘ্রই আসছে)</string>
 </resources>
