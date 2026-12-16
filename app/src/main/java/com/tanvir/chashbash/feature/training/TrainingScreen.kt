@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.data.TrainingProgressStore
 
-private enum class LessonTrack { CATTLE, CROP }
+private enum class LessonTrack { CATTLE, GOAT, POULTRY, CROP }
 
 private data class Lesson(
     val id: String,
@@ -39,7 +39,7 @@ private data class Lesson(
     val stepRes: List<Int>,
 )
 
-/** Two lesson paths: cattle first, then crop basics. Progress persists locally. */
+/** Lesson paths: cattle, goat, poultry, crop. Progress persists locally. */
 private val lessons = listOf(
     Lesson(
         "shed", LessonTrack.CATTLE, R.string.lesson_shed,
@@ -64,6 +64,54 @@ private val lessons = listOf(
     Lesson(
         "records", LessonTrack.CATTLE, R.string.lesson_records,
         listOf(R.string.lesson_records_step1, R.string.lesson_records_step2, R.string.lesson_records_step3),
+    ),
+    Lesson(
+        "goat_shed", LessonTrack.GOAT, R.string.lesson_goat_shed,
+        listOf(R.string.lesson_goat_shed_step1, R.string.lesson_goat_shed_step2, R.string.lesson_goat_shed_step3),
+    ),
+    Lesson(
+        "goat_buying", LessonTrack.GOAT, R.string.lesson_goat_buying,
+        listOf(R.string.lesson_goat_buying_step1, R.string.lesson_goat_buying_step2, R.string.lesson_goat_buying_step3),
+    ),
+    Lesson(
+        "goat_feed", LessonTrack.GOAT, R.string.lesson_goat_feed,
+        listOf(R.string.lesson_goat_feed_step1, R.string.lesson_goat_feed_step2, R.string.lesson_goat_feed_step3),
+    ),
+    Lesson(
+        "goat_breeding", LessonTrack.GOAT, R.string.lesson_goat_breeding,
+        listOf(R.string.lesson_goat_breeding_step1, R.string.lesson_goat_breeding_step2, R.string.lesson_goat_breeding_step3),
+    ),
+    Lesson(
+        "goat_health", LessonTrack.GOAT, R.string.lesson_goat_health,
+        listOf(R.string.lesson_goat_health_step1, R.string.lesson_goat_health_step2, R.string.lesson_goat_health_step3),
+    ),
+    Lesson(
+        "goat_records", LessonTrack.GOAT, R.string.lesson_goat_records,
+        listOf(R.string.lesson_goat_records_step1, R.string.lesson_goat_records_step2, R.string.lesson_goat_records_step3),
+    ),
+    Lesson(
+        "poultry_shed", LessonTrack.POULTRY, R.string.lesson_poultry_shed,
+        listOf(R.string.lesson_poultry_shed_step1, R.string.lesson_poultry_shed_step2, R.string.lesson_poultry_shed_step3),
+    ),
+    Lesson(
+        "poultry_chick", LessonTrack.POULTRY, R.string.lesson_poultry_chick,
+        listOf(R.string.lesson_poultry_chick_step1, R.string.lesson_poultry_chick_step2, R.string.lesson_poultry_chick_step3),
+    ),
+    Lesson(
+        "poultry_feed", LessonTrack.POULTRY, R.string.lesson_poultry_feed,
+        listOf(R.string.lesson_poultry_feed_step1, R.string.lesson_poultry_feed_step2, R.string.lesson_poultry_feed_step3),
+    ),
+    Lesson(
+        "poultry_health", LessonTrack.POULTRY, R.string.lesson_poultry_health,
+        listOf(R.string.lesson_poultry_health_step1, R.string.lesson_poultry_health_step2, R.string.lesson_poultry_health_step3),
+    ),
+    Lesson(
+        "poultry_egg", LessonTrack.POULTRY, R.string.lesson_poultry_egg,
+        listOf(R.string.lesson_poultry_egg_step1, R.string.lesson_poultry_egg_step2, R.string.lesson_poultry_egg_step3),
+    ),
+    Lesson(
+        "poultry_records", LessonTrack.POULTRY, R.string.lesson_poultry_records,
+        listOf(R.string.lesson_poultry_records_step1, R.string.lesson_poultry_records_step2, R.string.lesson_poultry_records_step3),
     ),
     Lesson(
         "crop_land", LessonTrack.CROP, R.string.lesson_crop_land,
@@ -136,10 +184,11 @@ fun TrainingScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
             if (index == 0 || lessons[index - 1].track != lesson.track) {
                 Text(
                     text = stringResource(
-                        if (lesson.track == LessonTrack.CATTLE) {
-                            R.string.training_track_cattle
-                        } else {
-                            R.string.training_track_crop
+                        when (lesson.track) {
+                            LessonTrack.CATTLE -> R.string.training_track_cattle
+                            LessonTrack.GOAT -> R.string.training_track_goat
+                            LessonTrack.POULTRY -> R.string.training_track_poultry
+                            LessonTrack.CROP -> R.string.training_track_crop
                         },
                     ),
                     style = MaterialTheme.typography.titleLarge,
