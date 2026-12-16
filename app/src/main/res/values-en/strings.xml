@@ -363,6 +363,8 @@
     <string name="video_watch_offline">Watch offline</string>
     <string name="video_stop">Stop</string>
     <string name="video_delete_download">Delete download</string>
+    <string name="video_coming_soon_chip">Coming soon</string>
+    <string name="video_thumbnail_desc">Step video poster</string>
     <string name="ad_placeholder">Ad space (coming soon)</string>
     <string name="small_own_animal_price">Your local price per head (BDT, optional)</string>
     <string name="small_own_feed">Your feed cost per head (BDT, optional)</string>

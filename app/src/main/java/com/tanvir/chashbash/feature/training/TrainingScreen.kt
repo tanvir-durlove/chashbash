@@ -757,7 +757,7 @@ private fun StepScreen(
                 }
             }
             LessonDiagramSection(lessonId = lesson.id)
-            VideoDownloadSection(lessonId = lesson.id, stepIndex = lesson.stepRes.size)
+            VideoDownloadSection(lessonId = lesson.id, stepIndex = null) // T-16a: check stage lists every step video
         }
     }
     }

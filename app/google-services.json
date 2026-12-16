@@ -12,7 +12,20 @@
           "package_name": "com.tanvir.chashbash"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "291236104724-0ok3a743ejco2gpdokvbpjdrkp6dnipp.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.tanvir.chashbash",
+            "certificate_hash": "8a21267fd2abf09a8b5516c4588432cf77133a1d"
+          }
+        },
+        {
+          "client_id": "291236104724-b3co11aacie4nl50chpohjmsm80isr8c.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyD5I1ENZnLn_AvruQRpwy706fGFJz7hAxA"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "291236104724-b3co11aacie4nl50chpohjmsm80isr8c.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
