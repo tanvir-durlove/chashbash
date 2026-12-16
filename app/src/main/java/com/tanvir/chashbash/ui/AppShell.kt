@@ -2,6 +2,7 @@ package com.tanvir.chashbash.ui
 
 import android.content.Context
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.NavigationBar
@@ -21,7 +22,7 @@ import com.tanvir.chashbash.R
 import com.tanvir.chashbash.feature.disease.HelpScreen
 import com.tanvir.chashbash.feature.home.HomeScreen
 import com.tanvir.chashbash.feature.onboarding.OnboardingScreen
-import com.tanvir.chashbash.feature.planning.CattlePlanningScreen
+import com.tanvir.chashbash.feature.planning.PlanningScreen
 import com.tanvir.chashbash.feature.tracking.TasksScreen
 import com.tanvir.chashbash.feature.training.TrainingScreen
 
@@ -87,17 +88,20 @@ fun AppShell(modifier: Modifier = Modifier) {
             }
         },
     ) { innerPadding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
+            OfflineBanner()
+            Box(modifier = Modifier.fillMaxSize()) {
             when (tab) {
                 AppTab.HOME -> HomeScreen(onStartPlanning = { tab = AppTab.PLANNING })
-                AppTab.PLANNING -> CattlePlanningScreen()
+                AppTab.PLANNING -> PlanningScreen()
                 AppTab.TRAINING -> TrainingScreen()
                 AppTab.TASKS -> TasksScreen()
                 AppTab.HELP -> HelpScreen()
+            }
             }
         }
     }

@@ -28,6 +28,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.data.LocationStore
+import com.tanvir.chashbash.data.ManualPriceDraftStore
 import com.tanvir.chashbash.data.SavedPlanStore
 import com.tanvir.chashbash.feature.location.districtDisplayName
 import com.tanvir.chashbash.domain.model.PriceRange
@@ -50,8 +51,12 @@ fun CattlePlanningScreen(modifier: Modifier = Modifier) {
     var amountText by rememberSaveable { mutableStateOf("") }
     var purpose by rememberSaveable { mutableStateOf(CattlePurpose.DAIRY) }
     var result by remember { mutableStateOf<CattlePlanResult?>(null) }
-    var ownCowPriceText by rememberSaveable { mutableStateOf("") }
-    var ownFeedText by rememberSaveable { mutableStateOf("") }
+    val draftContext = LocalContext.current
+    val draftStore = remember { ManualPriceDraftStore(draftContext) }
+    var ownCowPriceText by rememberSaveable {
+        mutableStateOf(draftStore.cowPriceText())
+    }
+    var ownFeedText by rememberSaveable { mutableStateOf(draftStore.feedText()) }
     var usedOwnPrices by rememberSaveable { mutableStateOf(false) }
     var showError by rememberSaveable { mutableStateOf(false) }
 
@@ -119,7 +124,10 @@ fun CattlePlanningScreen(modifier: Modifier = Modifier) {
         )
         OutlinedTextField(
             value = ownCowPriceText,
-            onValueChange = { ownCowPriceText = it.filter { ch -> ch.isDigit() } },
+            onValueChange = {
+                ownCowPriceText = it.filter { ch -> ch.isDigit() }
+                draftStore.save(ownCowPriceText, ownFeedText)
+            },
             label = { Text(stringResource(R.string.planning_own_cow_price)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
@@ -127,7 +135,10 @@ fun CattlePlanningScreen(modifier: Modifier = Modifier) {
         )
         OutlinedTextField(
             value = ownFeedText,
-            onValueChange = { ownFeedText = it.filter { ch -> ch.isDigit() } },
+            onValueChange = {
+                ownFeedText = it.filter { ch -> ch.isDigit() }
+                draftStore.save(ownCowPriceText, ownFeedText)
+            },
             label = { Text(stringResource(R.string.planning_own_feed)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
