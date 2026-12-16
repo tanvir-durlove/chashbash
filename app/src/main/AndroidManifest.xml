@@ -37,6 +37,17 @@
         <meta-data
             android:name="com.facebook.sdk.AutoInitEnabled"
             android:value="false" />
+        <!-- Login only: no automatic app events / metadata / product
+             improvement data to Meta (install/launch, advertising ID). -->
+        <meta-data
+            android:name="com.facebook.sdk.AutoLogAppEventsEnabled"
+            android:value="false" />
+        <meta-data
+            android:name="com.facebook.sdk.AutoLogMetaDataEnabled"
+            android:value="false" />
+        <meta-data
+            android:name="com.facebook.sdk.AutoLogProductImprovementEnabled"
+            android:value="false" />
         <activity
             android:name="com.facebook.FacebookActivity"
             android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
