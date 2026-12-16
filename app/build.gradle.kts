@@ -95,6 +95,7 @@ dependencies {
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.googleid)
     implementation(libs.facebook.login)
+    implementation(libs.gma.next.gen.ads)
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
     testImplementation(libs.org.json)
@@ -107,3 +108,10 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
+
+// GMA Next-Gen SDK replaces legacy play-services-ads; exclude the legacy
+// modules everywhere so transitive deps cannot cause duplicate symbols.
+configurations.configureEach {
+    exclude(group = "com.google.android.gms", module = "play-services-ads")
+    exclude(group = "com.google.android.gms", module = "play-services-ads-lite")
+}

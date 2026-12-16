@@ -366,7 +366,7 @@
     <string name="video_delete_download">ডাউনলোড মুছুন</string>
     <string name="video_coming_soon_chip">শীঘ্রই আসছে</string>
     <string name="video_thumbnail_desc">ধাপের ভিডিওর ছবি</string>
-    <string name="ad_placeholder">বিজ্ঞাপনের জায়গা (শীঘ্রই আসছে)</string>
+    <string name="ad_label">বিজ্ঞাপন</string>
     <string name="small_own_animal_price">নিজের এলাকায় একটির দাম (টাকা, ঐচ্ছিক)</string>
     <string name="small_own_feed">নিজের হিসাবে একটির খাবার খরচ (টাকা, ঐচ্ছিক)</string>
     <string name="small_buck_note">সেটআপ খরচে ১টি পাঁঠা (৳১০,০০০–২২,০০০) ও তার ঘর ধরা হয়েছে।</string>

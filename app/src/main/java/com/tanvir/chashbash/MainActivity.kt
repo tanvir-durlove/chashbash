@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import com.tanvir.chashbash.data.LanguageStore
+import com.tanvir.chashbash.feature.ads.AdsManager
 import com.tanvir.chashbash.ui.AppShell
 import com.tanvir.chashbash.ui.theme.ChashbashTheme
 
@@ -22,6 +23,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // AdMob test ads for now (AdConfig); init runs on a background thread.
+        AdsManager.initialize(this)
         setContent {
             ChashbashTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {

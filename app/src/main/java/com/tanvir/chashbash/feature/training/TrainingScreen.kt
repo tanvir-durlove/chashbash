@@ -55,6 +55,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.data.TrainingProgressStore
+import com.tanvir.chashbash.domain.ads.AdPlacement
+import com.tanvir.chashbash.feature.ads.AdsManager
+import com.tanvir.chashbash.feature.ads.findActivity
 
 internal enum class LessonTrack { CATTLE, GOAT, POULTRY, CROP }
 
@@ -312,6 +315,13 @@ fun TrainingScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
                 store.setCompleted(activeLesson.id, true)
                 completed = store.completedLessonIds()
                 checkCelebrated = true
+                // Lesson-end interstitial, once per lesson per day
+                // (policy + daily cap inside AdsManager). Never per step.
+                AdsManager.showInterstitial(
+                    activity = context.findActivity(),
+                    placement = AdPlacement.LESSON_END,
+                    lessonId = activeLesson.id,
+                )
             },
             onOpenNextLesson = { next -> openLesson(next) },
         )

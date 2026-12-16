@@ -203,18 +203,3 @@ object VideoDownloadProgress {
         return (bytesTransferred.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f)
     }
 }
-
-/**
- * Ad placement structure for the download/watch flow.
- * AdMob account/SDK come later; for now the UI renders a clearly marked
- * placeholder at [VIDEO_DOWNLOAD] / [VIDEO_WATCH] only.
- * Ads are NEVER allowed on triage/help screens.
- */
-enum class AdPlacement { VIDEO_DOWNLOAD, VIDEO_WATCH, TRIAGE_HELP, LOGIN }
-
-object AdPlacementPolicy {
-    fun isAllowed(placement: AdPlacement): Boolean = when (placement) {
-        AdPlacement.VIDEO_DOWNLOAD, AdPlacement.VIDEO_WATCH -> true
-        AdPlacement.TRIAGE_HELP, AdPlacement.LOGIN -> false
-    }
-}

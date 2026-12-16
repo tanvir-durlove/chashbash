@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
+import com.tanvir.chashbash.feature.ads.PlanningResultInterstitial
 import com.tanvir.chashbash.data.SavedPlanStore
 import com.tanvir.chashbash.domain.planning.SmallLivestockKind
 import com.tanvir.chashbash.domain.planning.SmallLivestockPlanCalculator
@@ -193,6 +194,7 @@ fun SmallLivestockPlanningScreen(
                 color = MaterialTheme.colorScheme.error,
             )
         }
+        PlanningResultInterstitial(result)
         result?.let { plan ->
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(

@@ -50,8 +50,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.data.VideoDownloadManager
-import com.tanvir.chashbash.domain.training.AdPlacement
-import com.tanvir.chashbash.domain.training.AdPlacementPolicy
+import com.tanvir.chashbash.domain.ads.AdPlacement
+import com.tanvir.chashbash.feature.ads.AdsManager
+import com.tanvir.chashbash.feature.ads.findActivity
 import com.tanvir.chashbash.domain.training.LessonVideo
 import com.tanvir.chashbash.domain.training.StepVideoSpec
 import com.tanvir.chashbash.domain.training.VideoCatalog
@@ -177,7 +178,6 @@ private fun VideoDownloadContent(
 
     if (largePoster) {
         if (watching && video != null) {
-            AdPlaceholder(AdPlacement.VIDEO_WATCH)
             AndroidView(
                 factory = { ctx ->
                     VideoView(ctx).apply {
@@ -239,7 +239,6 @@ private fun VideoDownloadContent(
             }
         }
         if (watching && video != null) {
-            AdPlaceholder(AdPlacement.VIDEO_WATCH)
             AndroidView(
                 factory = { ctx ->
                     VideoView(ctx).apply {
@@ -283,8 +282,16 @@ private fun VideoDownloadContent(
             }
             Button(
                 onClick = {
-                    scope.launch {
-                        state = manager.download(video) { state = it }
+                    // Interstitial before the download (policy + daily cap
+                    // inside AdsManager); the download always proceeds
+                    // afterwards, even if no ad was shown.
+                    AdsManager.showInterstitial(
+                        activity = context.findActivity(),
+                        placement = AdPlacement.VIDEO_DOWNLOAD,
+                    ) {
+                        scope.launch {
+                            state = manager.download(video) { state = it }
+                        }
                     }
                 },
                 shape = RoundedCornerShape(16.dp),
@@ -292,7 +299,6 @@ private fun VideoDownloadContent(
             ) {
                 Text(stringResource(R.string.video_download))
             }
-            AdPlaceholder(AdPlacement.VIDEO_DOWNLOAD)
         }
         is VideoDownloadState.Paused -> {
             Card(
@@ -468,27 +474,5 @@ private fun VideoPoster(
                 fontWeight = FontWeight.SemiBold,
             )
         }
-    }
-}
-
-/**
- * Placeholder for the future AdMob placement in the download/watch flow.
- * No ad SDK or account yet — this only reserves the structure.
- * Never render this on triage/help screens (see AdPlacementPolicy).
- */
-@Composable
-fun AdPlaceholder(placement: AdPlacement, modifier: Modifier = Modifier) {
-    if (!AdPlacementPolicy.isAllowed(placement)) return
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-        ),
-    ) {
-        Text(
-            text = stringResource(R.string.ad_placeholder),
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
-        )
     }
 }

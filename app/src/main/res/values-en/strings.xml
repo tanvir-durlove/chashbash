@@ -366,7 +366,7 @@
     <string name="video_delete_download">Delete download</string>
     <string name="video_coming_soon_chip">Coming soon</string>
     <string name="video_thumbnail_desc">Step video poster</string>
-    <string name="ad_placeholder">Ad space (coming soon)</string>
+    <string name="ad_label">Advertisement</string>
     <string name="small_own_animal_price">Your local price per head (BDT, optional)</string>
     <string name="small_own_feed">Your feed cost per head (BDT, optional)</string>
     <string name="small_buck_note">Setup includes 1 buck (BDT 10,000-22,000) and its shed.</string>
