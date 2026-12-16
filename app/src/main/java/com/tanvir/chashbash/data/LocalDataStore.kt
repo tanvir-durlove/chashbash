@@ -31,6 +31,7 @@ object LocalDataStore {
         "location",
         "manual_price_draft",
         "app_state",
+        "disclaimer",
     )
 
     /** Local backup/export: all user data as one JSON string. */

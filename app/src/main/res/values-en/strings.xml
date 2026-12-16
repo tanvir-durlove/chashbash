@@ -416,4 +416,9 @@
     <string name="diagram_section_title">Whiteboard diagram</string>
     <string name="diagram_coming_soon">The whiteboard diagram for this lesson is coming soon — the whole subject in one picture, with measurements. Until then, read the steps below.</string>
     <string name="diagram_desc">Whiteboard diagram for this lesson</string>
+    <string name="help_select_sign_first">Select at least one sign first.</string>
+    <string name="help_isolation_cattle">Keep the sick cow separate from healthy cattle; do not share buckets or feed troughs.</string>
+    <string name="help_isolation_goat">Keep the sick goat separate from the herd; isolate newly bought goats for a few days first.</string>
+    <string name="help_isolation_poultry">Separate sick birds; do not throw dead birds in the open — bury or burn them and wash your hands.</string>
+    <string name="export_data_failed">No app found to share with.</string>
 </resources>

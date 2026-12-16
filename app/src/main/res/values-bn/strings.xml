@@ -416,4 +416,9 @@
     <string name="diagram_section_title">হোয়াইটবোর্ড ডায়াগ্রাম</string>
     <string name="diagram_coming_soon">এই পাঠের হোয়াইটবোর্ড ডায়াগ্রাম শীঘ্রই আসছে — পুরো বিষয়টা এক ছবিতে, মাপসহ। ততক্ষণ নিচের ধাপগুলো পড়ুন।</string>
     <string name="diagram_desc">পাঠের হোয়াইটবোর্ড ডায়াগ্রাম</string>
+    <string name="help_select_sign_first">আগে অন্তত একটি লক্ষণ বাছুন।</string>
+    <string name="help_isolation_cattle">অসুস্থ গরুকে সুস্থ গরু থেকে আলাদা রাখুন; একই বালতি/খাবারের পাত্র ভাগ করবেন না।</string>
+    <string name="help_isolation_goat">অসুস্থ ছাগলকে পাল থেকে আলাদা রাখুন; নতুন ছাগল আনলে কিছুদিন আলাদা রেখে দেখুন।</string>
+    <string name="help_isolation_poultry">অসুস্থ পাখি আলাদা করুন; মৃত পাখি খোলা জায়গায় ফেলবেন না—মাটিতে পুঁতে ফেলুন বা পুড়িয়ে ফেলুন, হাত ধুয়ে নিন।</string>
+    <string name="export_data_failed">Share করার মতো app পাওয়া যায়নি।</string>
 </resources>
