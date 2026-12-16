@@ -5,8 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import android.app.Activity
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,7 +24,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
+import com.tanvir.chashbash.data.LanguageStore
 import com.tanvir.chashbash.data.LocationStore
+import com.tanvir.chashbash.domain.i18n.AppLanguage
 import com.tanvir.chashbash.data.SavedPlanStore
 import com.tanvir.chashbash.data.AuthRepository
 import com.tanvir.chashbash.domain.auth.AuthState
@@ -100,6 +105,43 @@ fun HomeScreen(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(16.dp),
             )
+        }
+        val languageStore = remember { LanguageStore(homeContext) }
+        val currentLanguage = remember { languageStore.selected() }
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    text = stringResource(R.string.home_language_label),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Row(
+                    modifier = Modifier.padding(top = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    AppLanguage.entries.forEach { language ->
+                        val label = stringResource(
+                            when (language) {
+                                AppLanguage.BANGLA -> R.string.language_bangla
+                                AppLanguage.ENGLISH -> R.string.language_english
+                            },
+                        )
+                        if (language == currentLanguage) {
+                            Button(onClick = {}, enabled = false) { Text(label) }
+                        } else {
+                            OutlinedButton(
+                                onClick = {
+                                    languageStore.save(language)
+                                    (homeContext as? Activity)?.recreate()
+                                },
+                            ) { Text(label) }
+                        }
+                    }
+                }
+            }
         }
         Button(
             onClick = onStartPlanning,
