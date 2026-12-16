@@ -18,8 +18,10 @@ android {
         // while keeping modern APIs (adaptive icons, notification channels).
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.2.0"
+        // Bump versionCode on every Play upload; versionName is the
+        // user-visible semver. See docs/release-checklist.md.
+        versionCode = 3
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
@@ -39,7 +41,41 @@ android {
         ?.let { file(it) }
         ?.takeIf { it.exists() }
 
+    // Release (upload) signing is plugged in purely through environment
+    // variables so the keystore and its passwords never enter this public
+    // repo or chat. Tanvir generates the upload keystore himself, stores
+    // it in GitHub Secrets / Play App Signing, and CI/local release builds
+    // export these four variables (see docs/release-checklist.md). When
+    // they are absent the release build stays unsigned, which keeps CI
+    // green and can never accidentally ship a debug-signed artifact.
+    val releaseKeystore = System.getenv("CHASHBASH_RELEASE_KEYSTORE")
+        ?.takeIf { it.isNotBlank() }
+        ?.let { file(it) }
+        ?.takeIf { it.exists() }
+    val releaseStorePassword = System.getenv("CHASHBASH_RELEASE_STORE_PASSWORD")
+        ?.takeIf { it.isNotBlank() }
+    val releaseKeyAlias = System.getenv("CHASHBASH_RELEASE_KEY_ALIAS")
+        ?.takeIf { it.isNotBlank() }
+    val releaseKeyPassword = System.getenv("CHASHBASH_RELEASE_KEY_PASSWORD")
+        ?.takeIf { it.isNotBlank() }
+    val hasReleaseSigning = releaseKeystore != null &&
+        releaseStorePassword != null && releaseKeyAlias != null &&
+        releaseKeyPassword != null
+
     signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+                // APK Signature Schemes v2+v3 (v1/JAR only needed pre-API 24;
+                // minSdk is 26). AAB uploads are re-signed by Play anyway.
+                enableV1Signing = false
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
         if (ciDebugKeystore != null) {
             create("ciDebug") {
                 storeFile = ciDebugKeystore
@@ -60,6 +96,11 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            isDebuggable = false
+            isJniDebuggable = false
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -72,6 +113,19 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+    // Play delivers AAB language splits by device locale, which would
+    // strip Bangla or English resources and break the in-app language
+    // switcher. Keep every language in the base module; density/ABI
+    // splits stay on.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = true
     }
     packaging {
         resources {
