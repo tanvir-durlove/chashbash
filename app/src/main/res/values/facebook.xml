@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Meta app "Chashbash". App ID is public app configuration.
-         Replace the client token placeholder with the value from
-         Meta console > App settings > Advanced > Client token.
-         It is embedded in the APK by design; the app SECRET must
+    <!-- Meta app "Chashbash". App ID and client token are public app
+         configuration embedded in the APK by design (Meta console >
+         App settings > Advanced > Client token). The app SECRET must
          never be put in the app or repo (Firebase console only). -->
     <string name="facebook_app_id" translatable="false">1502889991764946</string>
-    <string name="facebook_client_token" translatable="false">REPLACE_WITH_FACEBOOK_CLIENT_TOKEN</string>
+    <string name="facebook_client_token" translatable="false">a33a98707ba1ca5553bfa70927fc9f21</string>
     <string name="fb_login_protocol_scheme" translatable="false">fb1502889991764946</string>
 </resources>
