@@ -46,18 +46,18 @@ import java.util.Locale
 private enum class PlanMode { BUDGET, COUNT }
 
 @Composable
-fun CattlePlanningScreen(modifier: Modifier = Modifier) {
+fun CattlePlanningScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
     var mode by rememberSaveable { mutableStateOf(PlanMode.BUDGET) }
     var amountText by rememberSaveable { mutableStateOf("") }
     var purpose by rememberSaveable { mutableStateOf(CattlePurpose.DAIRY) }
     var result by remember { mutableStateOf<CattlePlanResult?>(null) }
     val draftContext = LocalContext.current
     val draftStore = remember { ManualPriceDraftStore(draftContext) }
-    var ownCowPriceText by rememberSaveable {
+    var ownCowPriceText by rememberSaveable(dataEpoch) {
         mutableStateOf(draftStore.cowPriceText())
     }
-    var ownFeedText by rememberSaveable { mutableStateOf(draftStore.feedText()) }
-    var usedOwnPrices by rememberSaveable { mutableStateOf(false) }
+    var ownFeedText by rememberSaveable(dataEpoch) { mutableStateOf(draftStore.feedText()) }
+    var usedOwnPrices by rememberSaveable(dataEpoch) { mutableStateOf(false) }
     var showError by rememberSaveable { mutableStateOf(false) }
 
     Column(

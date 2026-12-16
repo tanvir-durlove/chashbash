@@ -10,6 +10,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.tanvir.chashbash.R
+import com.tanvir.chashbash.data.LocalDataStore
 import com.tanvir.chashbash.feature.disease.HelpScreen
 import com.tanvir.chashbash.feature.home.HomeScreen
 import com.tanvir.chashbash.feature.onboarding.OnboardingScreen
@@ -38,6 +40,7 @@ fun AppShell(modifier: Modifier = Modifier) {
     val prefs = remember { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
     var onboarded by rememberSaveable { mutableStateOf(prefs.getBoolean(KEY_ONBOARDED, false)) }
     var tab by rememberSaveable { mutableStateOf(AppTab.HOME) }
+    val dataEpoch by LocalDataStore.dataEpoch.collectAsState()
 
     if (!onboarded) {
         OnboardingScreen(
@@ -96,10 +99,10 @@ fun AppShell(modifier: Modifier = Modifier) {
             OfflineBanner()
             Box(modifier = Modifier.fillMaxSize()) {
             when (tab) {
-                AppTab.HOME -> HomeScreen(onStartPlanning = { tab = AppTab.PLANNING })
-                AppTab.PLANNING -> PlanningScreen()
-                AppTab.TRAINING -> TrainingScreen()
-                AppTab.TASKS -> TasksScreen()
+                AppTab.HOME -> HomeScreen(onStartPlanning = { tab = AppTab.PLANNING }, dataEpoch = dataEpoch)
+                AppTab.PLANNING -> PlanningScreen(dataEpoch = dataEpoch)
+                AppTab.TRAINING -> TrainingScreen(dataEpoch = dataEpoch)
+                AppTab.TASKS -> TasksScreen(dataEpoch = dataEpoch)
                 AppTab.HELP -> HelpScreen()
             }
             }

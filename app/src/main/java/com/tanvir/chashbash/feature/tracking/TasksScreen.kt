@@ -32,9 +32,9 @@ import com.tanvir.chashbash.data.TaskProgressStore
 
 /** Calm task list derived from the saved plan; no punishment for misses. */
 @Composable
-fun TasksScreen(modifier: Modifier = Modifier) {
+fun TasksScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
     val context = LocalContext.current
-    val hasPlan = remember { SavedPlanStore(context).load().isNotEmpty() }
+    val hasPlan = remember(dataEpoch) { SavedPlanStore(context).load().isNotEmpty() }
     val tasks = listOf(
         "visit_office" to R.string.task_visit_office,
         "check_prices" to R.string.task_check_prices,
@@ -44,8 +44,8 @@ fun TasksScreen(modifier: Modifier = Modifier) {
     )
     val store = remember { TaskProgressStore(context) }
     val customStore = remember { CustomTaskStore(context) }
-    var done by remember { mutableStateOf(store.completedTaskIds()) }
-    var customTasks by remember { mutableStateOf(customStore.load()) }
+    var done by remember(dataEpoch) { mutableStateOf(store.completedTaskIds()) }
+    var customTasks by remember(dataEpoch) { mutableStateOf(customStore.load()) }
     var newTaskTitle by remember { mutableStateOf("") }
     val allTaskIds = tasks.map { it.first } + customTasks.map { it.id }
     Column(
@@ -135,6 +135,6 @@ fun TasksScreen(modifier: Modifier = Modifier) {
         ) {
             Text(text = stringResource(R.string.task_add))
         }
-        RecordsSection()
+        RecordsSection(dataEpoch = dataEpoch)
     }
 }

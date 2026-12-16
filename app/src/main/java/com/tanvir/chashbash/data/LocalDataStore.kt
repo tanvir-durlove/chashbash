@@ -1,6 +1,8 @@
 package com.tanvir.chashbash.data
 
 import android.content.Context
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Deletes every piece of user data stored on this phone: saved plans,
@@ -10,6 +12,14 @@ import android.content.Context
  * (Play account-deletion policy; see docs/privacy-policy-draft.md).
  */
 object LocalDataStore {
+
+    /**
+     * Bumped after every wipe. Screens key their in-memory lists on this
+     * epoch so wiped data disappears immediately, without an app restart
+     * (acceptance T-6a).
+     */
+    private val _dataEpoch = MutableStateFlow(0)
+    val dataEpoch: StateFlow<Int> = _dataEpoch
 
     private val USER_DATA_PREFS = listOf(
         "saved_plans",
@@ -27,5 +37,6 @@ object LocalDataStore {
             context.getSharedPreferences(name, Context.MODE_PRIVATE)
                 .edit().clear().apply()
         }
+        _dataEpoch.value += 1
     }
 }

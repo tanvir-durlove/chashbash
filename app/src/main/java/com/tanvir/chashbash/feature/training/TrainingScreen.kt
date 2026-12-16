@@ -97,10 +97,10 @@ private val lessons = listOf(
 )
 
 @Composable
-fun TrainingScreen(modifier: Modifier = Modifier) {
+fun TrainingScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
     val context = LocalContext.current
     val store = remember { TrainingProgressStore(context) }
-    var completed by remember { mutableStateOf(store.completedLessonIds()) }
+    var completed by remember(dataEpoch) { mutableStateOf(store.completedLessonIds()) }
     var expandedId by rememberSaveable { mutableStateOf<String?>(null) }
     val doneCount = completed.count { id -> lessons.any { it.id == id } }
 
