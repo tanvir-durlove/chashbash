@@ -27,13 +27,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
+import com.tanvir.chashbash.data.LocationStore
 import com.tanvir.chashbash.data.SavedPlanStore
+import com.tanvir.chashbash.feature.location.districtDisplayName
 import com.tanvir.chashbash.domain.model.PriceRange
 import com.tanvir.chashbash.domain.planning.CattleAssumptions
 import com.tanvir.chashbash.domain.planning.CattlePlanCalculator
 import com.tanvir.chashbash.domain.planning.CattlePlanInput
 import com.tanvir.chashbash.domain.planning.CattlePlanResult
 import com.tanvir.chashbash.domain.planning.CattlePurpose
+import com.tanvir.chashbash.domain.planning.DataArea
+import com.tanvir.chashbash.domain.planning.DataSource
+import java.time.LocalDate
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -145,6 +150,15 @@ fun CattlePlanningScreen(modifier: Modifier = Modifier) {
                         monthlyFeedPerCowBdt = ownFeed?.let { PriceRange(it, it) }
                             ?: base.monthlyFeedPerCowBdt,
                         source = if (usedOwnPrices) "user-provided" else base.source,
+                        provenance = if (usedOwnPrices) {
+                            base.provenance.copy(
+                                source = DataSource.USER_PROVIDED,
+                                dataDate = LocalDate.now(),
+                                area = DataArea.USER_AREA,
+                            )
+                        } else {
+                            base.provenance
+                        },
                     )
                     result = CattlePlanCalculator.calculate(
                         if (mode == PlanMode.BUDGET) {
@@ -178,7 +192,7 @@ fun CattlePlanningScreen(modifier: Modifier = Modifier) {
             var saved by remember { mutableStateOf(false) }
             Button(
                 onClick = {
-                    SavedPlanStore(context).save(plan, purpose)
+                    SavedPlanStore(context).save(plan, purpose, usedOwnPrices)
                     saved = true
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -238,6 +252,11 @@ private fun PlanResultCard(result: CattlePlanResult) {
             Text(
                 text = stringResource(R.string.planning_confidence_warning),
                 style = MaterialTheme.typography.bodySmall,
+            )
+            val district = LocationStore(LocalContext.current).selected()
+            ProvenanceInfo(
+                provenance = result.assumptions.provenance,
+                areaName = district?.let { districtDisplayName(it) },
             )
         }
     }

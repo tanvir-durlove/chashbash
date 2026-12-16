@@ -238,4 +238,14 @@
     <string name="home_language_label">Language</string>
     <string name="language_bangla">বাংলা</string>
     <string name="language_english">English</string>
+    <string name="provenance_line">Source: %1$s · Date: %2$s · Area: %3$s · Confidence: %4$s</string>
+    <string name="provenance_source_research">Research and market data (not yet verified)</string>
+    <string name="provenance_source_user">Your own prices</string>
+    <string name="provenance_area_all_bd">All Bangladesh (average estimate)</string>
+    <string name="provenance_area_user">Your area</string>
+    <string name="confidence_high">High</string>
+    <string name="confidence_medium">Medium</string>
+    <string name="confidence_low">Low</string>
+    <string name="provenance_low_warning">Low confidence — do not treat this figure as certain; verify locally.</string>
+    <string name="provenance_stale_warning">This data is over 6 months old — prices may have changed; verify again.</string>
 </resources>

@@ -1,0 +1,34 @@
+package com.tanvir.chashbash.domain.planning
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+
+class DataProvenanceTest {
+
+    @Test
+    fun `seed data is not stale within six months`() {
+        assertFalse(DataProvenance.RESEARCH_SEED.isStale(LocalDate.of(2027, 5, 1)))
+    }
+
+    @Test
+    fun `seed data is stale after six months`() {
+        assertTrue(DataProvenance.RESEARCH_SEED.isStale(LocalDate.of(2027, 7, 1)))
+    }
+
+    @Test
+    fun `crop provenance carries crop confidence`() {
+        val potato = CropCatalog.crops.first { it.id == "potato" }
+        assertEquals(Confidence.LOW, potato.provenance.confidence)
+        assertEquals(DataSource.RESEARCH, potato.provenance.source)
+    }
+
+    @Test
+    fun `cattle assumptions carry provenance`() {
+        val p = CattleAssumptions.PRELIMINARY.provenance
+        assertEquals(Confidence.MEDIUM, p.confidence)
+        assertEquals(DataArea.ALL_BANGLADESH, p.area)
+    }
+}
