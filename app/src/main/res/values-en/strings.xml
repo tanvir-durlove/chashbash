@@ -248,4 +248,9 @@
     <string name="confidence_low">Low</string>
     <string name="provenance_low_warning">Low confidence — do not treat this figure as certain; verify locally.</string>
     <string name="provenance_stale_warning">This data is over 6 months old — prices may have changed; verify again.</string>
+    <string name="offline_banner">No internet — showing data saved on this phone. New data needs internet.</string>
+    <string name="offline_retry">Try again</string>
+    <string name="offline_cache_miss">No plan is saved on this phone and there is no internet. Turn on internet and try again to make a plan or get new data.</string>
+    <string name="offline_cache_stale">This plan is over 30 days old — prices may have changed; please verify.</string>
+    <string name="home_plan_saved_on">Saved on: %1$s</string>
 </resources>

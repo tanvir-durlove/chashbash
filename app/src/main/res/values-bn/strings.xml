@@ -248,4 +248,9 @@
     <string name="confidence_low">কম</string>
     <string name="provenance_low_warning">আস্থা কম — এই সংখ্যা নিশ্চিত ধরে সিদ্ধান্ত নেবেন না, স্থানীয়ভাবে যাচাই করুন।</string>
     <string name="provenance_stale_warning">এই তথ্য ৬ মাসের বেশি পুরোনো — দাম বদলে যেতে পারে, নতুন করে যাচাই করুন।</string>
+    <string name="offline_banner">ইন্টারনেট নেই — ফোনে রাখা তথ্য দেখানো হচ্ছে। নতুন তথ্যের জন্য ইন্টারনেট লাগবে।</string>
+    <string name="offline_retry">আবার চেষ্টা করুন</string>
+    <string name="offline_cache_miss">ফোনে কোনো পরিকল্পনা রাখা নেই, আর ইন্টারনেটও নেই। পরিকল্পনা বানাতে বা নতুন তথ্য পেতে ইন্টারনেট চালু করে আবার চেষ্টা করুন।</string>
+    <string name="offline_cache_stale">এই পরিকল্পনা ৩০ দিনের বেশি পুরোনো — দাম বদলে যেতে পারে, যাচাই করে নিন।</string>
+    <string name="home_plan_saved_on">রাখা হয়েছে: %1$s</string>
 </resources>

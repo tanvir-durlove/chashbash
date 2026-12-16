@@ -28,6 +28,11 @@ import com.tanvir.chashbash.data.LanguageStore
 import com.tanvir.chashbash.data.LocationStore
 import com.tanvir.chashbash.domain.i18n.AppLanguage
 import com.tanvir.chashbash.data.SavedPlanStore
+import com.tanvir.chashbash.data.isOnline
+import com.tanvir.chashbash.domain.offline.CacheFreshness
+import com.tanvir.chashbash.domain.offline.CacheState
+import java.text.SimpleDateFormat
+import java.util.Date
 import com.tanvir.chashbash.data.AuthRepository
 import com.tanvir.chashbash.domain.auth.AuthState
 import com.tanvir.chashbash.feature.auth.LoginScreen
@@ -157,14 +162,28 @@ fun HomeScreen(
             modifier = Modifier.padding(top = 32.dp, bottom = 12.dp),
         )
         val context = LocalContext.current
-        val savedPlans = remember { SavedPlanStore(context).load() }
+        var refreshCount by remember { mutableStateOf(0) }
+        val savedPlans = remember(refreshCount) { SavedPlanStore(context).load() }
+        val online = remember(refreshCount) { isOnline(context) }
         if (savedPlans.isEmpty()) {
             Card(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = stringResource(R.string.home_no_plans),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(16.dp),
-                )
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = stringResource(
+                            if (online) {
+                                R.string.home_no_plans
+                            } else {
+                                R.string.offline_cache_miss
+                            },
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    if (!online) {
+                        Button(onClick = { refreshCount++ }) {
+                            Text(text = stringResource(R.string.offline_retry))
+                        }
+                    }
+                }
             }
         } else {
             val format = NumberFormat.getNumberInstance(Locale.US)
@@ -185,6 +204,27 @@ fun HomeScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
                     )
+                    Text(
+                        text = stringResource(
+                            R.string.home_plan_saved_on,
+                            SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                                .format(Date(plan.savedAtEpochMs)),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp),
+                    )
+                    if (CacheFreshness.assess(
+                            plan.savedAtEpochMs,
+                            System.currentTimeMillis(),
+                        ) == CacheState.STALE
+                    ) {
+                        Text(
+                            text = stringResource(R.string.offline_cache_stale),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp),
+                        )
+                    }
                     if (plan.usedOwnPrices) {
                         Text(
                             text = stringResource(R.string.planning_own_prices_used),
