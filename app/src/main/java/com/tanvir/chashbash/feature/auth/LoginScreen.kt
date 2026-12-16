@@ -100,9 +100,10 @@ fun LoginScreen(
                 OutlinedButton(
                     onClick = {
                         val json = LocalDataStore.exportJson(context)
+                        val subject = context.getString(R.string.export_data_subject)
                         val intent = Intent(Intent.ACTION_SEND).apply {
                             type = "application/json"
-                            putExtra(Intent.EXTRA_SUBJECT, "Chashbash data backup")
+                            putExtra(Intent.EXTRA_SUBJECT, subject)
                             putExtra(Intent.EXTRA_TEXT, json)
                         }
                         context.startActivity(Intent.createChooser(intent, null))
@@ -163,9 +164,10 @@ fun LoginScreen(
                 OutlinedButton(
                     onClick = {
                         val json = LocalDataStore.exportJson(context)
+                        val subject = context.getString(R.string.export_data_subject)
                         val intent = Intent(Intent.ACTION_SEND).apply {
                             type = "application/json"
-                            putExtra(Intent.EXTRA_SUBJECT, "Chashbash data backup")
+                            putExtra(Intent.EXTRA_SUBJECT, subject)
                             putExtra(Intent.EXTRA_TEXT, json)
                         }
                         context.startActivity(Intent.createChooser(intent, null))
