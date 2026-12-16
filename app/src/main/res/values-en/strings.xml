@@ -360,6 +360,7 @@
     <string name="video_download">Download video</string>
     <string name="video_downloading">Downloading… %1$d%%</string>
     <string name="video_download_failed">Download failed. Check your internet connection and try again.</string>
+    <string name="video_download_paused">Video downloads are paused for now. You can still learn from the step text; downloaded videos keep playing offline.</string>
     <string name="video_watch_offline">Watch offline</string>
     <string name="video_stop">Stop</string>
     <string name="video_delete_download">Delete download</string>

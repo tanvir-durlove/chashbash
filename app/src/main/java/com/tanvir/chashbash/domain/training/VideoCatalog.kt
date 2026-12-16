@@ -194,6 +194,9 @@ sealed interface VideoDownloadState {
     data object NotDownloaded : VideoDownloadState
     data class Downloading(val fraction: Float) : VideoDownloadState
     data object Downloaded : VideoDownloadState
+
+    /** New downloads paused by the R2 kill-switch; cached videos still play. */
+    data object Paused : VideoDownloadState
     data class Failed(val message: String?) : VideoDownloadState
 }
 
