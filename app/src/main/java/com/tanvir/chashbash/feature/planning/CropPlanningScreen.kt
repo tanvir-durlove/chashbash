@@ -22,10 +22,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
+import com.tanvir.chashbash.data.LocationStore
+import com.tanvir.chashbash.feature.location.districtDisplayName
 import com.tanvir.chashbash.domain.planning.CropPlanInput
 import com.tanvir.chashbash.domain.planning.CropRecommendation
 import com.tanvir.chashbash.domain.planning.CropRecommender
@@ -188,6 +191,11 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
+                    val district = LocationStore(LocalContext.current).selected()
+                    ProvenanceInfo(
+                        provenance = rec.crop.provenance,
+                        areaName = district?.let { districtDisplayName(it) },
+                    )
                 }
             }
         }

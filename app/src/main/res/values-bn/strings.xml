@@ -238,4 +238,14 @@
     <string name="home_language_label">ভাষা</string>
     <string name="language_bangla">বাংলা</string>
     <string name="language_english">English</string>
+    <string name="provenance_line">উৎস: %1$s · তারিখ: %2$s · এলাকা: %3$s · আস্থা: %4$s</string>
+    <string name="provenance_source_research">গবেষণা ও বাজার তথ্য (যাচাই বাকি)</string>
+    <string name="provenance_source_user">আপনার দেওয়া দাম</string>
+    <string name="provenance_area_all_bd">সারা বাংলাদেশ (গড় ধারণা)</string>
+    <string name="provenance_area_user">আপনার এলাকা</string>
+    <string name="confidence_high">উচ্চ</string>
+    <string name="confidence_medium">মাঝারি</string>
+    <string name="confidence_low">কম</string>
+    <string name="provenance_low_warning">আস্থা কম — এই সংখ্যা নিশ্চিত ধরে সিদ্ধান্ত নেবেন না, স্থানীয়ভাবে যাচাই করুন।</string>
+    <string name="provenance_stale_warning">এই তথ্য ৬ মাসের বেশি পুরোনো — দাম বদলে যেতে পারে, নতুন করে যাচাই করুন।</string>
 </resources>

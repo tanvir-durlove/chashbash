@@ -183,8 +183,15 @@ fun HomeScreen(
                             format.format(plan.setupCostMaxBdt),
                         ),
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(16.dp),
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
                     )
+                    if (plan.usedOwnPrices) {
+                        Text(
+                            text = stringResource(R.string.planning_own_prices_used),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                        )
+                    }
                 }
             }
         }

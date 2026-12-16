@@ -22,6 +22,7 @@ data class CattleAssumptions(
     val landSqFtPerCow: IntRange,
     val source: String,
     val confidence: Confidence,
+    val provenance: DataProvenance = DataProvenance.RESEARCH_SEED,
 ) {
     companion object {
         /**

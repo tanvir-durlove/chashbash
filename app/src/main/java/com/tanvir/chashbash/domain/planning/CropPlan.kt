@@ -20,7 +20,10 @@ data class Crop(
     val durationDays: IntRange,
     val perishable: Boolean,
     val confidence: Confidence,
-)
+) {
+    val provenance: DataProvenance =
+        DataProvenance.RESEARCH_SEED.copy(confidence = confidence)
+}
 
 object CropCatalog {
     // Seed data from Dec 2026 research; expert verification pending.

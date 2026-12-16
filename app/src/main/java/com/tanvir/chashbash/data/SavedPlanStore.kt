@@ -14,6 +14,7 @@ data class SavedPlan(
     val cattleCountMax: Int,
     val setupCostMinBdt: Long,
     val setupCostMaxBdt: Long,
+    val usedOwnPrices: Boolean = false,
 )
 
 /**
@@ -24,7 +25,7 @@ data class SavedPlan(
 class SavedPlanStore(context: Context) {
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    fun save(result: CattlePlanResult, purpose: CattlePurpose) {
+    fun save(result: CattlePlanResult, purpose: CattlePurpose, usedOwnPrices: Boolean = false) {
         val plans = load().toMutableList()
         plans.add(
             0,
@@ -35,6 +36,7 @@ class SavedPlanStore(context: Context) {
                 cattleCountMax = result.cattleCountRange.last,
                 setupCostMinBdt = result.totalSetupCostBdt.minBdt,
                 setupCostMaxBdt = result.totalSetupCostBdt.maxBdt,
+                usedOwnPrices = usedOwnPrices,
             ),
         )
         val array = JSONArray()
@@ -46,7 +48,8 @@ class SavedPlanStore(context: Context) {
                     .put("countMin", plan.cattleCountMin)
                     .put("countMax", plan.cattleCountMax)
                     .put("setupMin", plan.setupCostMinBdt)
-                    .put("setupMax", plan.setupCostMaxBdt),
+                    .put("setupMax", plan.setupCostMaxBdt)
+                    .put("usedOwnPrices", plan.usedOwnPrices),
             )
         }
         prefs.edit().putString(KEY_PLANS, array.toString()).apply()
@@ -65,6 +68,7 @@ class SavedPlanStore(context: Context) {
                     cattleCountMax = obj.getInt("countMax"),
                     setupCostMinBdt = obj.getLong("setupMin"),
                     setupCostMaxBdt = obj.getLong("setupMax"),
+                    usedOwnPrices = obj.optBoolean("usedOwnPrices", false),
                 )
             }
         }.getOrDefault(emptyList())
