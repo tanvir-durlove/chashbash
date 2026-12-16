@@ -265,4 +265,26 @@
     <string name="delete_local_done">Data on this phone has been deleted.</string>
     <string name="delete_needs_recent_login">For security, log out and log in again first, then delete.</string>
     <string name="delete_failed">Could not delete. Check your internet and try again.</string>
+    <string name="loading_calculating">Calculating…</string>
+    <string name="crop_no_results">No match for this season and land. Try a different season or soil type.</string>
+    <string name="illustration_desc">Chashbash illustration</string>
+    <string name="planning_tab_goat">Goat farm</string>
+    <string name="planning_tab_poultry">Poultry farm</string>
+    <string name="goat_title">Goat farm planning</string>
+    <string name="poultry_title">Poultry farm planning</string>
+    <string name="poultry_broiler">Broiler</string>
+    <string name="poultry_sonali">Sonali</string>
+    <string name="poultry_layer">Layer (eggs)</string>
+    <string name="goat_mode_count">By goat count</string>
+    <string name="poultry_mode_count">By bird count</string>
+    <string name="goat_count_label">How many does do you want to start with?</string>
+    <string name="poultry_count_label">How many birds do you want to start with?</string>
+    <string name="goat_result_count">%1$d–%2$d does (plus 1 buck)</string>
+    <string name="poultry_result_count">%1$d–%2$d birds</string>
+    <string name="small_setup_cost">Setup cost (animals + shed + other) ৳%1$s–৳%2$s</string>
+    <string name="small_cycle_feed">First cycle feed/running cost ৳%1$s–৳%2$s</string>
+    <string name="goat_income">Possible yearly income from kid sales ৳%1$s–৳%2$s</string>
+    <string name="poultry_income">Possible income from one cycle sale ৳%1$s–৳%2$s</string>
+    <string name="layer_income">Possible yearly income from egg sales ৳%1$s–৳%2$s</string>
+    <string name="small_shed_area">Shed space needed %1$d–%2$d sq ft</string>
 </resources>

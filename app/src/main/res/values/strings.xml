@@ -265,4 +265,26 @@
     <string name="delete_local_done">ফোনের তথ্য মুছে ফেলা হয়েছে।</string>
     <string name="delete_needs_recent_login">নিরাপত্তার জন্য আগে লগআউট করে আবার লগইন করুন, তারপর মুছুন।</string>
     <string name="delete_failed">মুছতে পারা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
+    <string name="loading_calculating">হিসাব করা হচ্ছে…</string>
+    <string name="crop_no_results">এই মৌসুম ও জমিতে মিল পাওয়া যায়নি। মৌসুম বা মাটির ধরন বদলে দেখুন।</string>
+    <string name="illustration_desc">চাষবাসের ছবি</string>
+    <string name="planning_tab_goat">ছাগলের খামার</string>
+    <string name="planning_tab_poultry">মুরগির খামার</string>
+    <string name="goat_title">ছাগলের খামার পরিকল্পনা</string>
+    <string name="poultry_title">মুরগির খামার পরিকল্পনা</string>
+    <string name="poultry_broiler">ব্রয়লার</string>
+    <string name="poultry_sonali">সোনালী</string>
+    <string name="poultry_layer">লেয়ার (ডিম)</string>
+    <string name="goat_mode_count">ছাগির সংখ্যা দিয়ে</string>
+    <string name="poultry_mode_count">মুরগির সংখ্যা দিয়ে</string>
+    <string name="goat_count_label">কয়টি ছাগি দিয়ে শুরু করতে চান?</string>
+    <string name="poultry_count_label">কয়টি মুরগি দিয়ে শুরু করতে চান?</string>
+    <string name="goat_result_count">ছাগি %1$d–%2$dটি (সঙ্গে ১টি পাঁঠা ধরুন)</string>
+    <string name="poultry_result_count">মুরগি %1$d–%2$dটি</string>
+    <string name="small_setup_cost">সেটআপ খরচ (প্রাণী + ঘর + অন্যান্য) ৳%1$s–৳%2$s</string>
+    <string name="small_cycle_feed">প্রথম চক্রের খাবার/চলতি খরচ ৳%1$s–৳%2$s</string>
+    <string name="goat_income">বছরে বাচ্চা বিক্রি থেকে সম্ভাব্য আয় ৳%1$s–৳%2$s</string>
+    <string name="poultry_income">এক চক্রে বিক্রি থেকে সম্ভাব্য আয় ৳%1$s–৳%2$s</string>
+    <string name="layer_income">বছরে ডিম বিক্রি থেকে সম্ভাব্য আয় ৳%1$s–৳%2$s</string>
+    <string name="small_shed_area">ঘরের জায়গা লাগবে %1$d–%2$d বর্গফুট</string>
 </resources>
