@@ -14,6 +14,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.getValue
@@ -21,7 +22,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.Image
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -30,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.data.LanguageStore
 import com.tanvir.chashbash.data.LocationStore
+import com.tanvir.chashbash.domain.about.AppLinks
 import com.tanvir.chashbash.domain.i18n.AppLanguage
 import com.tanvir.chashbash.data.SavedPlanStore
 import com.tanvir.chashbash.data.isOnline
@@ -70,6 +76,7 @@ fun HomeScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.Top,
     ) {
@@ -171,6 +178,39 @@ fun HomeScreen(
                 modifier = Modifier.padding(16.dp),
             )
         }
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    text = stringResource(R.string.about_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                TextButton(onClick = {
+                    homeContext.startActivity(
+                        Intent(Intent.ACTION_VIEW, Uri.parse(AppLinks.PRIVACY_POLICY_URL)),
+                    )
+                }) {
+                    Text(text = stringResource(R.string.about_privacy_policy))
+                }
+                TextButton(onClick = {
+                    homeContext.startActivity(
+                        Intent(Intent.ACTION_VIEW, Uri.parse(AppLinks.DELETE_ACCOUNT_URL)),
+                    )
+                }) {
+                    Text(text = stringResource(R.string.about_delete_account))
+                }
+                TextButton(onClick = {
+                    homeContext.startActivity(
+                        Intent(Intent.ACTION_SENDTO, Uri.parse(AppLinks.CONTACT_MAILTO)),
+                    )
+                }) {
+                    Text(text = stringResource(R.string.about_contact))
+                }
+            }
+        }
         Button(
             onClick = onStartPlanning,
             modifier = Modifier
@@ -264,7 +304,7 @@ fun HomeScreen(
             }
         }
         // Only banner placement: bottom of Home (never login/location/triage).
-        Spacer(modifier = Modifier.weight(1f))
+        Spacer(modifier = Modifier.height(16.dp))
         HomeBannerAd(modifier = Modifier.padding(top = 16.dp))
     }
 }

@@ -154,26 +154,97 @@ internal val lessons = listOf(
     Lesson(
         "goat_shed", LessonTrack.GOAT, R.string.lesson_goat_shed,
         listOf(R.string.lesson_goat_shed_step1, R.string.lesson_goat_shed_step2, R.string.lesson_goat_shed_step3),
+        detailRes = listOf(
+            R.string.lesson_goat_shed_detail1,
+            R.string.lesson_goat_shed_detail2,
+            R.string.lesson_goat_shed_detail3,
+            R.string.lesson_goat_shed_source,
+        ),
+        stepDetailRes = mapOf(
+            0 to listOf(R.string.lesson_goat_shed_detail1),
+            1 to listOf(R.string.lesson_goat_shed_detail2),
+            2 to listOf(R.string.lesson_goat_shed_detail3),
+        ),
+        detailSourceRes = R.string.lesson_goat_shed_source,
     ),
     Lesson(
         "goat_buying", LessonTrack.GOAT, R.string.lesson_goat_buying,
         listOf(R.string.lesson_goat_buying_step1, R.string.lesson_goat_buying_step2, R.string.lesson_goat_buying_step3),
+        detailRes = listOf(
+            R.string.lesson_goat_buying_detail1,
+            R.string.lesson_goat_buying_detail2,
+            R.string.lesson_goat_buying_detail3,
+            R.string.lesson_goat_buying_source,
+        ),
+        stepDetailRes = mapOf(
+            0 to listOf(R.string.lesson_goat_buying_detail1, R.string.lesson_goat_buying_detail2),
+            1 to listOf(R.string.lesson_goat_buying_detail3),
+        ),
+        detailSourceRes = R.string.lesson_goat_buying_source,
     ),
     Lesson(
         "goat_feed", LessonTrack.GOAT, R.string.lesson_goat_feed,
         listOf(R.string.lesson_goat_feed_step1, R.string.lesson_goat_feed_step2, R.string.lesson_goat_feed_step3),
+        detailRes = listOf(
+            R.string.lesson_goat_feed_detail1,
+            R.string.lesson_goat_feed_detail2,
+            R.string.lesson_goat_feed_detail3,
+            R.string.lesson_goat_feed_source,
+        ),
+        stepDetailRes = mapOf(
+            0 to listOf(R.string.lesson_goat_feed_detail1),
+            1 to listOf(R.string.lesson_goat_feed_detail2),
+            2 to listOf(R.string.lesson_goat_feed_detail3),
+        ),
+        detailSourceRes = R.string.lesson_goat_feed_source,
     ),
     Lesson(
         "goat_breeding", LessonTrack.GOAT, R.string.lesson_goat_breeding,
         listOf(R.string.lesson_goat_breeding_step1, R.string.lesson_goat_breeding_step2, R.string.lesson_goat_breeding_step3),
+        detailRes = listOf(
+            R.string.lesson_goat_breeding_detail1,
+            R.string.lesson_goat_breeding_detail2,
+            R.string.lesson_goat_breeding_detail3,
+            R.string.lesson_goat_breeding_source,
+        ),
+        stepDetailRes = mapOf(
+            0 to listOf(R.string.lesson_goat_breeding_detail1),
+            1 to listOf(R.string.lesson_goat_breeding_detail2),
+            2 to listOf(R.string.lesson_goat_breeding_detail3),
+        ),
+        detailSourceRes = R.string.lesson_goat_breeding_source,
     ),
     Lesson(
         "goat_health", LessonTrack.GOAT, R.string.lesson_goat_health,
         listOf(R.string.lesson_goat_health_step1, R.string.lesson_goat_health_step2, R.string.lesson_goat_health_step3),
+        detailRes = listOf(
+            R.string.lesson_goat_health_detail1,
+            R.string.lesson_goat_health_detail2,
+            R.string.lesson_goat_health_detail3,
+            R.string.lesson_goat_health_source,
+        ),
+        stepDetailRes = mapOf(
+            0 to listOf(R.string.lesson_goat_health_detail1),
+            1 to listOf(R.string.lesson_goat_health_detail2),
+            2 to listOf(R.string.lesson_goat_health_detail3),
+        ),
+        detailSourceRes = R.string.lesson_goat_health_source,
     ),
     Lesson(
         "goat_records", LessonTrack.GOAT, R.string.lesson_goat_records,
         listOf(R.string.lesson_goat_records_step1, R.string.lesson_goat_records_step2, R.string.lesson_goat_records_step3),
+        detailRes = listOf(
+            R.string.lesson_goat_records_detail1,
+            R.string.lesson_goat_records_detail2,
+            R.string.lesson_goat_records_detail3,
+            R.string.lesson_goat_records_source,
+        ),
+        stepDetailRes = mapOf(
+            0 to listOf(R.string.lesson_goat_records_detail1),
+            1 to listOf(R.string.lesson_goat_records_detail2),
+            2 to listOf(R.string.lesson_goat_records_detail3),
+        ),
+        detailSourceRes = R.string.lesson_goat_records_source,
     ),
     Lesson(
         "poultry_shed", LessonTrack.POULTRY, R.string.lesson_poultry_shed,
