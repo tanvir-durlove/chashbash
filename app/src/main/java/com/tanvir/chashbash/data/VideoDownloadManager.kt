@@ -60,6 +60,7 @@ class VideoDownloadManager(context: Context) {
                     as HttpURLConnection
             connection.connectTimeout = 10_000
             connection.readTimeout = 10_000
+            connection.setRequestProperty("User-Agent", USER_AGENT)
             if (connection.responseCode !in 200..299) {
                 null
             } else {
@@ -96,6 +97,8 @@ class VideoDownloadManager(context: Context) {
             val connection = URL(video.remoteUrl).openConnection() as HttpURLConnection
             connection.connectTimeout = 30_000
             connection.readTimeout = 60_000
+            // R2 public domain rejects requests with no User-Agent (403).
+            connection.setRequestProperty("User-Agent", USER_AGENT)
             connection.instanceFollowRedirects = true
             val code = connection.responseCode
             if (code !in 200..299) throw IllegalStateException("HTTP $code")
@@ -136,6 +139,7 @@ class VideoDownloadManager(context: Context) {
     }
 
     private companion object {
+        const val USER_AGENT = "Chashbash/0.2.0 (Android)"
         const val KEY_DOWNLOADS_ENABLED = "downloads_enabled"
         const val KEY_CONTROL_FETCHED_AT = "control_fetched_at_ms"
     }

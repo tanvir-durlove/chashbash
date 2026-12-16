@@ -6,11 +6,10 @@ package com.tanvir.chashbash.domain.training
  * one small step per video. Files live on Cloudflare R2 (free egress; NOT
  * Firebase Blaze); the user downloads a step video once and watches offline.
  *
- * Upload pending: R2 account/bucket + payment method are Tanvir/main-chat
- * console steps. Until [VideoCatalog.PUBLIC_BASE_URL] is set to the real R2
- * public domain, [VideoCatalog.videos] is empty and the UI shows the
- * coming-soon state. Setting that one constant (after uploading the 76 files
- * under their r2Keys) enables every download; no other code change needed.
+ * All 76 files are uploaded to the public R2 bucket `chashbash-videos`
+ * (verified 2026-12-16: range GET 206 and exact size match for every
+ * spec). Tanvir's decision: public R2, no Worker gateway, usage alerts
+ * guard the free tier (see docs/training-videos.md runbook).
  */
 data class LessonVideo(
     val lessonId: String,
@@ -59,11 +58,9 @@ data class StepVideoSpec(
 }
 
 object VideoCatalog {
-    /**
-     * R2 public domain, e.g. "https://videos.example.com" (no trailing slash).
-     * Empty until the bucket exists and the 76 files are uploaded.
-     */
-    val PUBLIC_BASE_URL: String = ""
+    /** R2 public domain of bucket `chashbash-videos` (no trailing slash). */
+    val PUBLIC_BASE_URL: String =
+        "https://pub-5fb288f9523a48df96e383c2ca61b56c.r2.dev"
 
     /** All 76 approved step videos (manifest video-catalog-v0.1, 2026-12-16). */
     val specs: List<StepVideoSpec> = listOf(
@@ -148,7 +145,7 @@ object VideoCatalog {
     private val bnDigits = listOf("০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯")
     private fun bnNumber(n: Int): String = n.toString().map { bnDigits[it - '0'] }.joinToString("")
 
-    /** Downloadable videos; empty until [PUBLIC_BASE_URL] is configured. */
+    /** Downloadable videos, one per spec, under [PUBLIC_BASE_URL]. */
     val videos: List<LessonVideo> =
         if (PUBLIC_BASE_URL.startsWith("https://")) {
             specs.map { spec ->
@@ -166,7 +163,7 @@ object VideoCatalog {
             emptyList()
         }
 
-    /** Step videos for a lesson, in step order; empty while upload is pending. */
+    /** Step videos for a lesson, in step order. */
     fun forLesson(lessonId: String): List<LessonVideo> =
         videos.filter { it.lessonId == lessonId }.sortedBy { it.stepIndex }
 
