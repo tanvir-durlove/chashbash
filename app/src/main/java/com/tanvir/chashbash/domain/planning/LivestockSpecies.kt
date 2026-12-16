@@ -1,16 +1,15 @@
 package com.tanvir.chashbash.domain.planning
 
 /**
- * Livestock species the data model can represent. Only [CATTLE] is
- * enabled in the MVP; goat/poultry depth is Tanvir's pending scope
- * decision (docs/goat-poultry-scope-options.md). Disabled species must
- * never appear in UI, strings, or seed data until enabled with
- * researched prices and reviewed training/triage content.
+ * Livestock species in the MVP. Tanvir decided 2026-12-15 that goat
+ * and poultry are fully in the MVP (planning + training + triage),
+ * backed by Dec 2026 price research
+ * (research-goat-poultry-prices-v0.1.md, LOW confidence ranges).
  */
 enum class LivestockSpecies(val enabledInMvp: Boolean) {
     CATTLE(enabledInMvp = true),
-    GOAT(enabledInMvp = false),
-    POULTRY(enabledInMvp = false),
+    GOAT(enabledInMvp = true),
+    POULTRY(enabledInMvp = true),
     ;
 
     companion object {
