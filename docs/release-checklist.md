@@ -12,10 +12,14 @@
 - [ ] Zero Blocker/Major bugs per testing plan gates; low-end Android test.
 - [ ] No ads on help/triage screens (product rule).
 
-## Accounts still needed (Tanvir decision)
-- [ ] Google account owning the Firebase project (Gmail login).
-- [ ] Meta app owner for Facebook login.
-- [ ] AdMob account for ads monetization.
+## Accounts
+- [x] Firebase project Chashbash (chashbash-cfa25) created; Google/Facebook
+      provider enablement + SHA fingerprints: docs/console-prep-sha-token-key.md
+- [x] Meta app Chashbash (App ID 1502889991764946) created, unpublished;
+      client token + key hashes + App Review: same prep doc.
+- [ ] AdMob account for ads monetization (Tanvir decision).
+- Prep drafts: docs/play-listing-draft.md, docs/dpdt-trademark-prep.md,
+  docs/goat-poultry-scope-options.md, docs/privacy-policy-draft.md.
 
 ## Engineering
 - [x] R8 minification + resource shrinking on release builds.
