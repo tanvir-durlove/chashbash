@@ -46,6 +46,15 @@ No sample/real video is published until Tanvir approves a batch;
 - `feature/training/VideoDownloadSection.kt` — per-lesson UI: coming-soon
   state, size/duration, download with progress, offline watch (VideoView),
   delete download, clearly marked ad placeholder in download/watch flow.
+  Step screen shows that step's poster (16:9, play button, duration chip);
+  the check stage lists every step video of the lesson (T-16a) as
+  96x54dp-thumbnail download rows, downloaded rows get a green tick.
+- Poster thumbnails: Design's 76 JPEG posters (640x360, ~1.9 MB) converted
+  to WebP quality 78 (~856 KB) and bundled base64-encoded under
+  `app/src/main/assets/video-thumbnails/*.webp.b64` (the GitHub connector
+  pushes UTF-8 text only; decoded at runtime). Regenerate with
+  `tools/encode_video_thumbnails.py`. Coming-soon state shows the poster
+  with a light overlay + "শীঘ্রই আসছে" chip.
 
 ## Rule: research info also lives in lesson text (Tanvir, 2026-12-15)
 

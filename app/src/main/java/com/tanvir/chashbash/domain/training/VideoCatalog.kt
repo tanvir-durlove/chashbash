@@ -42,7 +42,21 @@ data class StepVideoSpec(
     val sizeBytes: Long,
     val durationSeconds: Int,
     val r2Key: String,
-)
+) {
+    /**
+     * Bundled poster thumbnail (640x360 WebP, ~11 KB) so the step screen
+     * shows the video's drawing even before download / while coming soon.
+     * Stored base64-encoded under assets because the GitHub connector can
+     * only push UTF-8 text; decoded at runtime. Derived from [r2Key]:
+     * "videos/cattle-shed/step-07.mp4" ->
+     * "video-thumbnails/cattle-shed-step-07.webp.b64".
+     * Regenerate with tools/encode_video_thumbnails.py.
+     */
+    val thumbnailAsset: String
+        get() = "video-thumbnails/" +
+            r2Key.removePrefix("videos/").replace('/', '-').removeSuffix(".mp4") +
+            ".webp.b64"
+}
 
 object VideoCatalog {
     /**
@@ -158,6 +172,22 @@ object VideoCatalog {
 
     fun specsForLesson(lessonId: String): List<StepVideoSpec> =
         specs.filter { it.lessonId == lessonId }.sortedBy { it.stepIndex }
+
+    /**
+     * Which step videos a screen shows (T-16a): a step screen passes its
+     * [stepIndex] and sees only that step's video; the check stage passes
+     * null and sees the whole lesson list, so every step (including the
+     * cattle-shed recap, step 7) can be reviewed/downloaded there instead
+     * of filtering to an empty list past the last step.
+     */
+    fun visibleSpecs(lessonId: String, stepIndex: Int?): List<StepVideoSpec> {
+        val lessonSpecs = specsForLesson(lessonId)
+        return if (stepIndex == null) {
+            lessonSpecs
+        } else {
+            lessonSpecs.filter { it.stepIndex == stepIndex }
+        }
+    }
 }
 
 sealed interface VideoDownloadState {

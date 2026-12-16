@@ -50,6 +50,27 @@ class VideoCatalogTest {
     }
 
     @Test
+    fun `every spec has a unique bundled thumbnail asset`() {
+        val assets = VideoCatalog.specs.map { it.thumbnailAsset }
+        assertEquals(76, assets.toSet().size)
+        assertTrue(assets.all { it.startsWith("video-thumbnails/") && it.endsWith(".webp.b64") })
+        val recap = VideoCatalog.specsForLesson("shed").last()
+        assertEquals("video-thumbnails/cattle-shed-step-07.webp.b64", recap.thumbnailAsset)
+    }
+
+    @Test
+    fun `visible specs - step screen one, check stage whole lesson (T-16a)`() {
+        assertEquals(1, VideoCatalog.visibleSpecs("shed", 0).size)
+        assertEquals(0, VideoCatalog.visibleSpecs("shed", 0).single().stepIndex)
+        // Check stage passes null: all 7 shed videos incl. recap step 7.
+        assertEquals(7, VideoCatalog.visibleSpecs("shed", null).size)
+        assertEquals(6, VideoCatalog.visibleSpecs("shed", null).last().stepIndex)
+        assertEquals(3, VideoCatalog.visibleSpecs("goat_shed", null).size)
+        assertTrue(VideoCatalog.visibleSpecs("shed", 99).isEmpty())
+        assertTrue(VideoCatalog.visibleSpecs("no_such_lesson", null).isEmpty())
+    }
+
+    @Test
     fun `ads allowed only in video download and watch flow`() {
         assertTrue(AdPlacementPolicy.isAllowed(AdPlacement.VIDEO_DOWNLOAD))
         assertTrue(AdPlacementPolicy.isAllowed(AdPlacement.VIDEO_WATCH))

@@ -28,18 +28,17 @@ import com.tanvir.chashbash.domain.training.DiagramCatalog
 /**
  * Per-lesson whiteboard diagram slot. Shows the lesson's diagram image
  * (whole subject on a board, measurement labels, colour highlights) when
- * one is bundled; until then a whiteboard-style placeholder keeps the slot
- * ready. Sits above the video download section: diagram now, Veo video
- * download later — both structures stay in place.
+ * one is bundled. Until a diagram exists the section is hidden entirely
+ * (Minor 3) instead of taking 220dp on every step screen; the catalog
+ * structure stays ready for the first approved diagram batch.
  */
 @Composable
 fun LessonDiagramSection(lessonId: String, modifier: Modifier = Modifier) {
-    val diagram = DiagramCatalog.forLesson(lessonId)
+    val diagram = DiagramCatalog.forLesson(lessonId) ?: return
     val context = LocalContext.current
-    val drawableRes = diagram?.let {
-        context.resources.getIdentifier(it.drawableName, "drawable", context.packageName)
-            .takeIf { res -> res != 0 }
-    }
+    val drawableRes = context.resources
+        .getIdentifier(diagram.drawableName, "drawable", context.packageName)
+        .takeIf { res -> res != 0 } ?: return
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = stringResource(R.string.diagram_section_title),
@@ -54,21 +53,12 @@ fun LessonDiagramSection(lessonId: String, modifier: Modifier = Modifier) {
                 .border(2.dp, Color(0xFF2C6E49), RoundedCornerShape(24.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            if (drawableRes != null) {
-                Image(
-                    painter = painterResource(drawableRes),
-                    contentDescription = stringResource(R.string.diagram_desc),
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth().height(220.dp).padding(8.dp),
-                )
-            } else {
-                Text(
-                    text = stringResource(R.string.diagram_coming_soon),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF2C6E49),
-                    modifier = Modifier.padding(16.dp),
-                )
-            }
+            Image(
+                painter = painterResource(drawableRes),
+                contentDescription = stringResource(R.string.diagram_desc),
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxWidth().height(220.dp).padding(8.dp),
+            )
         }
     }
 }
