@@ -150,9 +150,9 @@ object SmallLivestockPlanCalculator {
         require(assumptions.kind == input.kind) { "assumptions kind mismatch" }
         val effective = assumptions.copy(
             animalPriceBdt = input.ownAnimalPriceBdt?.let { PriceRange(it, it) }
-                ?: effective.animalPriceBdt,
+                ?: assumptions.animalPriceBdt,
             cycleFeedCostPerHeadBdt = input.ownCycleFeedBdt?.let { PriceRange(it, it) }
-                ?: effective.cycleFeedCostPerHeadBdt,
+                ?: assumptions.cycleFeedCostPerHeadBdt,
         )
         val setupPerHead = PriceRange(
             effective.animalPriceBdt.minBdt +
