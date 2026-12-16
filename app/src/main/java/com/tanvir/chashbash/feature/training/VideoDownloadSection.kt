@@ -35,7 +35,7 @@ import com.tanvir.chashbash.domain.training.VideoDownloadState
 import kotlinx.coroutines.launch
 
 /**
- * Per-lesson video: hosted in Firebase Storage, downloaded once, watched
+ * Per-lesson video: hosted remotely (plain HTTPS URL), downloaded once, watched
  * offline. Nothing is bundled in the APK. Until a video batch is approved
  * the catalog is empty and this shows a coming-soon state.
  */

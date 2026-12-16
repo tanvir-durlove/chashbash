@@ -1,17 +1,26 @@
 package com.tanvir.chashbash.data
 
 import android.content.Context
-import com.google.firebase.storage.FirebaseStorage
 import com.tanvir.chashbash.domain.training.LessonVideo
 import com.tanvir.chashbash.domain.training.VideoDownloadProgress
 import com.tanvir.chashbash.domain.training.VideoDownloadState
 import java.io.File
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlin.coroutines.resume
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.coroutineContext
 
 /**
- * Downloads lesson videos from Firebase Storage into the app-private cache
+ * Downloads lesson videos over plain HTTPS into the app-private cache
  * (filesDir/videos) for offline playback. No video is bundled in the APK.
+ *
+ * Hosting is deliberately just a public HTTPS URL per catalog entry
+ * (Tanvir, 2026-12-15: easiest path first). A Google Drive direct-download
+ * link works today with zero new accounts; the same code works unchanged
+ * with a Cloudflare R2 public bucket URL later. See docs/training-videos.md.
  */
 class VideoDownloadManager(context: Context) {
 
@@ -31,38 +40,46 @@ class VideoDownloadManager(context: Context) {
     suspend fun download(
         video: LessonVideo,
         onProgress: (VideoDownloadState) -> Unit,
-    ): VideoDownloadState = suspendCancellableCoroutine { continuation ->
+    ): VideoDownloadState = withContext(Dispatchers.IO) {
         val target = cachedFile(video)
         val temp = File(videoDir, video.cacheFileName + ".part")
         onProgress(VideoDownloadState.Downloading(0f))
-        val task = FirebaseStorage.getInstance().reference
-            .child(video.storagePath)
-            .getFile(temp)
-        task.addOnProgressListener { snapshot ->
-            onProgress(
-                VideoDownloadState.Downloading(
-                    VideoDownloadProgress.fraction(
-                        snapshot.bytesTransferred,
-                        snapshot.totalByteCount,
-                    ),
-                ),
-            )
-        }
-        task.addOnSuccessListener {
-            temp.renameTo(target)
-            val done = VideoDownloadState.Downloaded
-            onProgress(done)
-            if (continuation.isActive) continuation.resume(done)
-        }
-        task.addOnFailureListener { error ->
+        try {
+            val connection = URL(video.remoteUrl).openConnection() as HttpURLConnection
+            connection.connectTimeout = 30_000
+            connection.readTimeout = 60_000
+            connection.instanceFollowRedirects = true
+            val code = connection.responseCode
+            if (code !in 200..299) throw IllegalStateException("HTTP $code")
+            val total = connection.contentLengthLong.takeIf { it > 0 } ?: video.sizeBytes
+            var transferred = 0L
+            connection.inputStream.use { input ->
+                temp.outputStream().use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        coroutineContext.ensureActive()
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        output.write(buffer, 0, read)
+                        transferred += read
+                        onProgress(
+                            VideoDownloadState.Downloading(
+                                VideoDownloadProgress.fraction(transferred, total),
+                            ),
+                        )
+                    }
+                }
+            }
+            if (transferred == 0L) throw IllegalStateException("Empty download")
+            if (!temp.renameTo(target)) {
+                temp.copyTo(target, overwrite = true)
+                temp.delete()
+            }
+            VideoDownloadState.Downloaded.also(onProgress)
+        } catch (error: Exception) {
             temp.delete()
-            val failed = VideoDownloadState.Failed(error.message)
-            onProgress(failed)
-            if (continuation.isActive) continuation.resume(failed)
-        }
-        continuation.invokeOnCancellation {
-            task.cancel()
-            temp.delete()
+            if (error is CancellationException) throw error
+            VideoDownloadState.Failed(error.message).also(onProgress)
         }
     }
 }

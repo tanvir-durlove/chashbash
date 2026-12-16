@@ -22,7 +22,7 @@ class VideoCatalogTest {
             titleEn = "Building the shed",
             sizeBytes = 12_000_000,
             durationSeconds = 240,
-            storagePath = "videos/cattle/shed_v1.mp4",
+            remoteUrl = "https://videos.example.com/videos/cattle/shed_v1.mp4",
             version = 2,
         )
         assertEquals("shed_v2.mp4", video.cacheFileName)

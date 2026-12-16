@@ -2,7 +2,7 @@ package com.tanvir.chashbash.domain.training
 
 /**
  * Training videos are NOT bundled in the APK (Tanvir decision, 2026-12-15).
- * They live in Firebase Storage; the user downloads a lesson video once and
+ * They live on Cloudflare R2 (Tanvir choice 2026-12-15, free egress; NOT Firebase Blaze); the user downloads a lesson video once and
  * watches it offline from the on-device cache. This keeps the APK small.
  *
  * No real videos are published yet: [VideoCatalog.videos] stays empty until
@@ -14,14 +14,14 @@ data class LessonVideo(
     val titleEn: String,
     val sizeBytes: Long,
     val durationSeconds: Int,
-    /** Path inside the Firebase Storage bucket, e.g. "videos/cattle/shed_v1.mp4". */
-    val storagePath: String,
+    /** Public HTTPS URL on Cloudflare R2, e.g. "https://videos.example.com/videos/cattle/shed_v1.mp4". */
+    val remoteUrl: String,
     val version: Int = 1,
 ) {
     init {
         require(sizeBytes > 0) { "sizeBytes must be positive" }
         require(durationSeconds > 0) { "durationSeconds must be positive" }
-        require(storagePath.startsWith("videos/")) { "storagePath must be under videos/" }
+        require(remoteUrl.startsWith("https://")) { "remoteUrl must be an https URL" }
     }
 
     /** Stable cache file name; version bump forces a fresh download. */
