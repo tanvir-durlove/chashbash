@@ -35,7 +35,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableBooleanStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -258,7 +257,7 @@ fun TrainingScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
     var completedSteps by remember(dataEpoch) { mutableStateOf(store.completedStepIds()) }
     var activeLessonId by rememberSaveable(dataEpoch) { mutableStateOf<String?>(null) }
     var activeStepIndex by rememberSaveable(dataEpoch) { mutableIntStateOf(0) }
-    var checkCelebrated by rememberSaveable(dataEpoch) { mutableBooleanStateOf(false) }
+    var checkCelebrated by rememberSaveable(dataEpoch) { mutableStateOf(false) }
 
     fun openLesson(lesson: Lesson) {
         activeLessonId = lesson.id
@@ -872,7 +871,7 @@ private fun SproutMark(grown: Boolean, animate: Boolean = false) {
             1f,
         ) == 0f
     }
-    var started by remember { mutableBooleanStateOf(!animate || reducedMotion) }
+    var started by remember { mutableStateOf(!animate || reducedMotion) }
     LaunchedEffect(Unit) { started = true }
     val growth by animateFloatAsState(
         targetValue = if (grown && started) 1f else 0f,
