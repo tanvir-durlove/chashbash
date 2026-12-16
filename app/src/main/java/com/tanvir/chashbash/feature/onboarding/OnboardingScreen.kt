@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
@@ -37,6 +38,11 @@ fun OnboardingScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        Image(
+            painter = painterResource(R.drawable.illustration_onboarding_dawn_field),
+            contentDescription = stringResource(R.string.illustration_desc),
+            modifier = Modifier.fillMaxWidth().height(180.dp),
+        )
         FieldHorizon(growth = 0.2f + step * 0.3f)
         when (step) {
             0 -> {

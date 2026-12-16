@@ -1,10 +1,12 @@
 package com.tanvir.chashbash.feature.planning
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -23,10 +25,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
+import com.tanvir.chashbash.ui.CalmLoading
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.tanvir.chashbash.data.LocationStore
 import com.tanvir.chashbash.feature.location.districtDisplayName
 import com.tanvir.chashbash.domain.planning.CropPlanInput
@@ -47,6 +54,9 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
     var marketNear by rememberSaveable { mutableStateOf(true) }
     var results by remember { mutableStateOf<List<CropRecommendation>>(emptyList()) }
     var showError by rememberSaveable { mutableStateOf(false) }
+    var searched by rememberSaveable { mutableStateOf(false) }
+    var analysing by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     Column(
         modifier = modifier
@@ -126,7 +136,10 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
                     results = emptyList()
                 } else {
                     showError = false
-                    results = CropRecommender.recommend(
+                    analysing = true
+                    scope.launch {
+                        delay(900)
+                        results = CropRecommender.recommend(
                         CropPlanInput(
                             landBigha = land,
                             budgetBdt = budgetText.toLongOrNull()?.takeIf { it > 0 },
@@ -135,7 +148,10 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
                             month = Calendar.getInstance().get(Calendar.MONTH) + 1,
                             marketNear = marketNear,
                         ),
-                    ).filter { !it.excluded }.take(5)
+                        ).filter { !it.excluded }.take(5)
+                        searched = true
+                        analysing = false
+                    }
                 }
             },
             modifier = Modifier.fillMaxWidth(),
@@ -147,6 +163,17 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
                 text = stringResource(R.string.planning_input_error),
                 color = MaterialTheme.colorScheme.error,
             )
+        }
+        if (analysing) {
+            CalmLoading(modifier = Modifier.fillMaxWidth())
+        }
+        if (searched && !analysing && results.isEmpty() && !showError) {
+            Image(
+                painter = painterResource(R.drawable.illustration_crop_empty_field_rows),
+                contentDescription = stringResource(R.string.illustration_desc),
+                modifier = Modifier.fillMaxWidth().height(150.dp),
+            )
+            Text(text = stringResource(R.string.crop_no_results))
         }
         val format = NumberFormat.getNumberInstance(Locale.US)
         results.forEach { rec ->

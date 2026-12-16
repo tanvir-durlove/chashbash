@@ -1,10 +1,12 @@
 package com.tanvir.chashbash.feature.training
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -22,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
@@ -114,6 +117,11 @@ fun TrainingScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
         Text(
             text = stringResource(R.string.training_title),
             style = MaterialTheme.typography.headlineMedium,
+        )
+        Image(
+            painter = painterResource(R.drawable.illustration_training_sprout_path),
+            contentDescription = stringResource(R.string.illustration_desc),
+            modifier = Modifier.fillMaxWidth().height(150.dp),
         )
         Text(text = stringResource(R.string.training_subtitle))
         Text(

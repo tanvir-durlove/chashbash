@@ -265,4 +265,7 @@
     <string name="delete_local_done">ফোনের তথ্য মুছে ফেলা হয়েছে।</string>
     <string name="delete_needs_recent_login">নিরাপত্তার জন্য আগে লগআউট করে আবার লগইন করুন, তারপর মুছুন।</string>
     <string name="delete_failed">মুছতে পারা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
+    <string name="loading_calculating">হিসাব করা হচ্ছে…</string>
+    <string name="crop_no_results">এই মৌসুম ও জমিতে মিল পাওয়া যায়নি। মৌসুম বা মাটির ধরন বদলে দেখুন।</string>
+    <string name="illustration_desc">চাষবাসের ছবি</string>
 </resources>

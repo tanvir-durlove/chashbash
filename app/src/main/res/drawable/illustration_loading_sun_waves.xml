@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Converted from design SVG illustration-loading-sun-waves.svg (brand palette). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp" android:height="150dp"
+    android:viewportWidth="200" android:viewportHeight="150">
+    <path android:pathData="M0.0,0.0 H200.0 V150.0 H0.0 Z" android:fillColor="#FEFEE3"/>
+    <path android:pathData="M77.0,58.0 a23.0,23.0 0 1,0 46.0,0 a23.0,23.0 0 1,0 -46.0,0" android:fillColor="#4C956C"/>
+    <path android:pathData="M30 110 Q65 96 100 110 T170 110" android:strokeColor="#2C6E49" android:strokeWidth="6" android:strokeLineCap="round"/>
+    <path android:pathData="M30 128 Q65 114 100 128 T170 128" android:strokeColor="#2C6E49" android:strokeWidth="6" android:strokeLineCap="round"/>
+</vector>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Converted from design SVG illustration-crop-empty-field-rows.svg (brand palette). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp" android:height="150dp"
+    android:viewportWidth="400" android:viewportHeight="300">
+    <path android:pathData="M0.0,0.0 H400.0 V300.0 H0.0 Z" android:fillColor="#FEFEE3"/>
+    <path android:pathData="M173.0,83.0 a27.0,27.0 0 1,0 54.0,0 a27.0,27.0 0 1,0 -54.0,0" android:fillColor="#B9D3B4"/>
+    <path android:pathData="M200 143 L100 253 M200 143 L150 253 M200 143 L200 253 M200 143 L250 253 M200 143 L300 253" android:strokeColor="#4C956C" android:strokeWidth="4" android:strokeLineCap="round"/>
+    <path android:pathData="M60 267 Q130 252 200 267 T340 267" android:strokeColor="#2C6E49" android:strokeWidth="5" android:strokeLineCap="round"/>
+</vector>
