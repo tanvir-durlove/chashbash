@@ -96,3 +96,16 @@ tasks.register("printCiReports") {
 }
 tasks.named("lintDebug") { finalizedBy("printCiReports") }
 tasks.named("testDebugUnitTest") { finalizedBy("printCiReports") }
+
+gradle.buildFinished {
+    val failure = this.failure
+    if (failure != null) {
+        var e: Throwable? = failure
+        var depth = 0
+        while (e != null && depth < 6) {
+            println("::error::BUILDFAIL ${e.javaClass.simpleName}: ${e.message?.take(1200)}")
+            e = e.cause
+            depth++
+        }
+    }
+}
