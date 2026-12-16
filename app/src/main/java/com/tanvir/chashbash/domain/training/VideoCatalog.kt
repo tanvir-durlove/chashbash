@@ -49,7 +49,7 @@ object VideoCatalog {
      * R2 public domain, e.g. "https://videos.example.com" (no trailing slash).
      * Empty until the bucket exists and the 76 files are uploaded.
      */
-    const val PUBLIC_BASE_URL: String = ""
+    val PUBLIC_BASE_URL: String = ""
 
     /** All 76 approved step videos (manifest video-catalog-v0.1, 2026-12-16). */
     val specs: List<StepVideoSpec> = listOf(

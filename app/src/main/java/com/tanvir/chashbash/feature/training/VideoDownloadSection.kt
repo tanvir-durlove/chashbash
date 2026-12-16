@@ -75,7 +75,7 @@ private fun VideoDownloadContent(video: LessonVideo) {
     var watching by remember(video.lessonId, video.stepIndex) { mutableStateOf(false) }
 
     Text(
-        text = if (java.util.Locale.getDefault().language == "en") video.titleEn else video.titleBn,
+        text = if (androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "en") video.titleEn else video.titleBn,
         style = MaterialTheme.typography.titleSmall,
     )
     Text(
