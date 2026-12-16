@@ -32,3 +32,50 @@
 - [x] Cleartext traffic disabled; backup/extraction rules declared.
 - [ ] Pin GitHub Actions to commit SHAs.
 - [ ] Commit Gradle wrapper jar (CI currently installs Gradle 9.6.0).
+
+## Release build (audit 2026-12-16)
+
+- Version: `versionCode = 3`, `versionName = "0.3.0"` in
+  `app/build.gradle.kts`. Bump `versionCode` on **every** Play upload
+  (Play rejects re-used codes); `versionName` is user-visible semver.
+- targetSdk 37 — Play requires new apps/updates to target API 36+
+  (Android 16) since 31 Aug 2026, so this is compliant with headroom.
+  compileSdk 37.1, minSdk 26.
+- Release build type: R8 minify + resource shrink on, `isDebuggable`
+  and `isJniDebuggable` off, lint `abortOnError` + `checkReleaseBuilds`.
+- AAB: language splits are **disabled** (`bundle.language.enableSplit
+  = false`) because Play would otherwise strip Bangla/English by device
+  locale and break the in-app language switcher. Density/ABI splits on.
+- Build commands (Gradle 9.6.0, JDK 17):
+  - Unsigned check build: `gradle bundleRelease assembleRelease`
+    (CI currently builds the unsigned release APK only; adding
+    `bundleRelease` to CI needs a workflow edit via the GitHub web
+    editor — the connector app has no Workflows permission.)
+  - Signed upload bundle: export the four variables below, then
+    `gradle bundleRelease` →
+    `app/build/outputs/bundle/release/app-release.aab`.
+
+### Upload signing (plug-in, no secret in repo)
+
+Release signing activates only when **all four** environment variables
+are set; otherwise the release build is unsigned (CI-safe default):
+
+| Variable | Value |
+| --- | --- |
+| `CHASHBASH_RELEASE_KEYSTORE` | path to the upload keystore file |
+| `CHASHBASH_RELEASE_STORE_PASSWORD` | keystore password |
+| `CHASHBASH_RELEASE_KEY_ALIAS` | key alias |
+| `CHASHBASH_RELEASE_KEY_PASSWORD` | key password |
+
+Tanvir generates the upload keystore himself (never in chat/repo),
+stores it base64-encoded in GitHub Secrets (e.g.
+`RELEASE_KEYSTORE_BASE64` + the three password/alias secrets) and
+enrols in Play App Signing so Google holds the app signing key and the
+upload key can be reset if lost. APK signature schemes v2+v3 are
+enabled (v1 not needed at minSdk 26).
+
+After the first signed build exists, register its SHA-1/SHA-256 in
+Firebase and the key hash in Meta, or Google/Facebook login will fail
+on the Play build even though debug login works. Note Play App Signing
+re-signs with Google's key, so the **Play app signing certificate**
+SHA-1 from Play Console is the one Firebase/Meta ultimately need.
