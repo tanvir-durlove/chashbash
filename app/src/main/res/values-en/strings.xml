@@ -372,7 +372,7 @@
     <string name="small_buck_note">Setup includes 1 buck (BDT 10,000-22,000) and its shed.</string>
     <string name="layer_feed_annual">First-year total feed cost (rearing + 12 months) BDT %1$s-%2$s</string>
     <string name="small_assumptions_goat">Assumed: kidding twice a year, ~1.6 kids each time; kids sold at 6-8 months. Deaths/illness reduce income and are not included.</string>
-    <string name="small_assumptions_broiler">Assumed: FCR 1.5-1.7, sale weight 1.6-2.0 kg, mortality ~4% (3-8% risk).</string>
+    <string name="small_assumptions_broiler">Assumed: FCR 1.5-1.7, sale weight 1.6-2.0 kg, mortality ~4%% (3-8% risk).</string>
     <string name="small_assumptions_sonali">Assumed: sale weight 0.9-1.0 kg, 60-70 day cycle; mortality not included.</string>
     <string name="small_assumptions_layer">Assumed: laying starts at 18-19 weeks, 0.74-0.8 eggs/hen/day; mortality not included.</string>
     <string name="export_data_button">Export / back up my data</string>
@@ -413,4 +413,7 @@
     <string name="lesson_crop_water_check">Find out your irrigation source and cost.</string>
     <string name="lesson_crop_pest_check">Check leaves for pests once a week.</string>
     <string name="lesson_crop_harvest_check">Line up a buyer/market before harvest.</string>
+    <string name="diagram_section_title">Whiteboard diagram</string>
+    <string name="diagram_coming_soon">The whiteboard diagram for this lesson is coming soon — the whole subject in one picture, with measurements. Until then, read the steps below.</string>
+    <string name="diagram_desc">Whiteboard diagram for this lesson</string>
 </resources>
