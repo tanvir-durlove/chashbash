@@ -265,4 +265,7 @@
     <string name="delete_local_done">Data on this phone has been deleted.</string>
     <string name="delete_needs_recent_login">For security, log out and log in again first, then delete.</string>
     <string name="delete_failed">Could not delete. Check your internet and try again.</string>
+    <string name="loading_calculating">Calculating…</string>
+    <string name="crop_no_results">No match for this season and land. Try a different season or soil type.</string>
+    <string name="illustration_desc">Chashbash illustration</string>
 </resources>

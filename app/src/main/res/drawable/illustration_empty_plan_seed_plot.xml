@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Converted from design SVG illustration-empty-plan-seed-plot.svg (brand palette). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp" android:height="150dp"
+    android:viewportWidth="400" android:viewportHeight="300">
+    <path android:pathData="M0.0,0.0 H400.0 V300.0 H0.0 Z" android:fillColor="#FEFEE3"/>
+    <path android:pathData="M103.0,80.0 H297.0 a16.0,16.0 0 0,1 16.0,16.0 V224.0 a16.0,16.0 0 0,1 -16.0,16.0 H103.0 a16.0,16.0 0 0,1 -16.0,-16.0 V96.0 a16.0,16.0 0 0,1 16.0,-16.0 Z" android:strokeColor="#2C6E49" android:strokeWidth="5"/>
+    <path android:pathData="M200 80 V240 M87 160 H313" android:strokeColor="#B9D3B4" android:strokeWidth="4"/>
+    <path android:pathData="M182.0,118.0 a18.0,18.0 0 1,0 36.0,0 a18.0,18.0 0 1,0 -36.0,0" android:fillColor="#4C956C"/>
+    <path android:pathData="M200 220 v-30 M200 194 C200 178 188 170 174 169 C175 185 186 193 200 194 C200 176 212 167 227 166 C226 183 214 192 200 194Z" android:fillColor="#4C956C"/>
+</vector>

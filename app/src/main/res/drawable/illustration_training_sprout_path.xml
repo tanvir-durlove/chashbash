@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Converted from design SVG illustration-training-sprout-path.svg (brand palette). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp" android:height="150dp"
+    android:viewportWidth="400" android:viewportHeight="300">
+    <path android:pathData="M0.0,0.0 H400.0 V300.0 H0.0 Z" android:fillColor="#FEFEE3"/>
+    <path android:pathData="M60 253 L127 200 L187 220 L253 147 L327 100" android:strokeColor="#4C956C" android:strokeWidth="5" android:strokeLineCap="round"/>
+    <path android:pathData="M46.0,253.0 a14.0,14.0 0 1,0 28.0,0 a14.0,14.0 0 1,0 -28.0,0" android:fillColor="#2C6E49"/>
+    <path android:pathData="M113.0,200.0 a14.0,14.0 0 1,0 28.0,0 a14.0,14.0 0 1,0 -28.0,0" android:fillColor="#2C6E49"/>
+    <path android:pathData="M173.0,220.0 a14.0,14.0 0 1,0 28.0,0 a14.0,14.0 0 1,0 -28.0,0" android:fillColor="#FFFFFF" android:strokeColor="#4C956C" android:strokeWidth="4"/>
+    <path android:pathData="M239.0,147.0 a14.0,14.0 0 1,0 28.0,0 a14.0,14.0 0 1,0 -28.0,0" android:fillColor="#FFFFFF" android:strokeColor="#4C956C" android:strokeWidth="4"/>
+    <path android:pathData="M327 100 v-30 M327 74 C327 58 315 50 301 49 C302 65 313 73 327 74 C327 56 339 47 354 46 C353 63 341 72 327 74Z" android:fillColor="#4C956C"/>
+</vector>

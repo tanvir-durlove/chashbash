@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Converted from design SVG illustration-onboarding-dawn-field.svg (brand palette). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp" android:height="150dp"
+    android:viewportWidth="400" android:viewportHeight="300">
+    <path android:pathData="M0.0,0.0 H400.0 V300.0 H0.0 Z" android:fillColor="#FEFEE3"/>
+    <path android:pathData="M157.0,93.0 a43.0,43.0 0 1,0 86.0,0 a43.0,43.0 0 1,0 -86.0,0" android:fillColor="#4C956C"/>
+    <path android:pathData="M0 190 Q100 170 200 190 T400 190 V300 H0Z" android:fillColor="#B9D3B4"/>
+    <path android:pathData="M0 225 Q100 205 200 225 T400 225 V300 H0Z" android:fillColor="#4C956C"/>
+    <path android:pathData="M0 260 Q100 240 200 260 T400 260 V300 H0Z" android:fillColor="#2C6E49"/>
+    <path android:pathData="M200 225 v-34 M200 196 C200 180 188 172 174 171 C175 187 186 195 200 196 C200 178 212 169 227 168 C226 185 214 194 200 196Z" android:fillColor="#4C956C"/>
+</vector>
