@@ -10,6 +10,12 @@ package com.tanvir.chashbash.domain.training
  * [drawableName] is the bundled drawable resource name, e.g.
  * "diagram_cattle_shed". Diagrams are small stills, so bundling them in
  * the APK is fine; only videos are downloaded.
+ *
+ * The name is resolved by string lookup (getIdentifier), which the
+ * release resource shrinker cannot see, so every diagram drawable must
+ * carry the "diagram_" prefix covered by the tools:keep rule in
+ * res/raw/keep.xml (T-14a) or R8 shrinking may strip it from the
+ * release APK.
  */
 data class LessonDiagram(
     val lessonId: String,
@@ -18,6 +24,15 @@ data class LessonDiagram(
     init {
         require(lessonId.isNotBlank()) { "lessonId must not be blank" }
         require(drawableName.isNotBlank()) { "drawableName must not be blank" }
+        require(drawableName.startsWith(DRAWABLE_PREFIX)) {
+            "drawableName must start with \"$DRAWABLE_PREFIX\" so the " +
+                "res/raw/keep.xml shrinker rule covers it (T-14a)"
+        }
+    }
+
+    companion object {
+        /** Prefix covered by the tools:keep rule in res/raw/keep.xml. */
+        const val DRAWABLE_PREFIX = "diagram_"
     }
 }
 

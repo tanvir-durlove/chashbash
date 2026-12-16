@@ -38,9 +38,15 @@ private const val KEY_ONBOARDED = "onboarded"
 fun AppShell(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
-    var onboarded by rememberSaveable { mutableStateOf(prefs.getBoolean(KEY_ONBOARDED, false)) }
-    var tab by rememberSaveable { mutableStateOf(AppTab.HOME) }
     val dataEpoch by LocalDataStore.dataEpoch.collectAsState()
+    // Keyed on dataEpoch (T-6e): a data wipe clears app_state and bumps the
+    // epoch, so onboarding state is re-read from the cleared prefs and the
+    // onboarding flow shows again in the same session, tab reset to HOME —
+    // no app restart needed, consistent with the other wiped screens.
+    var onboarded by rememberSaveable(dataEpoch) {
+        mutableStateOf(prefs.getBoolean(KEY_ONBOARDED, false))
+    }
+    var tab by rememberSaveable(dataEpoch) { mutableStateOf(AppTab.HOME) }
 
     if (!onboarded) {
         OnboardingScreen(
