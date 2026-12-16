@@ -33,8 +33,10 @@ class StringParityTest {
     }
 
     companion object {
+        // Longest alternative first and a lookahead instead of \b, so
+        // <string-array> is never misread as <string> ("g-" is a boundary).
         private val entryPattern = Regex(
-            """<(string|plurals|string-array)\b([^>]*?)(?:/>|>(.*?)</\1>)""",
+            """<(string-array|plurals|string)(?=[\s>])([^>]*?)(?:/>|>(.*?)</\1>)""",
             RegexOption.DOT_MATCHES_ALL,
         )
         private val itemPattern = Regex(
