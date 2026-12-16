@@ -10,8 +10,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
+import com.tanvir.chashbash.data.CustomTaskStore
 import com.tanvir.chashbash.data.SavedPlanStore
 import com.tanvir.chashbash.data.TaskProgressStore
 
@@ -39,7 +43,11 @@ fun TasksScreen(modifier: Modifier = Modifier) {
         "buyer" to R.string.task_buyer,
     )
     val store = remember { TaskProgressStore(context) }
+    val customStore = remember { CustomTaskStore(context) }
     var done by remember { mutableStateOf(store.completedTaskIds()) }
+    var customTasks by remember { mutableStateOf(customStore.load()) }
+    var newTaskTitle by remember { mutableStateOf("") }
+    val allTaskIds = tasks.map { it.first } + customTasks.map { it.id }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -59,8 +67,8 @@ fun TasksScreen(modifier: Modifier = Modifier) {
         Text(
             text = stringResource(
                 R.string.tasks_progress,
-                done.count { id -> tasks.any { it.first == id } },
-                tasks.size,
+                done.count { id -> id in allTaskIds },
+                allTaskIds.size,
             ),
             style = MaterialTheme.typography.titleSmall,
         )
@@ -80,6 +88,52 @@ fun TasksScreen(modifier: Modifier = Modifier) {
                     Text(text = stringResource(titleRes))
                 }
             }
+        }
+        customTasks.forEach { task ->
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(
+                        checked = task.id in done,
+                        onCheckedChange = { checked ->
+                            store.setCompleted(task.id, checked)
+                            done = store.completedTaskIds()
+                        },
+                    )
+                    Text(text = task.title, modifier = Modifier.weight(1f))
+                    TextButton(
+                        onClick = {
+                            customStore.remove(task.id)
+                            store.setCompleted(task.id, false)
+                            customTasks = customStore.load()
+                            done = store.completedTaskIds()
+                        },
+                    ) {
+                        Text(text = stringResource(R.string.task_delete))
+                    }
+                }
+            }
+        }
+        OutlinedTextField(
+            value = newTaskTitle,
+            onValueChange = { newTaskTitle = it },
+            label = { Text(stringResource(R.string.task_add_hint)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Button(
+            onClick = {
+                if (customStore.add(newTaskTitle) != null) {
+                    customTasks = customStore.load()
+                    newTaskTitle = ""
+                }
+            },
+            enabled = newTaskTitle.isNotBlank(),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(text = stringResource(R.string.task_add))
         }
     }
 }

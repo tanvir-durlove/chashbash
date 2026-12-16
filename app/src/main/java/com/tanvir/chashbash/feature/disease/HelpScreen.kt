@@ -25,6 +25,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.domain.help.AnimalSign
+import com.tanvir.chashbash.domain.help.CropHelpAssessor
+import com.tanvir.chashbash.domain.help.CropSymptom
+import com.tanvir.chashbash.domain.help.CropUrgency
 import com.tanvir.chashbash.domain.help.TriageAssessor
 import com.tanvir.chashbash.domain.help.TriageUrgency
 
@@ -37,6 +40,8 @@ import com.tanvir.chashbash.domain.help.TriageUrgency
 fun HelpScreen(modifier: Modifier = Modifier) {
     var selected by rememberSaveable { mutableStateOf<Set<String>>(emptySet()) }
     var urgency by rememberSaveable { mutableStateOf<String?>(null) }
+    var cropSelected by rememberSaveable { mutableStateOf<Set<String>>(emptySet()) }
+    var cropUrgency by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(
         modifier = modifier
@@ -142,10 +147,75 @@ fun HelpScreen(modifier: Modifier = Modifier) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
+                    text = stringResource(R.string.help_vet_checklist_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(text = stringResource(R.string.help_vet_checklist))
+            }
+        }
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
                     text = stringResource(R.string.help_crop_title),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(text = stringResource(R.string.help_crop_note))
+            }
+        }
+        Text(
+            text = stringResource(R.string.help_crop_symptoms_title),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            text = stringResource(R.string.help_crop_symptoms_note),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        CropSymptom.entries.forEach { symptom ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(
+                    checked = symptom.name in cropSelected,
+                    onCheckedChange = { checked ->
+                        cropSelected = if (checked) {
+                            cropSelected + symptom.name
+                        } else {
+                            cropSelected - symptom.name
+                        }
+                        cropUrgency = null
+                    },
+                )
+                Text(text = stringResource(symptom.labelRes()))
+            }
+        }
+        Button(
+            onClick = {
+                val symptoms = cropSelected.mapNotNull { name ->
+                    CropSymptom.entries.firstOrNull { it.name == name }
+                }.toSet()
+                cropUrgency = CropHelpAssessor.assess(symptoms).urgency.name
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(text = stringResource(R.string.help_crop_assess))
+        }
+        cropUrgency?.let { level ->
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(
+                        if (level == CropUrgency.ACT_TODAY.name) {
+                            R.string.help_crop_act_today
+                        } else {
+                            R.string.help_crop_monitor
+                        },
+                    ),
+                    modifier = Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.titleSmall,
+                )
             }
         }
         Text(
@@ -166,4 +236,15 @@ private fun AnimalSign.labelRes(): Int = when (this) {
     AnimalSign.FEVER_SUSPECTED -> R.string.sign_fever
     AnimalSign.MILK_DROP -> R.string.sign_milk_drop
     AnimalSign.LIMPING -> R.string.sign_limping
+}
+
+private fun CropSymptom.labelRes(): Int = when (this) {
+    CropSymptom.WILTING -> R.string.crop_symptom_wilting
+    CropSymptom.STEM_ROT -> R.string.crop_symptom_stem_rot
+    CropSymptom.LEAF_SPOTS -> R.string.crop_symptom_leaf_spots
+    CropSymptom.YELLOWING -> R.string.crop_symptom_yellowing
+    CropSymptom.HOLES_IN_LEAVES -> R.string.crop_symptom_holes
+    CropSymptom.WHITE_POWDER -> R.string.crop_symptom_white_powder
+    CropSymptom.INSECTS_VISIBLE -> R.string.crop_symptom_insects
+    CropSymptom.STUNTED_GROWTH -> R.string.crop_symptom_stunted
 }
