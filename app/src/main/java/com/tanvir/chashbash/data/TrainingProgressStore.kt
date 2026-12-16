@@ -18,8 +18,19 @@ class TrainingProgressStore(context: Context) {
         prefs.edit().putStringSet(KEY_COMPLETED, updated).apply()
     }
 
+    /** Per-step progress: ids are "<lessonId>#<stepIndex>". */
+    fun completedStepIds(): Set<String> =
+        prefs.getStringSet(KEY_COMPLETED_STEPS, emptySet())?.toSet() ?: emptySet()
+
+    fun setStepCompleted(stepId: String, completed: Boolean) {
+        val updated = completedStepIds().toMutableSet()
+        if (completed) updated.add(stepId) else updated.remove(stepId)
+        prefs.edit().putStringSet(KEY_COMPLETED_STEPS, updated).apply()
+    }
+
     private companion object {
         const val PREFS_NAME = "training_progress"
         const val KEY_COMPLETED = "completed_lesson_ids"
+        const val KEY_COMPLETED_STEPS = "completed_step_ids"
     }
 }

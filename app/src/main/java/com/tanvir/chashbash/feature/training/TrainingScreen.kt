@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -30,20 +31,51 @@ import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.data.TrainingProgressStore
 
-private enum class LessonTrack { CATTLE, GOAT, POULTRY, CROP }
+internal enum class LessonTrack { CATTLE, GOAT, POULTRY, CROP }
 
-private data class Lesson(
+internal data class Lesson(
     val id: String,
     val track: LessonTrack,
     val titleRes: Int,
     val stepRes: List<Int>,
+    /**
+     * Research-based detailed info for this lesson (measurements, ranges,
+     * source/confidence). Rule: every video topic's research findings also
+     * live here as text, so the information is available without watching
+     * the video. See docs/training-videos.md.
+     */
+    val detailRes: List<Int> = emptyList(),
 )
 
-/** Lesson paths: cattle, goat, poultry, crop. Progress persists locally. */
-private val lessons = listOf(
+/**
+ * Lesson paths: cattle, goat, poultry, crop. Spoon-fed structure
+ * (Tanvir, 2026-12-15): small steps, one concept per step, simple
+ * language with example/measurement, a small check/task at the end of
+ * each lesson, progress tracked per step and per lesson, persisted
+ * locally. Research findings also live in lesson detail text.
+ */
+internal val lessons = listOf(
     Lesson(
         "shed", LessonTrack.CATTLE, R.string.lesson_shed,
-        listOf(R.string.lesson_shed_step1, R.string.lesson_shed_step2, R.string.lesson_shed_step3),
+        listOf(
+            R.string.lesson_shed_step1,
+            R.string.lesson_shed_detail1,
+            R.string.lesson_shed_step2,
+            R.string.lesson_shed_detail4,
+            R.string.lesson_shed_detail6,
+            R.string.lesson_shed_step3,
+        ),
+        detailRes = listOf(
+            R.string.lesson_shed_detail1,
+            R.string.lesson_shed_detail2,
+            R.string.lesson_shed_detail3,
+            R.string.lesson_shed_detail4,
+            R.string.lesson_shed_detail5,
+            R.string.lesson_shed_detail6,
+            R.string.lesson_shed_detail7,
+            R.string.lesson_shed_detail8,
+            R.string.lesson_shed_source,
+        ),
     ),
     Lesson(
         "buying", LessonTrack.CATTLE, R.string.lesson_buying,
@@ -147,11 +179,40 @@ private val lessons = listOf(
     ),
 )
 
+/** Small check/task at the end of every lesson (spoon-fed structure). */
+internal val lessonChecks: Map<String, Int> = mapOf(
+    "shed" to R.string.lesson_shed_check,
+    "buying" to R.string.lesson_buying_check,
+    "feed" to R.string.lesson_feed_check,
+    "health" to R.string.lesson_health_check,
+    "milk" to R.string.lesson_milk_check,
+    "records" to R.string.lesson_records_check,
+    "goat_shed" to R.string.lesson_goat_shed_check,
+    "goat_buying" to R.string.lesson_goat_buying_check,
+    "goat_feed" to R.string.lesson_goat_feed_check,
+    "goat_breeding" to R.string.lesson_goat_breeding_check,
+    "goat_health" to R.string.lesson_goat_health_check,
+    "goat_records" to R.string.lesson_goat_records_check,
+    "poultry_shed" to R.string.lesson_poultry_shed_check,
+    "poultry_chick" to R.string.lesson_poultry_chick_check,
+    "poultry_feed" to R.string.lesson_poultry_feed_check,
+    "poultry_health" to R.string.lesson_poultry_health_check,
+    "poultry_egg" to R.string.lesson_poultry_egg_check,
+    "poultry_records" to R.string.lesson_poultry_records_check,
+    "crop_land" to R.string.lesson_crop_land_check,
+    "crop_seed" to R.string.lesson_crop_seed_check,
+    "crop_fertilizer" to R.string.lesson_crop_fertilizer_check,
+    "crop_water" to R.string.lesson_crop_water_check,
+    "crop_pest" to R.string.lesson_crop_pest_check,
+    "crop_harvest" to R.string.lesson_crop_harvest_check,
+)
+
 @Composable
 fun TrainingScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
     val context = LocalContext.current
     val store = remember { TrainingProgressStore(context) }
     var completed by remember(dataEpoch) { mutableStateOf(store.completedLessonIds()) }
+    var completedSteps by remember(dataEpoch) { mutableStateOf(store.completedStepIds()) }
     var expandedId by rememberSaveable { mutableStateOf<String?>(null) }
     val doneCount = completed.count { id -> lessons.any { it.id == id } }
 
@@ -225,10 +286,50 @@ fun TrainingScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
                     }
                     if (isExpanded) {
                         lesson.stepRes.forEachIndexed { stepIndex, stepRes ->
+                            val stepId = "${lesson.id}#$stepIndex"
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Checkbox(
+                                    checked = stepId in completedSteps,
+                                    onCheckedChange = { checked ->
+                                        store.setStepCompleted(stepId, checked)
+                                        completedSteps = store.completedStepIds()
+                                        val allDone = lesson.stepRes.indices.all {
+                                            "${lesson.id}#$it" in completedSteps
+                                        }
+                                        store.setCompleted(lesson.id, allDone)
+                                        completed = store.completedLessonIds()
+                                    },
+                                )
+                                Text(
+                                    text = "${stepIndex + 1}. ${stringResource(stepRes)}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.padding(top = 12.dp),
+                                )
+                            }
+                        }
+                        lessonChecks[lesson.id]?.let { checkRes ->
                             Text(
-                                text = "${stepIndex + 1}. ${stringResource(stepRes)}",
+                                text = stringResource(R.string.lesson_check_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                text = stringResource(checkRes),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
+                        }
+                        if (lesson.detailRes.isNotEmpty()) {
+                            Text(
+                                text = stringResource(R.string.lesson_detail_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            lesson.detailRes.forEach { detailRes ->
+                                Text(
+                                    text = "• ${stringResource(detailRes)}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
                         }
                         VideoDownloadSection(lessonId = lesson.id)
                         FilterChip(
