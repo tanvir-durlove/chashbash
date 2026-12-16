@@ -26,7 +26,37 @@ android {
         }
     }
 
+    // Google/Facebook login only works when the APK is signed with a key
+    // whose SHA-1 is registered in Firebase/Meta. Locally that is the
+    // default ~/.android/debug.keystore (already registered). CI runners
+    // would otherwise generate a fresh debug key per run, so CI decodes
+    // the same keystore from a GitHub Secret and points
+    // CHASHBASH_DEBUG_KEYSTORE at it (see docs/auth-setup.md). The
+    // keystore itself is never committed to this public repo. When the
+    // env var is absent (local builds), the default debug signing applies.
+    val ciDebugKeystore = System.getenv("CHASHBASH_DEBUG_KEYSTORE")
+        ?.takeIf { it.isNotBlank() }
+        ?.let { file(it) }
+        ?.takeIf { it.exists() }
+
+    signingConfigs {
+        if (ciDebugKeystore != null) {
+            create("ciDebug") {
+                storeFile = ciDebugKeystore
+                // Standard Android debug credentials, not a secret.
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            if (ciDebugKeystore != null) {
+                signingConfig = signingConfigs.getByName("ciDebug")
+            }
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

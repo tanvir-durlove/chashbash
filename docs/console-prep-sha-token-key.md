@@ -51,3 +51,11 @@ secret — do not rotate it blindly (breaks the committed config). Instead:
 3. Then dismiss the GitHub alert as a restricted client key, noting the above.
 Verify after: install a fresh debug APK, Google + Facebook login succeed,
 signed-out use still works.
+
+## Status 2026-12-16
+Debug SHA-1/SHA-256 added in Firebase. Remaining: re-download
+`google-services.json` (must contain `oauth_client`) and replace
+`app/google-services.json`; add GitHub Secret `DEBUG_KEYSTORE_BASE64`
++ workflow decode step so CI debug APKs carry the registered SHA
+(details in `docs/auth-setup.md`). Facebook key hash + API-key
+restriction still pending.
