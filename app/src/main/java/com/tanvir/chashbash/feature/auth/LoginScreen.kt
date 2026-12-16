@@ -1,5 +1,6 @@
 package com.tanvir.chashbash.feature.auth
 
+import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,8 +27,8 @@ import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.data.AuthRepository
 import com.tanvir.chashbash.data.LocalDataStore
-import com.tanvir.chashbash.domain.auth.AccountDeletionOutcome
 import com.tanvir.chashbash.data.SignInResult
+import com.tanvir.chashbash.domain.auth.AccountDeletionOutcome
 import com.tanvir.chashbash.domain.auth.AuthState
 import kotlinx.coroutines.launch
 
@@ -96,6 +97,23 @@ fun LoginScreen(
                 ) {
                     Text(text = stringResource(R.string.auth_sign_out))
                 }
+                OutlinedButton(
+                    onClick = {
+                        val json = LocalDataStore.exportJson(context)
+                        val subject = context.getString(R.string.export_data_subject)
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "application/json"
+                            putExtra(Intent.EXTRA_SUBJECT, subject)
+                            putExtra(Intent.EXTRA_TEXT, json)
+                        }
+                        context.startActivity(Intent.createChooser(intent, null))
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
+                ) {
+                    Text(text = stringResource(R.string.export_data_button))
+                }
                 TextButton(
                     onClick = { confirmDelete = true },
                     modifier = Modifier
@@ -142,6 +160,23 @@ fun LoginScreen(
                         .padding(top = 12.dp),
                 ) {
                     Text(text = stringResource(R.string.auth_facebook))
+                }
+                OutlinedButton(
+                    onClick = {
+                        val json = LocalDataStore.exportJson(context)
+                        val subject = context.getString(R.string.export_data_subject)
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "application/json"
+                            putExtra(Intent.EXTRA_SUBJECT, subject)
+                            putExtra(Intent.EXTRA_TEXT, json)
+                        }
+                        context.startActivity(Intent.createChooser(intent, null))
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
+                ) {
+                    Text(text = stringResource(R.string.export_data_button))
                 }
                 TextButton(
                     onClick = { confirmDelete = true },

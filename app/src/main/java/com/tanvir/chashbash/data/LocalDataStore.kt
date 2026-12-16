@@ -3,6 +3,7 @@ package com.tanvir.chashbash.data
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import org.json.JSONObject
 
 /**
  * Deletes every piece of user data stored on this phone: saved plans,
@@ -31,6 +32,25 @@ object LocalDataStore {
         "manual_price_draft",
         "app_state",
     )
+
+    /**
+     * Local backup/export: all user data as one JSON string the user can
+     * share/save anywhere. No account or server involved.
+     */
+    fun exportJson(context: Context): String {
+        val root = JSONObject()
+        root.put("app", "chashbash")
+        root.put("exportedAtEpochMs", System.currentTimeMillis())
+        val data = JSONObject()
+        USER_DATA_PREFS.forEach { name ->
+            val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
+            val section = JSONObject()
+            prefs.all.forEach { (key, value) -> section.put(key, value?.toString()) }
+            data.put(name, section)
+        }
+        root.put("data", data)
+        return root.toString(2)
+    }
 
     fun deleteAllUserData(context: Context) {
         USER_DATA_PREFS.forEach { name ->

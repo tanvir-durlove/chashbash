@@ -14,10 +14,10 @@ class SmallLivestockPlanCalculatorTest {
         )
         assertTrue(result.feasible)
         assertEquals(10..10, result.headCountRange)
-        // setup/head 8,600-16,500
-        assertEquals(86_000L, result.totalSetupCostBdt.minBdt)
-        assertEquals(165_000L, result.totalSetupCostBdt.maxBdt)
-        assertEquals(100..120, result.shedSqFt)
+        // setup/head 8,600-16,500 plus buck fixed cost (T-7a)
+        assertEquals(98_300L, result.totalSetupCostBdt.minBdt)
+        assertEquals(190_500L, result.totalSetupCostBdt.maxBdt)
+        assertEquals(115..135, result.shedSqFt)
     }
 
     @Test
@@ -51,5 +51,38 @@ class SmallLivestockPlanCalculatorTest {
     @Test(expected = IllegalArgumentException::class)
     fun `empty input rejected`() {
         SmallLivestockPlanInput(SmallLivestockKind.POULTRY_SONALI)
+    }
+
+    @Test
+    fun `goat setup includes buck price and shed T-7a`() {
+        val result = SmallLivestockPlanCalculator.calculate(
+            SmallLivestockPlanInput(SmallLivestockKind.GOAT_BREEDING, headCount = 10),
+        )
+        // per-doe setup 8,600-16,500 x10 + buck fixed 12,300-25,500
+        assertEquals(98_300L, result.totalSetupCostBdt.minBdt)
+        assertEquals(190_500L, result.totalSetupCostBdt.maxBdt)
+        assertEquals(115, result.shedSqFt.first)
+        assertEquals(135, result.shedSqFt.last)
+    }
+
+    @Test
+    fun `layer feed and income are both annual T-7b`() {
+        val a = SmallLivestockAssumptions.LAYER
+        assertEquals(2_560L, a.cycleFeedCostPerHeadBdt.minBdt)
+        assertEquals(3_310L, a.cycleFeedCostPerHeadBdt.maxBdt)
+    }
+
+    @Test
+    fun `own prices override and are flagged T-7d`() {
+        val result = SmallLivestockPlanCalculator.calculate(
+            SmallLivestockPlanInput(
+                SmallLivestockKind.POULTRY_BROILER,
+                headCount = 100,
+                ownAnimalPriceBdt = 60,
+                ownCycleFeedBdt = 240,
+            ),
+        )
+        assertTrue(result.usedOwnPrices)
+        assertEquals(24_000L, result.firstCycleFeedCostBdt.minBdt)
     }
 }
