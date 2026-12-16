@@ -235,4 +235,7 @@
     <string name="auth_back">ফিরে যান</string>
     <string name="auth_provider_google">Google</string>
     <string name="auth_provider_facebook">Facebook</string>
+    <string name="home_language_label">ভাষা</string>
+    <string name="language_bangla">বাংলা</string>
+    <string name="language_english">English</string>
 </resources>
