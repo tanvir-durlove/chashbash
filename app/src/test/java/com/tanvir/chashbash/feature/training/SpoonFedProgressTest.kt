@@ -96,7 +96,64 @@ class SpoonFedProgressTest {
         assertEquals("৩.৫–৪.৫ ফুট", measurementHighlight("মাটি থেকে ৩.৫–৪.৫ ফুট উঁচু মাচা বানান"))
         assertEquals("৭০%", measurementHighlight("খাবারই খরচের প্রায় ৭০%।"))
         assertEquals("14 days", measurementHighlight("Keep separate for 14 days."))
+        assertEquals("১৮–১৯ সপ্তাহ", measurementHighlight("১৮–১৯ সপ্তাহ থেকে ডিম শুরু হয়"))
+        assertEquals("৫–৫.৫ ফুট", measurementHighlight("লম্বায় ৫–৫.৫ ফুট, চওড়ায় ৩.৫–৪ ফুট"))
         assertNull(measurementHighlight("পরিষ্কার পানি দিন।"))
+    }
+
+    @Test
+    fun `measurement highlight ignores bare numbers that are not measurements`() {
+        // Minor 5: the hero must not headline a count, a step number or
+        // a year just because it is the first number in the text.
+        assertNull(measurementHighlight("৫ গরুর শেডের জায়গা মেপে দেখুন।"))
+        assertNull(measurementHighlight("ধাপ ২: পরিষ্কার পানি দিন।"))
+        assertNull(measurementHighlight("উৎস যাচাই ২০২৬-১২-১৫; আস্থা মাঝারি।"))
+        assertNull(measurementHighlight("Step 3 of 6: keep the floor dry."))
+        // A real measurement later in the text still wins over an
+        // earlier bare number.
+        assertEquals(
+            "১১–১৪ ফুট",
+            measurementHighlight("৫ গরুর শেড প্রায় ১৮–২০ × ১১–১৪ ফুট।"),
+        )
+        assertEquals(
+            "১৪ দিন",
+            measurementHighlight("২টি নতুন ছাগল ১৪ দিন আলাদা রাখুন।"),
+        )
+    }
+
+    @Test
+    fun `research detail follows the step, full list at check stage`() {
+        // Minor 4: each shed step carries its own research basis with
+        // the source line; the check stage shows the full detail list.
+        val shed = lessons.first { it.id == "shed" }
+        shed.stepRes.indices.forEach { stepIndex ->
+            val detail = researchDetailForStage(shed, stepIndex)
+            assertTrue("step $stepIndex has no research detail", detail.isNotEmpty())
+            assertEquals(shed.detailSourceRes, detail.last())
+            assertEquals(detail.size, detail.toSet().size)
+            assertTrue(shed.detailRes.containsAll(detail))
+        }
+        assertEquals(shed.detailRes, researchDetailForStage(shed, shed.stepRes.size))
+        // Per-step slices stay small (one step, one screen).
+        shed.stepRes.indices.forEach { stepIndex ->
+            assertTrue(researchDetailForStage(shed, stepIndex).size <= 3)
+        }
+    }
+
+    @Test
+    fun `lessons without research detail show no section`() {
+        lessons.filter { it.detailRes.isEmpty() }.forEach { lesson ->
+            lesson.stepRes.indices.forEach { stepIndex ->
+                assertTrue(researchDetailForStage(lesson, stepIndex).isEmpty())
+            }
+            assertTrue(researchDetailForStage(lesson, lesson.stepRes.size).isEmpty())
+        }
+        // Step-detail mapping never points outside the lesson.
+        lessons.forEach { lesson ->
+            lesson.stepDetailRes.keys.forEach { stepIndex ->
+                assertTrue(stepIndex in lesson.stepRes.indices)
+            }
+        }
     }
 
     @Test

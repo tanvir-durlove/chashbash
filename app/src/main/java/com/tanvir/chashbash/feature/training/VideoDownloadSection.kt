@@ -99,7 +99,7 @@ fun VideoDownloadSection(
                 colors = CardDefaults.cardColors(containerColor = VideoTonal),
             ) {
                 Column(
-                    modifier = Modifier.padding(20.dp),
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Image(
