@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
+import com.tanvir.chashbash.data.SavedPlanStore
 import com.tanvir.chashbash.domain.planning.SmallLivestockKind
 import com.tanvir.chashbash.domain.planning.SmallLivestockPlanCalculator
 import com.tanvir.chashbash.domain.planning.SmallLivestockPlanInput
@@ -57,6 +59,10 @@ fun SmallLivestockPlanningScreen(
     var amountText by rememberSaveable { mutableStateOf("") }
     var result by remember { mutableStateOf<SmallLivestockPlanResult?>(null) }
     var showError by rememberSaveable { mutableStateOf(false) }
+    var ownPriceText by rememberSaveable { mutableStateOf("") }
+    var ownFeedText by rememberSaveable { mutableStateOf("") }
+    var saved by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
     val format = NumberFormat.getNumberInstance(Locale.US)
 
     Column(
@@ -133,8 +139,25 @@ fun SmallLivestockPlanningScreen(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
+        OutlinedTextField(
+            value = ownPriceText,
+            onValueChange = { ownPriceText = it.filter { ch -> ch.isDigit() } },
+            label = { Text(stringResource(R.string.small_own_animal_price)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = ownFeedText,
+            onValueChange = { ownFeedText = it.filter { ch -> ch.isDigit() } },
+            label = { Text(stringResource(R.string.small_own_feed)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
         Button(
             onClick = {
+                saved = false
                 val amount = amountText.toLongOrNull()
                 if (amount == null || amount <= 0) {
                     showError = true
@@ -143,9 +166,19 @@ fun SmallLivestockPlanningScreen(
                     showError = false
                     result = SmallLivestockPlanCalculator.calculate(
                         if (mode == SmallPlanMode.BUDGET) {
-                            SmallLivestockPlanInput(kind, budgetBdt = amount)
+                            SmallLivestockPlanInput(
+                                kind,
+                                budgetBdt = amount,
+                                ownAnimalPriceBdt = ownPriceText.toLongOrNull()?.takeIf { it > 0 },
+                                ownCycleFeedBdt = ownFeedText.toLongOrNull()?.takeIf { it > 0 },
+                            )
                         } else {
-                            SmallLivestockPlanInput(kind, headCount = amount.toInt())
+                            SmallLivestockPlanInput(
+                                kind,
+                                headCount = amount.toInt(),
+                                ownAnimalPriceBdt = ownPriceText.toLongOrNull()?.takeIf { it > 0 },
+                                ownCycleFeedBdt = ownFeedText.toLongOrNull()?.takeIf { it > 0 },
+                            )
                         },
                     )
                 }
@@ -189,7 +222,11 @@ fun SmallLivestockPlanningScreen(
                     )
                     Text(
                         text = stringResource(
-                            R.string.small_cycle_feed,
+                            if (kind == SmallLivestockKind.POULTRY_LAYER) {
+                                R.string.layer_feed_annual
+                            } else {
+                                R.string.small_cycle_feed
+                            },
                             format.format(plan.firstCycleFeedCostBdt.minBdt),
                             format.format(plan.firstCycleFeedCostBdt.maxBdt),
                         ),
@@ -212,6 +249,48 @@ fun SmallLivestockPlanningScreen(
                             plan.shedSqFt.last,
                         ),
                     )
+                    if (kind == SmallLivestockKind.GOAT_BREEDING) {
+                        Text(
+                            text = stringResource(R.string.small_buck_note),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    Text(
+                        text = stringResource(
+                            when (kind) {
+                                SmallLivestockKind.GOAT_BREEDING ->
+                                    R.string.small_assumptions_goat
+                                SmallLivestockKind.POULTRY_BROILER ->
+                                    R.string.small_assumptions_broiler
+                                SmallLivestockKind.POULTRY_SONALI ->
+                                    R.string.small_assumptions_sonali
+                                SmallLivestockKind.POULTRY_LAYER ->
+                                    R.string.small_assumptions_layer
+                            },
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    if (plan.usedOwnPrices) {
+                        Text(
+                            text = stringResource(R.string.planning_own_prices_used),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    Button(
+                        onClick = {
+                            SavedPlanStore(context).saveSmall(plan, kind)
+                            saved = true
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(text = stringResource(R.string.planning_save))
+                    }
+                    if (saved) {
+                        Text(
+                            text = stringResource(R.string.planning_saved),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
                     ProvenanceInfo(provenance = plan.assumptions.provenance)
                     Text(
                         text = stringResource(R.string.planning_confidence_warning),

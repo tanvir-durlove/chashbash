@@ -367,4 +367,14 @@
     <string name="video_stop">বন্ধ করুন</string>
     <string name="video_delete_download">ডাউনলোড মুছুন</string>
     <string name="ad_placeholder">বিজ্ঞাপনের জায়গা (শীঘ্রই আসছে)</string>
+    <string name="small_own_animal_price">নিজের এলাকায় একটির দাম (টাকা, ঐচ্ছিক)</string>
+    <string name="small_own_feed">নিজের হিসাবে একটির খাবার খরচ (টাকা, ঐচ্ছিক)</string>
+    <string name="small_buck_note">সেটআপ খরচে ১টি পাঁঠা (৳১০,০০০–২২,০০০) ও তার ঘর ধরা হয়েছে।</string>
+    <string name="layer_feed_annual">প্রথম বছরের মোট খাবার খরচ (ডিমের আগের + ১২ মাস) ৳%1$s–৳%2$s</string>
+    <string name="small_assumptions_goat">ধরা হয়েছে: বছরে ২ বার বাচ্চা, বারে গড়ে ~১.৬টি; বাচ্চা ৬–৮ মাসে বিক্রি। মৃত্যু/অসুখ হলে আয় কমবে—এই হিসাবে ধরা নেই।</string>
+    <string name="small_assumptions_broiler">ধরা হয়েছে: FCR ১.৫–১.৭, বিক্রির ওজন ১.৬–২.০ কেজি, মৃত্যুহার ~৪% (৩–৮% ঝুঁকি)।</string>
+    <string name="small_assumptions_sonali">ধরা হয়েছে: বিক্রির ওজন ০.৯–১.০ কেজি, চক্র ৬০–৭০ দিন; মৃত্যুহার হিসাবে ধরা নেই।</string>
+    <string name="small_assumptions_layer">ধরা হয়েছে: ১৮–১৯ সপ্তাহে ডিম শুরু, দিনে গড়ে ০.৭৪–০.৮ ডিম/মুরগি; মৃত্যুহার হিসাবে ধরা নেই।</string>
+    <string name="export_data_button">আমার data export / backup করুন</string>
+    <string name="export_data_subject">চাষবাস data backup</string>
 </resources>
