@@ -331,6 +331,7 @@ fun TrainingScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
                                 )
                             }
                         }
+                        LessonDiagramSection(lessonId = lesson.id)
                         VideoDownloadSection(lessonId = lesson.id)
                         FilterChip(
                             selected = isDone,
