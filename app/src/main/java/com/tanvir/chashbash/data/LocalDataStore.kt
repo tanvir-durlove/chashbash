@@ -39,6 +39,8 @@ object LocalDataStore {
         // Video download usage/control state (T-17a): a wipe must reset
         // the kill-switch cache too, not just the user content.
         "video_usage",
+        // Ad frequency-cap counters: a wipe resets them too.
+        "ad_frequency",
     )
 
     /** Local backup/export: all user data as one typed JSON string. */

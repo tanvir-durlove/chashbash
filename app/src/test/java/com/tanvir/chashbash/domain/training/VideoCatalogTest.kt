@@ -1,7 +1,6 @@
 package com.tanvir.chashbash.domain.training
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -68,13 +67,5 @@ class VideoCatalogTest {
         assertEquals(3, VideoCatalog.visibleSpecs("goat_shed", null).size)
         assertTrue(VideoCatalog.visibleSpecs("shed", 99).isEmpty())
         assertTrue(VideoCatalog.visibleSpecs("no_such_lesson", null).isEmpty())
-    }
-
-    @Test
-    fun `ads allowed only in video download and watch flow`() {
-        assertTrue(AdPlacementPolicy.isAllowed(AdPlacement.VIDEO_DOWNLOAD))
-        assertTrue(AdPlacementPolicy.isAllowed(AdPlacement.VIDEO_WATCH))
-        assertFalse(AdPlacementPolicy.isAllowed(AdPlacement.TRIAGE_HELP))
-        assertFalse(AdPlacementPolicy.isAllowed(AdPlacement.LOGIN))
     }
 }

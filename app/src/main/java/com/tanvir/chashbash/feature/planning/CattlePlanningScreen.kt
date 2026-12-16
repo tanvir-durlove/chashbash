@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
+import com.tanvir.chashbash.feature.ads.PlanningResultInterstitial
 import com.tanvir.chashbash.data.LocationStore
 import com.tanvir.chashbash.data.ManualPriceDraftStore
 import com.tanvir.chashbash.data.SavedPlanStore
@@ -191,6 +192,7 @@ fun CattlePlanningScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
                 color = MaterialTheme.colorScheme.error,
             )
         }
+        PlanningResultInterstitial(result)
         result?.let { plan ->
             PlanResultCard(plan)
             if (usedOwnPrices) {

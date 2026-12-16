@@ -12,6 +12,8 @@ firebaseBom = "35.3.0"
 credentials = "1.6.0"
 googleId = "1.2.1"
 facebookLogin = "19.0.1"
+# GMA Next-Gen SDK (preferred; legacy play-services-ads is maintenance-only)
+gmaNextGen = "1.7.0"
 coroutines = "1.11.0"
 androidxTest = "1.7.0"
 androidxTestExtJunit = "1.3.0"
@@ -34,6 +36,7 @@ androidx-credentials = { group = "androidx.credentials", name = "credentials", v
 androidx-credentials-play-services-auth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentials" }
 googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleId" }
 facebook-login = { group = "com.facebook.android", name = "facebook-login", version.ref = "facebookLogin" }
+gma-next-gen-ads = { group = "com.google.android.libraries.ads.mobile.sdk", name = "ads-mobile-sdk", version.ref = "gmaNextGen" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 androidx-test-core = { group = "androidx.test", name = "core", version.ref = "androidxTest" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTest" }

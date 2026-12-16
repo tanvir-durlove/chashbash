@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import android.app.Activity
@@ -39,6 +40,7 @@ import java.util.Date
 import com.tanvir.chashbash.data.AuthRepository
 import com.tanvir.chashbash.domain.auth.AuthState
 import com.tanvir.chashbash.feature.auth.LoginScreen
+import com.tanvir.chashbash.feature.ads.HomeBannerAd
 import com.tanvir.chashbash.feature.location.LocationScreen
 import com.tanvir.chashbash.feature.location.districtDisplayName
 import com.tanvir.chashbash.ui.DisclaimerDialog
@@ -261,6 +263,9 @@ fun HomeScreen(
                 }
             }
         }
+        // Only banner placement: bottom of Home (never login/location/triage).
+        Spacer(modifier = Modifier.weight(1f))
+        HomeBannerAd(modifier = Modifier.padding(top = 16.dp))
     }
 }
 

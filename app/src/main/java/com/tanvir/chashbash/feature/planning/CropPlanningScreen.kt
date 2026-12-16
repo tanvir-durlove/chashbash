@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
+import com.tanvir.chashbash.feature.ads.PlanningResultInterstitial
 import com.tanvir.chashbash.ui.CalmLoading
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.delay
@@ -175,6 +176,7 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
             )
             Text(text = stringResource(R.string.crop_no_results))
         }
+        PlanningResultInterstitial(results.takeIf { it.isNotEmpty() })
         val format = NumberFormat.getNumberInstance(Locale.US)
         results.forEach { rec ->
             Card(modifier = Modifier.fillMaxWidth()) {
