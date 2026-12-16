@@ -38,3 +38,15 @@ No sample/real video is published until Tanvir approves a batch;
 - `feature/training/VideoDownloadSection.kt` — per-lesson UI: coming-soon
   state, size/duration, download with progress, offline watch (VideoView),
   delete download, clearly marked ad placeholder in download/watch flow.
+
+## Rule: research info also lives in lesson text (Tanvir, 2026-12-15)
+
+Every video topic's research findings (measurements, ranges, costs,
+warnings) must ALSO be written into the corresponding lesson's text
+content in the শেখা (training) section, with source, date and
+confidence — so the information is available without watching or
+downloading the video. The video explains visually; the lesson text is
+the reference. When a new video topic is researched, add its findings
+to `Lesson.detailRes` strings (Bangla + English) in the same PR cycle.
+First applied: cattle shed lesson (measurements from the shed
+storyboard research, checked 2026-12-15).
