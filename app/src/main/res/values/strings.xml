@@ -101,9 +101,6 @@
     <string name="lesson_steps">%1$dটি ধাপ</string>
     <string name="lesson_done">শেষ হয়েছে</string>
     <string name="lesson_expand">ধাপগুলো দেখুন</string>
-    <string name="lesson_collapse">বন্ধ করুন</string>
-    <string name="lesson_mark_done">শেষ হিসেবে চিহ্নিত করুন</string>
-    <string name="lesson_mark_not_done">শেষ হয়নি হিসেবে চিহ্নিত করুন</string>
     <string name="lesson_shed_step1">উঁচু, শুকনো ও পানি জমে না এমন জায়গা বাছুন; বাতাস চলাচল যেন ভালো থাকে।</string>
     <string name="lesson_shed_step2">প্রতি গরুর জন্য শোয়া ও খাওয়ার আলাদা জায়গা রাখুন; মেঝে যেন পিছল না হয়।</string>
     <string name="lesson_shed_step3">গোবর ও মূত্র বের করার নালা এবং পরিষ্কার পানির ব্যবস্থা আগে থেকেই পরিকল্পনা করুন।</string>

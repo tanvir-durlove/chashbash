@@ -101,9 +101,6 @@
     <string name="lesson_steps">%1$d steps</string>
     <string name="lesson_done">Completed</string>
     <string name="lesson_expand">View steps</string>
-    <string name="lesson_collapse">Close</string>
-    <string name="lesson_mark_done">Mark as done</string>
-    <string name="lesson_mark_not_done">Mark as not done</string>
     <string name="lesson_shed_step1">Choose high, dry ground where water does not collect, with good airflow.</string>
     <string name="lesson_shed_step2">Give each cow separate lying and feeding space; the floor must not be slippery.</string>
     <string name="lesson_shed_step3">Plan drainage for dung and urine and a clean water supply from the start.</string>
