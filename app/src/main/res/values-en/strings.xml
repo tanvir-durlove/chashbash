@@ -246,6 +246,7 @@
     <string name="confidence_high">High</string>
     <string name="confidence_medium">Medium</string>
     <string name="confidence_low">Low</string>
+    <string name="provenance_institution">Sources: government agriculture and livestock publications, BBS statistics and market guides</string>
     <string name="provenance_low_warning">Low confidence — do not treat this figure as certain; verify locally.</string>
     <string name="provenance_stale_warning">This data is over 6 months old — prices may have changed; verify again.</string>
     <string name="offline_banner">No internet — showing data saved on this phone. New data needs internet.</string>

@@ -10,7 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.data.isOnline
+import com.tanvir.chashbash.data.onlineFlow
 
 /**
  * Shown while offline: cached data stays usable, anything beyond the
@@ -29,8 +30,10 @@ import com.tanvir.chashbash.data.isOnline
 @Composable
 fun OfflineBanner(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    var checkCount by remember { mutableIntStateOf(0) }
-    val online = remember(checkCount) { isOnline(context) }
+    var checkCount by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val liveOnline by remember(context) { onlineFlow(context) }
+        .collectAsState(initial = isOnline(context))
+    val online = liveOnline || remember(checkCount) { isOnline(context) }
     if (online) return
     Card(
         modifier = modifier

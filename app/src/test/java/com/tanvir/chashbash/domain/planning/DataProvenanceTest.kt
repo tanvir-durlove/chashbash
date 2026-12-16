@@ -2,6 +2,7 @@ package com.tanvir.chashbash.domain.planning
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
@@ -23,6 +24,22 @@ class DataProvenanceTest {
         val potato = CropCatalog.crops.first { it.id == "potato" }
         assertEquals(Confidence.LOW, potato.provenance.confidence)
         assertEquals(DataSource.RESEARCH, potato.provenance.source)
+    }
+
+    @Test
+    fun `research data never shows selected district as data area`() {
+        assertNull(DataProvenance.RESEARCH_SEED.displayAreaName("ঢাকা"))
+    }
+
+    @Test
+    fun `user provided data shows selected district`() {
+        val user = DataProvenance.RESEARCH_SEED.copy(
+            source = DataSource.USER_PROVIDED,
+            area = DataArea.USER_AREA,
+        )
+        assertEquals("ঢাকা", user.displayAreaName("ঢাকা"))
+        assertNull(user.displayAreaName(null))
+        assertNull(user.displayAreaName(" "))
     }
 
     @Test
