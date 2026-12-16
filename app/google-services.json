@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "291236104724",
+    "project_id": "chashbash-cfa25",
+    "storage_bucket": "chashbash-cfa25.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:291236104724:android:876e9263bd74e343d03501",
+        "android_client_info": {
+          "package_name": "com.tanvir.chashbash"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD5I1ENZnLn_AvruQRpwy706fGFJz7hAxA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

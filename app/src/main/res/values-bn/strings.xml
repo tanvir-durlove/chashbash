@@ -220,4 +220,19 @@
     <string name="records_empty">এখনো কোনো হিসাব লেখা হয়নি। প্রথম খরচটি যোগ করুন।</string>
     <string name="record_line_expense">খরচ %1$s · %2$s</string>
     <string name="record_line_income">আয় %1$s · %2$s</string>
+    <string name="auth_title">লগইন করুন</string>
+    <string name="auth_subtitle">পরিকল্পনা ও হিসাব নিরাপদে রাখতে Google বা Facebook দিয়ে লগইন করুন। লগইন ছাড়াও অ্যাপ ব্যবহার করা যাবে।</string>
+    <string name="auth_google">Google দিয়ে লগইন</string>
+    <string name="auth_facebook">Facebook দিয়ে লগইন</string>
+    <string name="auth_sign_out">লগআউট</string>
+    <string name="auth_signed_in_as">লগইন করা আছে: %1$s</string>
+    <string name="auth_not_signed_in">এখনো লগইন করা হয়নি</string>
+    <string name="auth_login_card">লগইন / অ্যাকাউন্ট</string>
+    <string name="auth_working">অপেক্ষা করুন…</string>
+    <string name="auth_cancelled">লগইন বাতিল হয়েছে।</string>
+    <string name="auth_failed">লগইন হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
+    <string name="auth_setup_pending">লগইন সেটআপ এখনো শেষ হয়নি। কিছুদিন পর আবার চেষ্টা করুন।</string>
+    <string name="auth_back">ফিরে যান</string>
+    <string name="auth_provider_google">Google</string>
+    <string name="auth_provider_facebook">Facebook</string>
 </resources>
