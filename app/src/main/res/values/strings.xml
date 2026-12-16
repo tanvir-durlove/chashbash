@@ -413,4 +413,7 @@
     <string name="lesson_crop_water_check">সেচের উৎস ও খরচ জেনে নিন।</string>
     <string name="lesson_crop_pest_check">সপ্তাহে একবার পাতা উল্টে পোকা দেখুন।</string>
     <string name="lesson_crop_harvest_check">কাটার আগে ক্রেতা/বাজার ঠিক করে রাখুন।</string>
+    <string name="diagram_section_title">হোয়াইটবোর্ড ডায়াগ্রাম</string>
+    <string name="diagram_coming_soon">এই পাঠের হোয়াইটবোর্ড ডায়াগ্রাম শীঘ্রই আসছে — পুরো বিষয়টা এক ছবিতে, মাপসহ। ততক্ষণ নিচের ধাপগুলো পড়ুন।</string>
+    <string name="diagram_desc">পাঠের হোয়াইটবোর্ড ডায়াগ্রাম</string>
 </resources>

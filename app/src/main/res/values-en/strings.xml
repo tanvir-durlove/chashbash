@@ -413,4 +413,7 @@
     <string name="lesson_crop_water_check">Find out your irrigation source and cost.</string>
     <string name="lesson_crop_pest_check">Check leaves for pests once a week.</string>
     <string name="lesson_crop_harvest_check">Line up a buyer/market before harvest.</string>
+    <string name="diagram_section_title">Whiteboard diagram</string>
+    <string name="diagram_coming_soon">The whiteboard diagram for this lesson is coming soon — the whole subject in one picture, with measurements. Until then, read the steps below.</string>
+    <string name="diagram_desc">Whiteboard diagram for this lesson</string>
 </resources>
