@@ -199,4 +199,25 @@
     <string name="help_crop_assess">See what to do</string>
     <string name="help_crop_act_today">Act today: isolate affected plants, photograph leaves, and show the upazila agriculture office. Never set pesticide doses yourself.</string>
     <string name="help_crop_monitor">Monitor closely: remove affected leaves, walk the field daily, and visit the agriculture office if it spreads.</string>
+    <string name="records_title">Expense and income notebook</string>
+    <string name="records_subtitle">Write down daily costs and income; records stay only on this phone.</string>
+    <string name="records_total_expense">Total expense: %1$s</string>
+    <string name="records_total_income">Total income: %1$s</string>
+    <string name="records_balance">Balance (income − expense): %1$s</string>
+    <string name="record_type_expense">Expense</string>
+    <string name="record_type_income">Income</string>
+    <string name="record_cat_feed">Feed/fodder</string>
+    <string name="record_cat_seed">Seed/fertilizer</string>
+    <string name="record_cat_medicine">Medicine/vet</string>
+    <string name="record_cat_labour">Labour</string>
+    <string name="record_cat_transport">Transport</string>
+    <string name="record_cat_equipment">Equipment</string>
+    <string name="record_cat_sales">Sales</string>
+    <string name="record_cat_other">Other</string>
+    <string name="record_amount_hint">Amount in taka</string>
+    <string name="record_note_hint">Short note (optional)</string>
+    <string name="record_add">Add to notebook</string>
+    <string name="records_empty">No records yet. Add your first expense.</string>
+    <string name="record_line_expense">Expense %1$s · %2$s</string>
+    <string name="record_line_income">Income %1$s · %2$s</string>
 </resources>

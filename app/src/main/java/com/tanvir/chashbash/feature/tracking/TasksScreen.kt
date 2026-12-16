@@ -135,5 +135,6 @@ fun TasksScreen(modifier: Modifier = Modifier) {
         ) {
             Text(text = stringResource(R.string.task_add))
         }
+        RecordsSection()
     }
 }
