@@ -2,16 +2,30 @@ package com.tanvir.chashbash.domain.training
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VideoCatalogTest {
 
     @Test
-    fun `catalog is empty until a video batch is approved`() {
-        assertTrue(VideoCatalog.videos.isEmpty())
-        assertNull(VideoCatalog.forLesson("shed"))
+    fun `approved batch has 76 step videos across 24 lessons`() {
+        assertEquals(76, VideoCatalog.specs.size)
+        assertEquals(24, VideoCatalog.specs.map { it.lessonId }.toSet().size)
+        assertEquals(7, VideoCatalog.specsForLesson("shed").size)
+        assertTrue(VideoCatalog.specs.all { it.sizeBytes > 0 && it.durationSeconds > 0 })
+        assertTrue(VideoCatalog.specs.all { it.r2Key.startsWith("videos/") && it.r2Key.endsWith(".mp4") })
+        assertEquals(76, VideoCatalog.specs.map { it.r2Key }.toSet().size)
+    }
+
+    @Test
+    fun `downloads stay off until R2 base url is configured`() {
+        if (VideoCatalog.PUBLIC_BASE_URL.isEmpty()) {
+            assertTrue(VideoCatalog.videos.isEmpty())
+            assertTrue(VideoCatalog.forLesson("shed").isEmpty())
+        } else {
+            assertEquals(76, VideoCatalog.videos.size)
+            assertTrue(VideoCatalog.videos.all { it.remoteUrl.startsWith("https://") })
+        }
     }
 
     @Test
@@ -25,7 +39,7 @@ class VideoCatalogTest {
             remoteUrl = "https://videos.example.com/videos/cattle/shed_v1.mp4",
             version = 2,
         )
-        assertEquals("shed_v2.mp4", video.cacheFileName)
+        assertEquals("shed_step1_v2.mp4", video.cacheFileName)
     }
 
     @Test
