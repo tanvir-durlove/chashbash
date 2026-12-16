@@ -294,6 +294,19 @@ private fun VideoDownloadContent(
             }
             AdPlaceholder(AdPlacement.VIDEO_DOWNLOAD)
         }
+        is VideoDownloadState.Paused -> {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = VideoWarmTonal),
+            ) {
+                Text(
+                    text = stringResource(R.string.video_download_paused),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(16.dp),
+                )
+            }
+        }
         is VideoDownloadState.Downloading -> {
             LinearProgressIndicator(
                 progress = { current.fraction },

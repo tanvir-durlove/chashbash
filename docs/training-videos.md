@@ -67,3 +67,38 @@ the reference. When a new video topic is researched, add its findings
 to `Lesson.detailRes` strings (Bangla + English) in the same PR cycle.
 First applied: cattle shed lesson (measurements from the shed
 storyboard research, checked 2026-12-15).
+
+## R2 free-tier accounting, monitoring, kill-switch (Tanvir, 2026-12-16)
+
+Rule: **never cross the R2 free limit.** Bucket `chashbash-videos`, public
+domain `https://pub-5fb288f9523a48df96e383c2ca61b56c.r2.dev`.
+
+| Meter | Free limit | Our usage | Headroom |
+|---|---|---|---|
+| Storage | 10 GB | 76 videos = 46.2 MB (~0.45%) | ~216x the whole batch |
+| Egress | Free, unlimited | — | No charge at any volume |
+| Class B operations (GET/HEAD) | 10M/month | 1 op per video download | 100k users x all 76 videos = 7.6M ops, still free; limit reached only at ~131k full-batch users/month |
+
+App-side request minimisation (`VideoUsagePolicy` + `VideoDownloadManager`):
+downloaded videos are cached on device with an exact-size check and are
+**never re-downloaded**; no HEAD/polling requests; incomplete downloads are
+rejected so a truncated file cannot trigger repeat downloads; the
+kill-switch flag is fetched at most once per day per device.
+
+Kill-switch, in order of strength:
+1. **Bucket public access off** (Cloudflare dashboard > R2 >
+   `chashbash-videos` > Settings > Public access): instant, stops every
+   download, no app update. Cached videos keep playing offline; lesson
+   text still teaches everything.
+2. **Control file**: set `videos/_control.json` to
+   `{"downloadsEnabled": false}` — apps pause new downloads within a day
+   (daily cached check) and show a "downloads paused" message.
+3. App update emptying `VideoCatalog.PUBLIC_BASE_URL` (slowest).
+
+Monitoring runbook (main chat / Tanvir, monthly or after any viral spike):
+Cloudflare dashboard > R2 > `chashbash-videos` > Metrics — check storage
+and Class B operations against the table above. **Act at 80% of any limit**
+(8M Class B ops/month): flip the control file first; if usage keeps
+climbing, disable public access and decide (paid R2 vs Drive fallback)
+before re-enabling. Upload/verify tooling: `tools/r2_upload_videos.py`
+(credentials via Secure Vault env only, never committed).
