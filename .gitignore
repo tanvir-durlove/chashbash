@@ -15,7 +15,9 @@ captures/
 *.keystore
 *.jks
 keystore.properties
-google-services.json
+# google-services.json IS committed: it is Firebase app configuration, not a
+# secret (the API key inside is restricted by package name + signing SHA).
+# Real secrets (keystores, service accounts, app secrets) stay out.
 service-account*.json
 .env
 .env.*

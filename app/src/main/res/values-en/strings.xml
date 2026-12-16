@@ -220,4 +220,19 @@
     <string name="records_empty">No records yet. Add your first expense.</string>
     <string name="record_line_expense">Expense %1$s · %2$s</string>
     <string name="record_line_income">Income %1$s · %2$s</string>
+    <string name="auth_title">Log in</string>
+    <string name="auth_subtitle">Log in with Google or Facebook to keep your plans and records safe. You can also use the app without logging in.</string>
+    <string name="auth_google">Log in with Google</string>
+    <string name="auth_facebook">Log in with Facebook</string>
+    <string name="auth_sign_out">Log out</string>
+    <string name="auth_signed_in_as">Logged in as: %1$s</string>
+    <string name="auth_not_signed_in">Not logged in yet</string>
+    <string name="auth_login_card">Log in / account</string>
+    <string name="auth_working">Please wait…</string>
+    <string name="auth_cancelled">Login cancelled.</string>
+    <string name="auth_failed">Login failed. Check your internet and try again.</string>
+    <string name="auth_setup_pending">Login setup is not finished yet. Please try again later.</string>
+    <string name="auth_back">Back</string>
+    <string name="auth_provider_google">Google</string>
+    <string name="auth_provider_facebook">Facebook</string>
 </resources>

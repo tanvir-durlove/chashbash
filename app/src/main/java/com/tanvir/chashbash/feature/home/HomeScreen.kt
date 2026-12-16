@@ -23,6 +23,9 @@ import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.data.LocationStore
 import com.tanvir.chashbash.data.SavedPlanStore
+import com.tanvir.chashbash.data.AuthRepository
+import com.tanvir.chashbash.domain.auth.AuthState
+import com.tanvir.chashbash.feature.auth.LoginScreen
 import com.tanvir.chashbash.feature.location.LocationScreen
 import com.tanvir.chashbash.feature.location.districtDisplayName
 import com.tanvir.chashbash.ui.FieldHorizon
@@ -36,6 +39,11 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     var showLocationPicker by remember { mutableStateOf(false) }
+    var showLogin by remember { mutableStateOf(false) }
+    if (showLogin) {
+        LoginScreen(onBack = { showLogin = false }, modifier = modifier)
+        return
+    }
     if (showLocationPicker) {
         LocationScreen(onDone = { showLocationPicker = false }, modifier = modifier)
         return
@@ -71,6 +79,23 @@ fun HomeScreen(
                 } else {
                     stringResource(R.string.home_location_label, districtDisplayName(district)) +
                         " · " + stringResource(R.string.home_location_change)
+                },
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(16.dp),
+            )
+        }
+        val authState = remember(showLogin) { AuthRepository(homeContext).currentState() }
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp)
+                .clickable { showLogin = true },
+        ) {
+            Text(
+                text = when (authState) {
+                    is AuthState.SignedIn ->
+                        stringResource(R.string.auth_signed_in_as, authState.user.label)
+                    AuthState.SignedOut -> stringResource(R.string.auth_login_card)
                 },
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(16.dp),
