@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ splash: cream background, final logo mark. -->
+    <style name="Theme.Chashbash" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowSplashScreenBackground">#FEFEE3</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/logo_mark</item>
+    </style>
+</resources>

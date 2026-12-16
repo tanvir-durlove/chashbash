@@ -1,0 +1,11 @@
+<!-- Final logo (variation 7): sun + field lines, 100 grid per brand README. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp" android:height="100dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+    <path android:fillColor="#4C956C"
+        android:pathData="M50,22 a14,14 0,1 1,0.01 0 z" />
+    <path android:strokeColor="#2C6E49" android:strokeWidth="6" android:strokeLineCap="round"
+        android:pathData="M14,66 Q32,56 50,66 T86,66" />
+    <path android:strokeColor="#2C6E49" android:strokeWidth="6" android:strokeLineCap="round"
+        android:pathData="M14,82 Q32,72 50,82 T86,82" />
+</vector>
