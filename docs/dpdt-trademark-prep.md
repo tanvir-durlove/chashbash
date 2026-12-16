@@ -1,5 +1,11 @@
 # DPDT trademark prep — "চাষবাস"
 
+
+> Decision 2026-12-15 (Tanvir): no DPDT trademark work for now. Keep the
+> name চাষবাস with a distinct Play Store title tagline, launch on Play Store
+> first, and handle any challenge if it comes. This doc is reference only,
+> not a launch blocker.
+
 Not legal advice; verify fees/forms on dpdt.gov.bd before paying (sources
 checked 2026-12-15 disagree on older fee schedules; recent guides cite the
 2021 notification + 15% VAT).

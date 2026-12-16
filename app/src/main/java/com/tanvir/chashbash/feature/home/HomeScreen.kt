@@ -41,6 +41,7 @@ import com.tanvir.chashbash.domain.auth.AuthState
 import com.tanvir.chashbash.feature.auth.LoginScreen
 import com.tanvir.chashbash.feature.location.LocationScreen
 import com.tanvir.chashbash.feature.location.districtDisplayName
+import com.tanvir.chashbash.ui.DisclaimerDialog
 import com.tanvir.chashbash.ui.FieldHorizon
 import java.text.NumberFormat
 import java.util.Locale
@@ -54,6 +55,7 @@ fun HomeScreen(
 ) {
     var showLocationPicker by remember { mutableStateOf(false) }
     var showLogin by remember { mutableStateOf(false) }
+    var showDisclaimer by remember { mutableStateOf(false) }
     if (showLogin) {
         LoginScreen(onBack = { showLogin = false }, modifier = modifier)
         return
@@ -151,6 +153,21 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+        if (showDisclaimer) {
+            DisclaimerDialog(onDismiss = { showDisclaimer = false })
+        }
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp)
+                .clickable { showDisclaimer = true },
+        ) {
+            Text(
+                text = stringResource(R.string.disclaimer_view_again),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(16.dp),
+            )
         }
         Button(
             onClick = onStartPlanning,
