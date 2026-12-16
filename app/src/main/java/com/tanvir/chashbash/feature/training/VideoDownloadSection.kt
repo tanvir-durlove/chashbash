@@ -41,19 +41,19 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun VideoDownloadSection(lessonId: String, modifier: Modifier = Modifier) {
-    val video = VideoCatalog.forLesson(lessonId)
+    val videos = VideoCatalog.forLesson(lessonId)
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = stringResource(R.string.video_section_title),
             style = MaterialTheme.typography.titleSmall,
         )
-        if (video == null) {
+        if (videos.isEmpty()) {
             Text(
                 text = stringResource(R.string.video_coming_soon),
                 style = MaterialTheme.typography.bodySmall,
             )
         } else {
-            VideoDownloadContent(video)
+            videos.forEach { VideoDownloadContent(it) }
         }
     }
 }
@@ -63,7 +63,7 @@ private fun VideoDownloadContent(video: LessonVideo) {
     val context = LocalContext.current
     val manager = remember { VideoDownloadManager(context) }
     val scope = rememberCoroutineScope()
-    var state by remember(video.lessonId) {
+    var state by remember(video.lessonId, video.stepIndex) {
         mutableStateOf<VideoDownloadState>(
             if (manager.isDownloaded(video)) {
                 VideoDownloadState.Downloaded
@@ -72,13 +72,17 @@ private fun VideoDownloadContent(video: LessonVideo) {
             },
         )
     }
-    var watching by remember(video.lessonId) { mutableStateOf(false) }
+    var watching by remember(video.lessonId, video.stepIndex) { mutableStateOf(false) }
 
+    Text(
+        text = if (java.util.Locale.getDefault().language == "en") video.titleEn else video.titleBn,
+        style = MaterialTheme.typography.titleSmall,
+    )
     Text(
         text = stringResource(
             R.string.video_meta,
-            video.sizeBytes / (1024 * 1024),
-            video.durationSeconds / 60,
+            ((video.sizeBytes + 1024 * 1024 - 1) / (1024 * 1024)).toInt().coerceAtLeast(1),
+            ((video.durationSeconds + 59) / 60).coerceAtLeast(1),
         ),
         style = MaterialTheme.typography.bodySmall,
     )

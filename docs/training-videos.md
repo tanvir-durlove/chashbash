@@ -17,6 +17,15 @@ The app code only needs a public HTTPS URL per video
 | Cloudflare R2 (public bucket) | New Cloudflare account + **payment card/PayPal required to activate R2 even on free tier** + bucket + public access/custom domain | Free tier 10 GB storage, egress always free; overage billed to card on file | Best: CDN-grade, no egress fees, stable URLs. |
 | Firebase Storage | Requires Blaze billing plan (not on Spark) | No-cost quota on Blaze, then GCS pricing | Good, but billing account required — Tanvir declined Blaze. |
 
+**Update 2026-12-16:** Tanvir approved the 76-video step batch and R2
+upload + catalog wiring. The app catalog now contains all 76 step specs
+(lesson, stepIndex, size, duration, R2 key `videos/<lesson>/step-<NN>.mp4`);
+downloads activate by setting `VideoCatalog.PUBLIC_BASE_URL` once the R2
+bucket exists and files are uploaded. R2 account/bucket/payment method are
+console steps for Tanvir/main chat — not created by Development. Until then
+the UI keeps the coming-soon state. Earlier easiest-path note below stands
+as fallback.
+
 **Chosen now: Google Drive links** — zero setup, no card, works today for
 APK testing and early users. **Move to R2 later** when user numbers grow or
 Drive quota bites: create Cloudflare account, add payment method, create
@@ -29,9 +38,8 @@ No sample/real video is published until Tanvir approves a batch;
 
 ## Structure
 
-- `domain/training/VideoCatalog.kt` — lesson -> video metadata
-  (title bn/en, size, duration, remote HTTPS URL, version), download
-  state, ad placement policy. Catalog empty until a batch is approved.
+- `domain/training/VideoCatalog.kt` — 76 approved step-video specs +
+  `PUBLIC_BASE_URL` switch, download state, ad placement policy.
 - `data/VideoDownloadManager.kt` — plain HTTPS download (HttpURLConnection,
   redirects followed, progress, cancel) to `filesDir/videos`, cache check,
   delete. No Firebase Storage dependency.
