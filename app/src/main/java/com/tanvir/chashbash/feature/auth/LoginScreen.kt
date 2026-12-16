@@ -1,5 +1,6 @@
 package com.tanvir.chashbash.feature.auth
 
+import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -95,6 +96,22 @@ fun LoginScreen(
                         .padding(top = 16.dp),
                 ) {
                     Text(text = stringResource(R.string.auth_sign_out))
+                }
+                OutlinedButton(
+                    onClick = {
+                        val subject = context.getString(R.string.export_data_subject)
+                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "application/json"
+                            putExtra(Intent.EXTRA_SUBJECT, subject)
+                            putExtra(Intent.EXTRA_TEXT, LocalDataStore.exportJson(context))
+                        }
+                        context.startActivity(Intent.createChooser(sendIntent, subject))
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
+                ) {
+                    Text(text = stringResource(R.string.export_data_button))
                 }
                 TextButton(
                     onClick = { confirmDelete = true },
