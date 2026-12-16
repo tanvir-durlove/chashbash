@@ -199,4 +199,25 @@
     <string name="help_crop_assess">করণীয় দেখুন</string>
     <string name="help_crop_act_today">আজই ব্যবস্থা নিন: আক্রান্ত গাছ আলাদা করুন, পাতার ছবি তুলুন, উপজেলা কৃষি অফিসে দেখান। নিজে থেকে কীটনাশকের মাত্রা ঠিক করবেন না।</string>
     <string name="help_crop_monitor">পর্যবেক্ষণে রাখুন: আক্রান্ত পাতা সরান, প্রতিদিন ক্ষেত দেখুন, ছড়ালে কৃষি অফিসে যান।</string>
+    <string name="records_title">খরচ-আয়ের খাতা</string>
+    <string name="records_subtitle">প্রতিদিনের খরচ ও আয় লিখে রাখুন; হিসাব শুধু এই ফোনেই থাকে।</string>
+    <string name="records_total_expense">মোট খরচ: %1$s</string>
+    <string name="records_total_income">মোট আয়: %1$s</string>
+    <string name="records_balance">বাকি (আয় − খরচ): %1$s</string>
+    <string name="record_type_expense">খরচ</string>
+    <string name="record_type_income">আয়</string>
+    <string name="record_cat_feed">খাবার/ঘাস</string>
+    <string name="record_cat_seed">বীজ/সার</string>
+    <string name="record_cat_medicine">ওষুধ/চিকিৎসা</string>
+    <string name="record_cat_labour">শ্রমিক</string>
+    <string name="record_cat_transport">পরিবহন</string>
+    <string name="record_cat_equipment">যন্ত্রপাতি</string>
+    <string name="record_cat_sales">বিক্রি</string>
+    <string name="record_cat_other">অন্যান্য</string>
+    <string name="record_amount_hint">টাকার পরিমাণ</string>
+    <string name="record_note_hint">ছোট নোট (ঐচ্ছিক)</string>
+    <string name="record_add">খাতায় যোগ করুন</string>
+    <string name="records_empty">এখনো কোনো হিসাব লেখা হয়নি। প্রথম খরচটি যোগ করুন।</string>
+    <string name="record_line_expense">খরচ %1$s · %2$s</string>
+    <string name="record_line_income">আয় %1$s · %2$s</string>
 </resources>
