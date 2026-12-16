@@ -23,7 +23,8 @@ fun ProvenanceInfo(provenance: DataProvenance, areaName: String? = null) {
         },
     )
     val area = when {
-        !areaName.isNullOrBlank() -> areaName
+        provenance.displayAreaName(areaName) != null ->
+            provenance.displayAreaName(areaName)!!
         provenance.area == DataArea.USER_AREA ->
             stringResource(R.string.provenance_area_user)
         else -> stringResource(R.string.provenance_area_all_bd)
@@ -46,6 +47,12 @@ fun ProvenanceInfo(provenance: DataProvenance, areaName: String? = null) {
             ),
             style = MaterialTheme.typography.bodySmall,
         )
+        if (provenance.source == DataSource.RESEARCH) {
+            Text(
+                text = stringResource(R.string.provenance_institution),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
         if (provenance.confidence == Confidence.LOW) {
             Text(
                 text = stringResource(R.string.provenance_low_warning),

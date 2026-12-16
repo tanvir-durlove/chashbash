@@ -18,6 +18,14 @@ data class DataProvenance(
     val area: DataArea,
     val confidence: Confidence,
 ) {
+    /**
+     * District name to display, or null for the generic area label.
+     * Research data covers all Bangladesh: the user's selected district
+     * must never be shown as the data area (Testing ticket T-1a).
+     */
+    fun displayAreaName(selectedDistrictName: String?): String? =
+        selectedDistrictName?.takeIf { area == DataArea.USER_AREA && it.isNotBlank() }
+
     fun isStale(today: LocalDate, staleAfterDays: Long = STALE_AFTER_DAYS): Boolean =
         ChronoUnit.DAYS.between(dataDate, today) > staleAfterDays
 

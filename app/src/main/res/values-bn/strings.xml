@@ -246,6 +246,7 @@
     <string name="confidence_high">উচ্চ</string>
     <string name="confidence_medium">মাঝারি</string>
     <string name="confidence_low">কম</string>
+    <string name="provenance_institution">তথ্যসূত্র: সরকারি কৃষি ও প্রাণিসম্পদ প্রকাশনা, BBS পরিসংখ্যান ও বাজার গাইড</string>
     <string name="provenance_low_warning">আস্থা কম — এই সংখ্যা নিশ্চিত ধরে সিদ্ধান্ত নেবেন না, স্থানীয়ভাবে যাচাই করুন।</string>
     <string name="provenance_stale_warning">এই তথ্য ৬ মাসের বেশি পুরোনো — দাম বদলে যেতে পারে, নতুন করে যাচাই করুন।</string>
     <string name="offline_banner">ইন্টারনেট নেই — ফোনে রাখা তথ্য দেখানো হচ্ছে। নতুন তথ্যের জন্য ইন্টারনেট লাগবে।</string>
