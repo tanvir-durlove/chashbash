@@ -17,14 +17,19 @@ The app code only needs a public HTTPS URL per video
 | Cloudflare R2 (public bucket) | New Cloudflare account + **payment card/PayPal required to activate R2 even on free tier** + bucket + public access/custom domain | Free tier 10 GB storage, egress always free; overage billed to card on file | Best: CDN-grade, no egress fees, stable URLs. |
 | Firebase Storage | Requires Blaze billing plan (not on Spark) | No-cost quota on Blaze, then GCS pricing | Good, but billing account required — Tanvir declined Blaze. |
 
-**Update 2026-12-16:** Tanvir approved the 76-video step batch and R2
-upload + catalog wiring. The app catalog now contains all 76 step specs
-(lesson, stepIndex, size, duration, R2 key `videos/<lesson>/step-<NN>.mp4`);
-downloads activate by setting `VideoCatalog.PUBLIC_BASE_URL` once the R2
-bucket exists and files are uploaded. R2 account/bucket/payment method are
-console steps for Tanvir/main chat — not created by Development. Until then
-the UI keeps the coming-soon state. Earlier easiest-path note below stands
-as fallback.
+**Update 2026-12-16 (live):** All 76 step videos are uploaded to the
+public R2 bucket `chashbash-videos` and `VideoCatalog.PUBLIC_BASE_URL`
+points at its public domain
+(`https://pub-5fb288f9523a48df96e383c2ca61b56c.r2.dev`); downloads are
+enabled. Verified after upload: range GET returned 206 with an exact
+size match for all 76 specs. Tanvir's decision: public R2 stays (no
+Worker gateway); budget/usage alerts guard the free tier — see the
+free-limit runbook below. Note: the R2 public domain rejects requests
+with no User-Agent (403), so the app sends an explicit
+`Chashbash/<version> (Android)` User-Agent. The kill-switch control file
+`videos/_control.json` is not uploaded yet; a missing file leaves
+downloads enabled (by design), upload it when pausing is needed.
+Earlier easiest-path note below stands as fallback history.
 
 **Chosen now: Google Drive links** — zero setup, no card, works today for
 APK testing and early users. **Move to R2 later** when user numbers grow or
