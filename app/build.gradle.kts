@@ -22,8 +22,8 @@ android {
         targetSdk = 37
         // Bump versionCode on every Play upload; versionName is the
         // user-visible semver. See docs/release-checklist.md.
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.3.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
