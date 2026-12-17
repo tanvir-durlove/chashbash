@@ -138,6 +138,15 @@ android {
                 // Roborazzi-recommended: hardware PixelCopy rendering is
                 // closer to a real device than the software path.
                 it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware"
+                // Screenshot tests need the Robolectric sandbox + native
+                // graphics before their Assume guard can skip; keep them
+                // out of plain testDebugUnitTest entirely. They run only
+                // under record/compare/verifyRoborazziDebug.
+                val roborazziRun = gradle.startParameter.taskNames
+                    .any { name -> name.contains("Roborazzi") }
+                if (!roborazziRun) {
+                    it.exclude("**/screenshot/**")
+                }
             }
         }
     }

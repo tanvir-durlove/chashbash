@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import com.tanvir.chashbash.data.LanguageStore
 import com.tanvir.chashbash.feature.ads.AdsManager
 import com.tanvir.chashbash.ui.AppShell
@@ -65,7 +66,7 @@ class MainActivity : ComponentActivity() {
                         if (done) {
                             AppShell()
                         } else {
-                            SplashScreen(onFinished = { splashDone = true })
+                            SplashScreen(tagline = stringResource(R.string.splash_tagline), onFinished = { splashDone = true })
                         }
                     }
                 }

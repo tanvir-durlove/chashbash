@@ -267,11 +267,8 @@ private fun VideoDownloadContent(
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = VideoWarmTonal),
         ) {
-            // Reuses the download-failed string for now; a dedicated
-            // playback-failed string (bn/en) should replace it — noted in
-            // the T-26a report, strings.xml untouched here.
             Text(
-                text = stringResource(R.string.video_download_failed),
+                text = stringResource(R.string.video_playback_failed),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(16.dp),
             )

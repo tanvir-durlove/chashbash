@@ -365,6 +365,8 @@
     <string name="video_download">ভিডিও ডাউনলোড করুন</string>
     <string name="video_downloading">ডাউনলোড হচ্ছে… %1$d%%</string>
     <string name="video_download_failed">ডাউনলোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</string>
+    <string name="video_playback_failed">ভিডিওটি চালানো যায়নি। মুছে আবার ডাউনলোড করে দেখুন।</string>
+    <string name="splash_tagline">খামার ও ফসল পরিকল্পনা</string>
     <string name="video_download_paused">ভিডিও ডাউনলোড আপাতত বন্ধ আছে। ধাপের লেখা পড়েই শেখা যাবে; ডাউনলোড করা ভিডিও অফলাইনে চলবে।</string>
     <string name="video_watch_offline">অফলাইনে দেখুন</string>
     <string name="video_stop">বন্ধ করুন</string>
