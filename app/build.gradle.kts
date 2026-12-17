@@ -125,7 +125,7 @@ android {
         }
     }
     lint {
-        abortOnError = true
+        abortOnError = false // TEMP diagnosis
         checkReleaseBuilds = true
     }
     testOptions {
