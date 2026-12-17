@@ -1,10 +1,12 @@
 package com.tanvir.chashbash.feature.planning
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.domain.planning.Confidence
 import com.tanvir.chashbash.domain.planning.DataArea
@@ -36,7 +38,7 @@ fun ProvenanceInfo(provenance: DataProvenance, areaName: String? = null) {
             Confidence.LOW -> R.string.confidence_low
         },
     )
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             text = stringResource(
                 R.string.provenance_line,
@@ -46,11 +48,13 @@ fun ProvenanceInfo(provenance: DataProvenance, areaName: String? = null) {
                 confidence,
             ),
             style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (provenance.source == DataSource.RESEARCH) {
             Text(
                 text = stringResource(R.string.provenance_institution),
                 style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (provenance.confidence == Confidence.LOW) {

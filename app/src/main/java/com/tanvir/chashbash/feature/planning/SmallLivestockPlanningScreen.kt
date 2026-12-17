@@ -1,17 +1,15 @@
 package com.tanvir.chashbash.feature.planning
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -22,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -42,6 +41,7 @@ private enum class SmallPlanMode { BUDGET, COUNT }
  * Goat and poultry planning. Figures are researched ranges with LOW
  * confidence; the warning under the result must always be shown.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SmallLivestockPlanningScreen(
     isGoat: Boolean,
@@ -71,7 +71,7 @@ fun SmallLivestockPlanningScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
             text = stringResource(
@@ -80,31 +80,37 @@ fun SmallLivestockPlanningScreen(
             style = MaterialTheme.typography.headlineMedium,
         )
         if (!isGoat) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
+            FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+                PlanningChip(
                     selected = kind == SmallLivestockKind.POULTRY_BROILER,
                     onClick = { kind = SmallLivestockKind.POULTRY_BROILER; result = null },
                     label = { Text(stringResource(R.string.poultry_broiler)) },
                 )
-                FilterChip(
+                PlanningChip(
                     selected = kind == SmallLivestockKind.POULTRY_SONALI,
                     onClick = { kind = SmallLivestockKind.POULTRY_SONALI; result = null },
                     label = { Text(stringResource(R.string.poultry_sonali)) },
                 )
-                FilterChip(
+                PlanningChip(
                     selected = kind == SmallLivestockKind.POULTRY_LAYER,
                     onClick = { kind = SmallLivestockKind.POULTRY_LAYER; result = null },
                     label = { Text(stringResource(R.string.poultry_layer)) },
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            PlanningChip(
                 selected = mode == SmallPlanMode.BUDGET,
                 onClick = { mode = SmallPlanMode.BUDGET },
                 label = { Text(stringResource(R.string.planning_mode_budget)) },
             )
-            FilterChip(
+            PlanningChip(
                 selected = mode == SmallPlanMode.COUNT,
                 onClick = { mode = SmallPlanMode.COUNT },
                 label = {
@@ -138,6 +144,7 @@ fun SmallLivestockPlanningScreen(
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
+            shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
@@ -146,6 +153,7 @@ fun SmallLivestockPlanningScreen(
             label = { Text(stringResource(R.string.small_own_animal_price)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
+            shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
@@ -154,9 +162,10 @@ fun SmallLivestockPlanningScreen(
             label = { Text(stringResource(R.string.small_own_feed)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
+            shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth(),
         )
-        Button(
+        PlanningPrimaryButton(
             onClick = {
                 saved = false
                 val amount = amountText.toLongOrNull()
@@ -186,7 +195,10 @@ fun SmallLivestockPlanningScreen(
             },
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(text = stringResource(R.string.planning_calculate))
+            Text(
+                text = stringResource(R.string.planning_calculate),
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
         if (showError) {
             Text(
@@ -196,10 +208,10 @@ fun SmallLivestockPlanningScreen(
         }
         PlanningResultInterstitial(result)
         result?.let { plan ->
-            Card(modifier = Modifier.fillMaxWidth()) {
+            PlanningCard {
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (!plan.feasible) {
                         Text(
@@ -216,6 +228,7 @@ fun SmallLivestockPlanningScreen(
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(
+                        style = MaterialTheme.typography.bodyMedium,
                         text = stringResource(
                             R.string.small_setup_cost,
                             format.format(plan.totalSetupCostBdt.minBdt),
@@ -255,6 +268,7 @@ fun SmallLivestockPlanningScreen(
                         Text(
                             text = stringResource(R.string.small_buck_note),
                             style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Text(
@@ -271,32 +285,39 @@ fun SmallLivestockPlanningScreen(
                             },
                         ),
                         style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (plan.usedOwnPrices) {
                         Text(
                             text = stringResource(R.string.planning_own_prices_used),
                             style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Button(
+                    PlanningPrimaryButton(
                         onClick = {
                             SavedPlanStore(context).saveSmall(plan, kind)
                             saved = true
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(text = stringResource(R.string.planning_save))
+                        Text(
+                text = stringResource(R.string.planning_save),
+                style = MaterialTheme.typography.labelLarge,
+            )
                     }
                     if (saved) {
                         Text(
                             text = stringResource(R.string.planning_saved),
                             style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     ProvenanceInfo(provenance = plan.assumptions.provenance)
                     Text(
                         text = stringResource(R.string.planning_confidence_warning),
                         style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

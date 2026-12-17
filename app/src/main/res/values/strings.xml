@@ -54,7 +54,7 @@
     <string name="onboarding_login_entry">আগে থেকে অ্যাকাউন্ট আছে? Login করুন</string>
     <string name="onboarding_login_assurance">Login বাধ্যতামূলক নয় — পরিকল্পনা এই ফোনেই save হয়, পরে চাইলে Login করতে পারবেন।</string>
     <string name="training_title">শেখা</string>
-    <string name="training_subtitle">গরুর খামারের ধাপে ধাপে পাঠ।</string>
+    <string name="training_subtitle">গরু, ছাগল, মুরগি ও ফসলের ধাপে ধাপে পাঠ।</string>
     <string name="lesson_shed">শেড তৈরি ও জায়গা বাছাই</string>
     <string name="lesson_buying">গরু কেনা ও যাচাই</string>
     <string name="lesson_feed">খাবার ও ঘাসের ব্যবস্থা</string>
@@ -74,8 +74,12 @@
     <string name="help_red_flags_title">বিপদ সংকেত — দ্রুত পশুচিকিৎসক ডাকুন</string>
     <string name="help_red_flags">খাওয়া বন্ধ, শ্বাসকষ্ট, পেট ফাঁপা, প্রস্রাব বন্ধ, রক্তাক্ত পায়খানা, হঠাৎ পড়ে যাওয়া, বাছুর প্রসবে দীর্ঘ দেরি।</string>
     <string name="help_first_steps_title">নিরাপদ প্রথম পদক্ষেপ</string>
-    <string name="help_first_steps">অসুস্থ গরুকে আলাদা রাখুন, পরিষ্কার পানি দিন, লক্ষণ লিখে রাখুন, উপজেলা প্রাণিসম্পদ অফিস বা পশুচিকিৎসকের সঙ্গে যোগাযোগ করুন। নিজে থেকে অ্যান্টিবায়োটিক বা ওষুধের ডোজ দেবেন না।</string>
+    <string name="help_first_steps">অসুস্থ প্রাণীকে আলাদা রাখুন, পরিষ্কার পানি দিন, লক্ষণ লিখে রাখুন, উপজেলা প্রাণিসম্পদ অফিস বা পশুচিকিৎসকের সঙ্গে যোগাযোগ করুন।</string>
     <string name="help_disclaimer">এই অ্যাপ রোগ নির্ণয় করে না এবং ওষুধের পরামর্শ দেয় না। জরুরি অবস্থায় পশুচিকিৎসকের সাহায্য নিন।</string>
+    <string name="help_not_diagnosis_title">রোগ নির্ণয় নয়</string>
+    <string name="help_do_title">করবেন</string>
+    <string name="help_dont_title">করবেন না</string>
+    <string name="help_dont_body">নিজে থেকে অ্যান্টিবায়োটিক বা ওষুধের ডোজ দেবেন না। লক্ষণ দেখে নিজে রোগের নাম ধরে নেবেন না।</string>
     <string name="planning_own_prices">নিজের এলাকার দাম জানা থাকলে দিন (ঐচ্ছিক)</string>
     <string name="planning_own_cow_price">একটি গরুর দাম (টাকা)</string>
     <string name="planning_own_feed">গরুপ্রতি মাসিক খাবার খরচ (টাকা)</string>

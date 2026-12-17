@@ -54,7 +54,7 @@
     <string name="onboarding_login_entry">Already have an account? Log in</string>
     <string name="onboarding_login_assurance">Login is not mandatory — your plan is saved on this device, and you can log in later if you want.</string>
     <string name="training_title">Learn</string>
-    <string name="training_subtitle">Step-by-step cattle farm lessons.</string>
+    <string name="training_subtitle">Step-by-step lessons for cattle, goats, poultry and crops.</string>
     <string name="lesson_shed">Shed building and site choice</string>
     <string name="lesson_buying">Buying and checking cattle</string>
     <string name="lesson_feed">Feed and fodder arrangements</string>
@@ -74,8 +74,12 @@
     <string name="help_red_flags_title">Red flags — call a veterinarian fast</string>
     <string name="help_red_flags">Not eating, breathing difficulty, bloated belly, no urine, bloody stool, sudden collapse, prolonged calving.</string>
     <string name="help_first_steps_title">Safe first steps</string>
-    <string name="help_first_steps">Isolate the sick animal, give clean water, note symptoms, contact the upazila livestock office or a veterinarian. Do not give antibiotics or medicine doses yourself.</string>
+    <string name="help_first_steps">Isolate the sick animal, give clean water, note symptoms, and contact the upazila livestock office or a veterinarian.</string>
     <string name="help_disclaimer">This app does not diagnose disease or advise medicine. In an emergency, get veterinary help.</string>
+    <string name="help_not_diagnosis_title">Not a diagnosis</string>
+    <string name="help_do_title">Do</string>
+    <string name="help_dont_title">Don\'t</string>
+    <string name="help_dont_body">Do not give antibiotics or medicine doses yourself. Do not name the disease from the signs alone.</string>
     <string name="planning_own_prices">Your local prices, if known (optional)</string>
     <string name="planning_own_cow_price">Price of one cow (BDT)</string>
     <string name="planning_own_feed">Monthly feed cost per cow (BDT)</string>

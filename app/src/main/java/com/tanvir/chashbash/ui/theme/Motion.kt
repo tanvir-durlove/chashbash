@@ -1,7 +1,7 @@
 package com.tanvir.chashbash.ui.theme
 
 import android.provider.Settings
-import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -22,14 +22,14 @@ object ChashbashMotion {
 
     val Easing = FastOutSlowInEasing
 
-    fun <T> standard(): AnimationSpec<T> = tween(StandardMillis, easing = Easing)
+    fun <T> standard(): FiniteAnimationSpec<T> = tween(StandardMillis, easing = Easing)
 
-    fun <T> micro(): AnimationSpec<T> = tween(MicroMillis, easing = Easing)
+    fun <T> micro(): FiniteAnimationSpec<T> = tween(MicroMillis, easing = Easing)
 
-    fun <T> hero(): AnimationSpec<T> = tween(HeroMillis, easing = Easing)
+    fun <T> hero(): FiniteAnimationSpec<T> = tween(HeroMillis, easing = Easing)
 
     /** Soft, slightly under-damped spring for hero/screen changes. */
-    fun <T> heroSpring(): AnimationSpec<T> = spring(
+    fun <T> heroSpring(): FiniteAnimationSpec<T> = spring(
         dampingRatio = 0.85f,
         stiffness = Spring.StiffnessLow,
     )

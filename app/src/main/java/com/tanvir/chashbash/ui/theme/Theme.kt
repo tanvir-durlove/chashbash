@@ -6,9 +6,9 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -109,101 +109,99 @@ private val ChashbashShapes = Shapes(
     extraLarge = ChashbashRadius.HeroShape,
 )
 
-// FONT GAP: the checklist asks for Noto Serif Bengali (display) and
-// Hind Siliguri (UI/body), but no font files are bundled in res/font yet.
-// Serif/SansSerif are placeholders with the final sizes/line-heights, so
-// bundling the real families later is a drop-in FontFamily change here.
-private val DisplayFamily = FontFamily.Serif
-private val BodyFamily = FontFamily.SansSerif
-
-private val ChashbashTypography = Typography(
+// Bundled families (FontLoader.kt): Noto Serif Bengali SemiBold for
+// display/headline, Hind Siliguri for title/body/label. If decoding ever
+// fails, the loader hands back Serif/SansSerif, so these styles render
+// either way. Display has only SemiBold bundled; a Bold/Normal request
+// on it matches to SemiBold, the closest available weight.
+private fun chashbashTypography(families: ChashbashFontFamilies) = Typography(
     displayLarge = TextStyle(
-        fontFamily = DisplayFamily,
+        fontFamily = families.display,
         fontWeight = FontWeight.SemiBold,
         fontSize = 28.sp,
         lineHeight = 34.sp,
     ),
     displayMedium = TextStyle(
-        fontFamily = DisplayFamily,
+        fontFamily = families.display,
         fontWeight = FontWeight.SemiBold,
         fontSize = 26.sp,
         lineHeight = 34.sp,
     ),
     displaySmall = TextStyle(
-        fontFamily = DisplayFamily,
+        fontFamily = families.display,
         fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
         lineHeight = 32.sp,
     ),
     headlineLarge = TextStyle(
-        fontFamily = DisplayFamily,
+        fontFamily = families.display,
         fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
         lineHeight = 32.sp,
     ),
     headlineMedium = TextStyle(
-        fontFamily = DisplayFamily,
+        fontFamily = families.display,
         fontWeight = FontWeight.SemiBold,
         fontSize = 22.sp,
         lineHeight = 30.sp,
     ),
     headlineSmall = TextStyle(
-        fontFamily = DisplayFamily,
+        fontFamily = families.display,
         fontWeight = FontWeight.SemiBold,
         fontSize = 20.sp,
         lineHeight = 28.sp,
     ),
     titleLarge = TextStyle(
-        fontFamily = BodyFamily,
+        fontFamily = families.body,
         fontWeight = FontWeight.SemiBold,
         fontSize = 18.sp,
         lineHeight = 27.sp,
     ),
     titleMedium = TextStyle(
-        fontFamily = BodyFamily,
+        fontFamily = families.body,
         fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
         lineHeight = 24.sp,
     ),
     titleSmall = TextStyle(
-        fontFamily = BodyFamily,
+        fontFamily = families.body,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 21.sp,
     ),
     bodyLarge = TextStyle(
-        fontFamily = BodyFamily,
+        fontFamily = families.body,
         fontWeight = FontWeight.Normal,
         fontSize = 17.sp,
         lineHeight = 26.sp,
     ),
     bodyMedium = TextStyle(
-        fontFamily = BodyFamily,
+        fontFamily = families.body,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp,
     ),
     // Caption/source text: 13sp; colour it TextSecondary at the call site.
     bodySmall = TextStyle(
-        fontFamily = BodyFamily,
+        fontFamily = families.body,
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         lineHeight = 20.sp,
     ),
     labelLarge = TextStyle(
-        fontFamily = BodyFamily,
+        fontFamily = families.body,
         fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
         lineHeight = 24.sp,
     ),
     labelMedium = TextStyle(
-        fontFamily = BodyFamily,
+        fontFamily = families.body,
         fontWeight = FontWeight.SemiBold,
         fontSize = 13.sp,
         lineHeight = 18.sp,
     ),
     labelSmall = TextStyle(
-        fontFamily = BodyFamily,
+        fontFamily = families.body,
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 18.sp,
@@ -216,10 +214,12 @@ private val ChashbashTypography = Typography(
  */
 @Composable
 fun ChashbashTheme(content: @Composable () -> Unit) {
+    val fontFamilies = rememberChashbashFontFamilies()
+    val typography = remember(fontFamilies) { chashbashTypography(fontFamilies) }
     MaterialTheme(
         colorScheme = LightColors,
         shapes = ChashbashShapes,
-        typography = ChashbashTypography,
+        typography = typography,
         content = content,
     )
 }

@@ -2,17 +2,24 @@ package com.tanvir.chashbash.feature.disease
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
@@ -35,12 +43,16 @@ import com.tanvir.chashbash.domain.help.CropSymptom
 import com.tanvir.chashbash.domain.help.CropUrgency
 import com.tanvir.chashbash.domain.help.TriageAssessor
 import com.tanvir.chashbash.domain.help.TriageUrgency
-
+import com.tanvir.chashbash.ui.theme.ChashbashColors
+import com.tanvir.chashbash.ui.theme.ChashbashRadius
 /**
  * Livestock help is triage only: pick observable signs, get an urgency
  * level and escalation advice. No diagnosis, no medicine doses.
- * No ads on this screen, ever.
+ * No ads and no illustration on this screen, ever (P0 checklist).
+ * Hierarchy: emergency banner -> "not a diagnosis" -> triage ->
+ * do / don't -> vet checklist -> crop help.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HelpScreen(modifier: Modifier = Modifier) {
     var species by rememberSaveable { mutableStateOf(0) }
@@ -60,32 +72,67 @@ fun HelpScreen(modifier: Modifier = Modifier) {
             text = stringResource(R.string.help_title),
             style = MaterialTheme.typography.headlineMedium,
         )
+        // 1) Emergency banner first — before any question is asked.
         Card(
+            shape = ChashbashRadius.CardShape,
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.errorContainer,
             ),
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
                     text = stringResource(R.string.help_red_flags_title),
                     style = MaterialTheme.typography.titleMedium,
+                    color = ChashbashColors.Danger,
                 )
-                Text(text = stringResource(R.string.help_red_flags))
+                Text(
+                    text = stringResource(R.string.help_red_flags),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+        // 2) "রোগ নির্ণয় নয়" — stated up front, not buried at the bottom.
+        Card(
+            shape = ChashbashRadius.CardShape,
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = ChashbashColors.WarningTonal,
+            ),
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.help_not_diagnosis_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = stringResource(R.string.help_disclaimer),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         }
         Text(
             text = stringResource(R.string.help_triage_title),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(top = 12.dp),
         )
         Text(
             text = stringResource(R.string.help_triage_note),
             style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             listOf(
                 R.string.help_species_cattle,
                 R.string.help_species_goat,
@@ -99,6 +146,14 @@ fun HelpScreen(modifier: Modifier = Modifier) {
                         urgency = null
                     },
                     label = { Text(stringResource(labelRes)) },
+                    shape = ChashbashRadius.ChipShape,
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = ChashbashColors.Surface,
+                        labelColor = ChashbashColors.TextSecondary,
+                        selectedContainerColor = ChashbashColors.SurfaceTonal,
+                        selectedLabelColor = ChashbashColors.Primary,
+                    ),
+                    modifier = Modifier.heightIn(min = 48.dp),
                 )
             }
         }
@@ -107,19 +162,38 @@ fun HelpScreen(modifier: Modifier = Modifier) {
             2 -> PoultrySign.entries.map { it.name to it.labelRes() }
             else -> AnimalSign.entries.map { it.name to it.labelRes() }
         }
-        signOptions.forEach { (signName, labelRes) ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(
-                    checked = signName in selected,
-                    onCheckedChange = { checked ->
-                        selected = if (checked) selected + signName else selected - signName
-                        urgency = null
-                    },
-                )
-                Text(text = stringResource(labelRes))
+        Card(
+            shape = ChashbashRadius.CardShape,
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
+                signOptions.forEach { (signName, labelRes) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(
+                            checked = signName in selected,
+                            onCheckedChange = { checked ->
+                                selected = if (checked) selected + signName else selected - signName
+                                urgency = null
+                            },
+                            colors = CheckboxDefaults.colors(
+                                checkedColor = ChashbashColors.Primary,
+                                checkmarkColor = ChashbashColors.Background,
+                                uncheckedColor = ChashbashColors.TextSecondary,
+                            ),
+                        )
+                        Text(
+                            text = stringResource(labelRes),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
             }
         }
         if (selected.isEmpty()) {
@@ -150,24 +224,37 @@ fun HelpScreen(modifier: Modifier = Modifier) {
                     ).urgency.name
                 }
             },
-            modifier = Modifier.fillMaxWidth(),
+            shape = ChashbashRadius.ButtonShape,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = ChashbashColors.Primary,
+                contentColor = ChashbashColors.Background,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
         ) {
-            Text(text = stringResource(R.string.help_assess))
+            Text(
+                text = stringResource(R.string.help_assess),
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
         urgency?.let { level ->
             Card(
+                shape = ChashbashRadius.CardShape,
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 modifier = Modifier.fillMaxWidth(),
-                colors = if (level == TriageUrgency.EMERGENCY.name) {
-                    CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                    )
-                } else {
-                    CardDefaults.cardColors()
-                },
+                colors = CardDefaults.cardColors(
+                    containerColor = when (level) {
+                        TriageUrgency.EMERGENCY.name ->
+                            MaterialTheme.colorScheme.errorContainer
+                        TriageUrgency.URGENT.name -> ChashbashColors.WarningTonal
+                        else -> ChashbashColors.SurfaceTonal
+                    },
+                ),
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
                         text = stringResource(
@@ -177,7 +264,7 @@ fun HelpScreen(modifier: Modifier = Modifier) {
                                 else -> R.string.help_urgency_monitor
                             },
                         ),
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMedium,
                     )
                     Text(
                         text = stringResource(
@@ -192,40 +279,90 @@ fun HelpScreen(modifier: Modifier = Modifier) {
                 }
             }
         }
-        Card(modifier = Modifier.fillMaxWidth()) {
+        // 3) করবেন / করবেন না — separate tonal cards, scannable at a glance.
+        Card(
+            shape = ChashbashRadius.CardShape,
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = ChashbashColors.SurfaceTonal,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.help_first_steps_title),
+                    text = stringResource(R.string.help_do_title),
                     style = MaterialTheme.typography.titleMedium,
+                    color = ChashbashColors.Primary,
                 )
-                Text(text = stringResource(R.string.help_first_steps))
+                Text(
+                    text = stringResource(R.string.help_first_steps),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         }
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(
+            shape = ChashbashRadius.CardShape,
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = ChashbashColors.WarningTonal,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.help_dont_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = stringResource(R.string.help_dont_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+        Card(
+            shape = ChashbashRadius.CardShape,
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
                     text = stringResource(R.string.help_vet_checklist_title),
                     style = MaterialTheme.typography.titleMedium,
                 )
-                Text(text = stringResource(R.string.help_vet_checklist))
+                Text(
+                    text = stringResource(R.string.help_vet_checklist),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         }
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(
+            shape = ChashbashRadius.CardShape,
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
                     text = stringResource(R.string.help_crop_title),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                 )
-                Text(text = stringResource(R.string.help_crop_note))
+                Text(
+                    text = stringResource(R.string.help_crop_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         }
         Text(
@@ -235,24 +372,44 @@ fun HelpScreen(modifier: Modifier = Modifier) {
         Text(
             text = stringResource(R.string.help_crop_symptoms_note),
             style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        CropSymptom.entries.forEach { symptom ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(
-                    checked = symptom.name in cropSelected,
-                    onCheckedChange = { checked ->
-                        cropSelected = if (checked) {
-                            cropSelected + symptom.name
-                        } else {
-                            cropSelected - symptom.name
-                        }
-                        cropUrgency = null
-                    },
-                )
-                Text(text = stringResource(symptom.labelRes()))
+        Card(
+            shape = ChashbashRadius.CardShape,
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
+                CropSymptom.entries.forEach { symptom ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(
+                            checked = symptom.name in cropSelected,
+                            onCheckedChange = { checked ->
+                                cropSelected = if (checked) {
+                                    cropSelected + symptom.name
+                                } else {
+                                    cropSelected - symptom.name
+                                }
+                                cropUrgency = null
+                            },
+                            colors = CheckboxDefaults.colors(
+                                checkedColor = ChashbashColors.Primary,
+                                checkmarkColor = ChashbashColors.Background,
+                                uncheckedColor = ChashbashColors.TextSecondary,
+                            ),
+                        )
+                        Text(
+                            text = stringResource(symptom.labelRes()),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
             }
         }
         Button(
@@ -262,12 +419,33 @@ fun HelpScreen(modifier: Modifier = Modifier) {
                 }.toSet()
                 cropUrgency = CropHelpAssessor.assess(symptoms).urgency.name
             },
-            modifier = Modifier.fillMaxWidth(),
+            shape = ChashbashRadius.ButtonShape,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = ChashbashColors.Primary,
+                contentColor = ChashbashColors.Background,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
         ) {
-            Text(text = stringResource(R.string.help_crop_assess))
+            Text(
+                text = stringResource(R.string.help_crop_assess),
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
         cropUrgency?.let { level ->
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(
+                shape = ChashbashRadius.CardShape,
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (level == CropUrgency.ACT_TODAY.name) {
+                        ChashbashColors.WarningTonal
+                    } else {
+                        ChashbashColors.SurfaceTonal
+                    },
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 Text(
                     text = stringResource(
                         if (level == CropUrgency.ACT_TODAY.name) {
@@ -276,15 +454,11 @@ fun HelpScreen(modifier: Modifier = Modifier) {
                             R.string.help_crop_monitor
                         },
                     ),
-                    modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(24.dp),
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
         }
-        Text(
-            text = stringResource(R.string.help_disclaimer),
-            style = MaterialTheme.typography.bodySmall,
-        )
     }
 }
 

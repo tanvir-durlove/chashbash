@@ -2,6 +2,8 @@ package com.tanvir.chashbash.feature.planning
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,9 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -24,6 +23,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -46,6 +48,7 @@ import java.text.NumberFormat
 import java.util.Calendar
 import java.util.Locale
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CropPlanningScreen(modifier: Modifier = Modifier) {
     var landText by rememberSaveable { mutableStateOf("") }
@@ -64,7 +67,7 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
             text = stringResource(R.string.crop_title),
@@ -76,6 +79,7 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
             label = { Text(stringResource(R.string.crop_land_label)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
+            shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
@@ -84,13 +88,17 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
             label = { Text(stringResource(R.string.crop_budget_label)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
+            shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
             text = stringResource(R.string.crop_soil_label),
             style = MaterialTheme.typography.titleSmall,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             SoilChip(SoilType.LOAM, R.string.soil_loam, soil) { soil = it }
             SoilChip(SoilType.SANDY_LOAM, R.string.soil_sandy_loam, soil) { soil = it }
             SoilChip(SoilType.CLAY_LOAM, R.string.soil_clay_loam, soil) { soil = it }
@@ -100,36 +108,42 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
             text = stringResource(R.string.crop_water_label),
             style = MaterialTheme.typography.titleSmall,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            PlanningChip(
                 selected = water == WaterAccess.OWN_PUMP,
                 onClick = { water = WaterAccess.OWN_PUMP },
                 label = { Text(stringResource(R.string.water_own_pump)) },
             )
-            FilterChip(
+            PlanningChip(
                 selected = water == WaterAccess.RENTED_IRRIGATION,
                 onClick = { water = WaterAccess.RENTED_IRRIGATION },
                 label = { Text(stringResource(R.string.water_rented)) },
             )
-            FilterChip(
+            PlanningChip(
                 selected = water == WaterAccess.RAIN_ONLY,
                 onClick = { water = WaterAccess.RAIN_ONLY },
                 label = { Text(stringResource(R.string.water_rain)) },
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            PlanningChip(
                 selected = marketNear,
                 onClick = { marketNear = true },
                 label = { Text(stringResource(R.string.crop_market_near)) },
             )
-            FilterChip(
+            PlanningChip(
                 selected = !marketNear,
                 onClick = { marketNear = false },
                 label = { Text(stringResource(R.string.crop_market_far)) },
             )
         }
-        Button(
+        PlanningPrimaryButton(
             onClick = {
                 val land = landText.toDoubleOrNull()
                 if (land == null || land <= 0) {
@@ -157,7 +171,10 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
             },
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(text = stringResource(R.string.crop_recommend))
+            Text(
+                text = stringResource(R.string.crop_recommend),
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
         if (showError) {
             Text(
@@ -172,17 +189,17 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
             Image(
                 painter = painterResource(R.drawable.illustration_crop_empty_field_rows),
                 contentDescription = stringResource(R.string.illustration_desc),
-                modifier = Modifier.fillMaxWidth().height(150.dp),
+                modifier = Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(24.dp)),
             )
             Text(text = stringResource(R.string.crop_no_results))
         }
         PlanningResultInterstitial(results.takeIf { it.isNotEmpty() })
         val format = NumberFormat.getNumberInstance(Locale.US)
         results.forEach { rec ->
-            Card(modifier = Modifier.fillMaxWidth()) {
+            PlanningCard {
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -194,6 +211,8 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
                         )
                         Text(
                             text = stringResource(R.string.crop_score, rec.score),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
@@ -204,6 +223,7 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
                             rec.crop.durationDays.last,
                         ),
                         style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (rec.totalCostBdt != null) {
                         Text(
@@ -213,11 +233,13 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
                                 format.format(rec.totalCostBdt.maxBdt),
                             ),
                             style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     } else {
                         Text(
                             text = stringResource(R.string.crop_cost_unknown),
                             style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     val district = LocationStore(LocalContext.current).selected()
@@ -232,6 +254,7 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
             Text(
                 text = stringResource(R.string.planning_confidence_warning),
                 style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -244,7 +267,7 @@ private fun SoilChip(
     selected: SoilType,
     onSelect: (SoilType) -> Unit,
 ) {
-    FilterChip(
+    PlanningChip(
         selected = selected == type,
         onClick = { onSelect(type) },
         label = { Text(stringResource(labelRes)) },

@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.services)
+    alias(libs.plugins.roborazzi)
     // Screenshot tests on Robolectric Native Graphics (docs/screenshot-tests.md)
 }
 
@@ -175,6 +176,13 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
     testImplementation(libs.org.json)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
     // Screenshot tests (src/test/.../screenshot): Robolectric + Roborazzi
     // on the JVM, Compose test rule from the same BOM as the app UI.
     androidTestImplementation(platform(libs.androidx.compose.bom))
@@ -194,3 +202,17 @@ configurations.configureEach {
     exclude(group = "com.google.android.gms", module = "play-services-ads-lite")
 }
 
+
+roborazzi {
+    outputDir.set(file("src/test/screenshots"))
+    compare {
+        outputDir.set(file("build/outputs/roborazzi-compare"))
+    }
+}
+val screenshotGoldenDir = file("src/test/screenshots")
+tasks.matching { it.name == "verifyRoborazziDebug" }.configureEach {
+    onlyIf("golden screenshots are committed") {
+        screenshotGoldenDir.walkTopDown()
+            .any { it.isFile && it.extension == "png" }
+    }
+}
