@@ -319,7 +319,7 @@
     <string name="lesson_poultry_chick_step2">After arrival give water first, then feed.</string>
     <string name="lesson_poultry_chick_step3">Chick prices change weekly — write down the price on the day you buy.</string>
     <string name="lesson_poultry_feed">Feed and FCR</string>
-    <string name="lesson_poultry_feed_step1">Give starter, grower and finisher feed by age; feed is about 60–70% of cost.</string>
+    <string formatted="false" name="lesson_poultry_feed_step1">Give starter, grower and finisher feed by age; feed is about 60–70% of cost.</string>
     <string name="lesson_poultry_feed_step2">Weigh a few birds every week; if weight stalls, check feed and disease.</string>
     <string name="lesson_poultry_feed_step3">Never give wet or mouldy feed; store feed in a dry place.</string>
     <string name="lesson_poultry_health">Vaccination and biosecurity</string>
@@ -380,7 +380,7 @@
     <string name="lesson_detail_title">Detailed info (from research)</string>
     <string name="lesson_shed_detail1">Lying space per cow: 5–5.5 ft long, 3.5–4 ft wide (crossbred; more for large breeds). Too long and dung falls on the lying area.</string>
     <string name="lesson_shed_detail2">Feed manger 2–2.5 ft wide with smooth rounded inner corners; clean water always available beside it.</string>
-    <string name="lesson_shed_detail3">Dung/urine gutter 1–1.25 ft wide; floor gently sloped toward the gutter (about 1.5% on concrete), rough so it is not slippery.</string>
+    <string formatted="false" name="lesson_shed_detail3">Dung/urine gutter 1–1.25 ft wide; floor gently sloped toward the gutter (about 1.5% on concrete), rough so it is not slippery.</string>
     <string name="lesson_shed_detail4">Passage for cleaning/movement 4–5 ft; a single-row shed is about 11–14 ft wide in total, two rows about 20–24 ft.</string>
     <string name="lesson_shed_detail5">Roof edge at least 7 ft high, ridge about 14–15 ft, so hot air escapes. Floor about 1 ft above outside ground.</string>
     <string name="lesson_shed_detail6">Covered area about 55–70 sq ft per cow; open paddock about 75 sq ft per cow if possible. A 5-cow shed is about 18–20 ft long.</string>
@@ -448,12 +448,12 @@
     <string name="lesson_goat_buying_detail3">Keep new goats separate at least 14 days, preferably 21 (some guides say 21–30).</string>
     <string name="lesson_goat_buying_detail4">When buying, ask whether PPR vaccination was given and record it with the date; it helps time the next dose.</string>
     <string name="lesson_goat_buying_source">Sources: ICAR-CIRG, TNAU guidelines; checked 2026-12-16; confidence high.</string>
-    <string name="lesson_goat_feed_detail1">A 20 kg goat: about 2–3 kg green grass + 150–250 g concentrate daily (varies by condition); dry matter about 3–4% of body weight.</string>
+    <string formatted="false" name="lesson_goat_feed_detail1">A 20 kg goat: about 2–3 kg green grass + 150–250 g concentrate daily (varies by condition); dry matter about 3–4% of body weight.</string>
     <string name="lesson_goat_feed_detail2">A Napier/German grass plot cuts feed cost; cut young for better nutrition. Napier is usually cut every 6–8 weeks.</string>
     <string name="lesson_goat_feed_detail3">Introduce new feed gradually over 7–10 days; a sudden change can upset the stomach.</string>
     <string name="lesson_goat_feed_source">Sources: extension and feeding guides; checked 2026-12-16; confidence medium-high.</string>
     <string name="lesson_goat_breeding_detail1">Heat signs: calling, tail wagging, restlessness; cycle about 3 weeks. Record the breeding date.</string>
-    <string name="lesson_goat_breeding_detail2">Gestation about 142–150 days in Black Bengal. Colostrum within the first 1–2 hours; about 10% of body weight in the first 24 hours.</string>
+    <string formatted="false" name="lesson_goat_breeding_detail2">Gestation about 142–150 days in Black Bengal. Colostrum within the first 1–2 hours; about 10% of body weight in the first 24 hours.</string>
     <string name="lesson_goat_breeding_detail3">If kidding is delayed or stuck, do not pull—contact a veterinarian or the upazila livestock office quickly.</string>
     <string name="lesson_goat_breeding_source">Source: BLRI research; checked 2026-12-16; confidence high.</string>
     <string name="lesson_goat_health_detail1">First PPR vaccine usually at 2–3 months, then a yearly booster; confirm the exact schedule with the upazila livestock office.</string>
@@ -477,14 +477,14 @@
     <string name="lesson_poultry_chick_detail3">Record chick count, price and hatchery name the same day—batch accounts start here.</string>
     <string name="lesson_poultry_chick_source">Sources: UVAS and Hubbard broiler management guide; checked 2026-12-16; confidence high.</string>
     <string name="lesson_poultry_feed_detail1">Feed phases are usually starter days 1–14, grower 15–28, finisher 29 to sale (varies by company/breed).</string>
-    <string name="lesson_poultry_feed_detail2">FCR = total feed ÷ total live weight; lower is better. Feed is about 60–70% of production cost.</string>
+    <string formatted="false" name="lesson_poultry_feed_detail2">FCR = total feed ÷ total live weight; lower is better. Feed is about 60–70% of production cost.</string>
     <string name="lesson_poultry_feed_detail3">Discard wet, smelly or clumped feed—mould toxins harm the liver and immunity; store dry, off the floor, first-in first-out.</string>
     <string name="lesson_poultry_feed_source">Sources: Poultry Pilot, Biological Forum 2023, mould review; checked 2026-12-16; confidence medium-high.</string>
     <string name="lesson_poultry_health_detail1">Main vaccines are Ranikhet (Newcastle) and Gumboro (IBD); schedules vary by breed/area—follow the hatchery or upazila livestock office schedule, do not set days/doses yourself.</string>
     <string name="lesson_poultry_health_detail2">No outside people/equipment in the house, change shoes or use a footbath; remove dead birds daily and bury deeply or burn; isolate sick birds.</string>
     <string name="lesson_poultry_health_detail3">Sudden many deaths, breathing sounds or twisted neck are emergencies; isolate the flock and contact a veterinarian or upazila office quickly. Diagnosis and medicine are the veterinarian\'s job.</string>
     <string name="lesson_poultry_health_source">Sources: FAO Animal Production Manual 23 (2019), Bangladeshi vaccination schedule research; checked 2026-12-16; confidence high (schedule medium).</string>
-    <string name="lesson_poultry_egg_detail1">Laying usually starts at 18–20 weeks (18–22 by breed); then calcium-rich layer feed (about 3–4% calcium).</string>
+    <string formatted="false" name="lesson_poultry_egg_detail1">Laying usually starts at 18–20 weeks (18–22 by breed); then calcium-rich layer feed (about 3–4% calcium).</string>
     <string name="lesson_poultry_egg_detail2">One nest per 4–5 hens (about 12×12 inches); collect eggs and record the count daily.</string>
     <string name="lesson_poultry_egg_detail3">About 14–16 hours of light daily for laying; a sudden reduction lowers production.</string>
     <string name="lesson_poultry_egg_source">Sources: Oregon State, Penn State, Wisconsin Extension; checked 2026-12-16; confidence high.</string>
@@ -496,7 +496,7 @@
     <string name="lesson_crop_land_detail2">Clear weeds first; rice land usually needs 2–3 ploughings and laddering to level it.</string>
     <string name="lesson_crop_land_detail3">A soil test gives a written balanced-fertilizer recommendation (SRDI/upazila agriculture office).</string>
     <string name="lesson_crop_land_source">Sources: SRDI/DAE, Swanirvar guide; checked ২০২৬-১২-১৬; confidence: high।</string>
-    <string name="lesson_crop_seed_detail1">Buy certified seed; check variety, production date, germination rate and expiry on the packet. Rice seed standard is at least 80% germination.</string>
+    <string formatted="false" name="lesson_crop_seed_detail1">Buy certified seed; check variety, production date, germination rate and expiry on the packet. Rice seed standard is at least 80% germination.</string>
     <string name="lesson_crop_seed_detail2">Test 100 seeds in a wet cloth—80 or more sprouting means usable seed. Ask the agriculture office about seed treatment.</string>
     <string name="lesson_crop_seed_detail3">Rice spacing rows 20–25 cm, hills 15–20 cm (varies by variety); seedbed beds 1–1.5 m wide, raised 5–10 cm.</string>
     <string name="lesson_crop_seed_source">Sources: BRRI/NSB বীজ মান, DAE/BAMIS; checked ২০২৬-১২-১৬; confidence: high।</string>
@@ -512,8 +512,8 @@
     <string name="lesson_crop_pest_detail2">Photograph affected plants and show the upazila agriculture office; do not spray based on a guessed disease name.</string>
     <string name="lesson_crop_pest_detail3">If pesticide is needed, use a registered product, follow the label, wear protection and respect the waiting period before harvest.</string>
     <string name="lesson_crop_pest_source">Sources: DAE Plant Protection Wing/IPM; checked ২০২৬-১২-১৬; confidence: medium-high।</string>
-    <string name="lesson_crop_harvest_detail1">Harvest rice when most grains (about 80%) are mature and golden.</string>
-    <string name="lesson_crop_harvest_detail2">Dry rice to about 14% moisture or below (about 12% for seed).</string>
+    <string formatted="false" name="lesson_crop_harvest_detail1">Harvest rice when most grains (about 80%) are mature and golden.</string>
+    <string formatted="false" name="lesson_crop_harvest_detail2">Dry rice to about 14% moisture or below (about 12% for seed).</string>
     <string name="lesson_crop_harvest_detail3">Record costs, yield and sale price for next season\'s decisions.</string>
     <string name="lesson_crop_harvest_source">Sources: IRRI Rice Knowledge Bank, BRRI; checked ২০২৬-১২-১৬; confidence: high।</string>
     <string name="lesson_cattle_buying_detail1">Buy from a trusted farm or known seller; ask age, number of calvings, daily milk and vaccination records.</string>

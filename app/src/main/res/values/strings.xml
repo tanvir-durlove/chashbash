@@ -319,7 +319,7 @@
     <string name="lesson_poultry_chick_step2">বাচ্চা আনার পর প্রথমে পানি, তারপর খাবার দিন।</string>
     <string name="lesson_poultry_chick_step3">বাচ্চার দাম সপ্তাহে বদলায় — কেনার দিনের দাম খাতায় লিখুন।</string>
     <string name="lesson_poultry_feed">খাবার ও FCR</string>
-    <string name="lesson_poultry_feed_step1">বয়স অনুযায়ী স্টার্টার, গ্রোয়ার, ফিনিশার খাবার দিন; খাবারই খরচের প্রায় ৬০–৭০%।</string>
+    <string formatted="false" name="lesson_poultry_feed_step1">বয়স অনুযায়ী স্টার্টার, গ্রোয়ার, ফিনিশার খাবার দিন; খাবারই খরচের প্রায় ৬০–৭০%।</string>
     <string name="lesson_poultry_feed_step2">প্রতি সপ্তাহে কিছু মুরগির ওজন মাপুন; ওজন না বাড়লে খাবার/রোগ যাচাই করুন।</string>
     <string name="lesson_poultry_feed_step3">ভেজা বা ছত্রাক ধরা খাবার দেবেন না; খাবার শুকনো জায়গায় রাখুন।</string>
     <string name="lesson_poultry_health">টিকা ও জৈব নিরাপত্তা</string>
@@ -380,7 +380,7 @@
     <string name="lesson_detail_title">বিস্তারিত তথ্য (গবেষণা থেকে)</string>
     <string name="lesson_shed_detail1">শোয়ার জায়গা প্রতি গরু: লম্বায় ৫–৫.৫ ফুট, চওড়ায় ৩.৫–৪ ফুট (সংকর গরু; বড় জাতের জন্য বেশি)। বেশি লম্বা হলে গোবর শোয়ার জায়গায় পড়ে।</string>
     <string name="lesson_shed_detail2">খাবারের চাড়ি ২–২.৫ ফুট চওড়া, ভেতরের কোণ গোল ও মসৃণ; পাশে সবসময় পরিষ্কার পানির ব্যবস্থা।</string>
-    <string name="lesson_shed_detail3">গোবর/প্রস্রাবের নালা ১–১.২৫ ফুট চওড়া; মেঝেতে নালার দিকে হালকা ঢাল (কংক্রিটে প্রায় ১.৫%), মেঝে খসখসে যেন পিছল না হয়।</string>
+    <string formatted="false" name="lesson_shed_detail3">গোবর/প্রস্রাবের নালা ১–১.২৫ ফুট চওড়া; মেঝেতে নালার দিকে হালকা ঢাল (কংক্রিটে প্রায় ১.৫%), মেঝে খসখসে যেন পিছল না হয়।</string>
     <string name="lesson_shed_detail4">চলাচল/পরিষ্কারের পথ ৪–৫ ফুট; এক সারির শেড মোট প্রায় ১১–১৪ ফুট চওড়া, দুই সারি প্রায় ২০–২৪ ফুট।</string>
     <string name="lesson_shed_detail5">ছাদের কিনারা কমপক্ষে ৭ ফুট, মাঝখান প্রায় ১৪–১৫ ফুট উঁচু, যাতে গরম বাতাস বেরিয়ে যায়। মেঝে বাইরের মাটি থেকে প্রায় ১ ফুট উঁচু।</string>
     <string name="lesson_shed_detail6">গরুপ্রতি ছাউনি-ঢাকা জায়গা প্রায় ৫৫–৭০ বর্গফুট; সম্ভব হলে পাশে খোলা জায়গা গরুপ্রতি প্রায় ৭৫ বর্গফুট। ৫ গরুর শেড লম্বায় প্রায় ১৮–২০ ফুট।</string>
@@ -448,12 +448,12 @@
     <string name="lesson_goat_buying_detail3">নতুন ছাগল কমপক্ষে ১৪ দিন, সম্ভব হলে ২১ দিন আলাদা রাখুন (কিছু নির্দেশিকায় ২১–৩০ দিন)।</string>
     <string name="lesson_goat_buying_detail4">কেনার সময় PPR টিকা দেওয়া কিনা জেনে তারিখসহ খাতায় লিখুন; পরের টিকার সময় বুঝতে সুবিধা হবে।</string>
     <string name="lesson_goat_buying_source">উৎস: ICAR-CIRG, TNAU নির্দেশিকা; যাচাই ২০২৬-১২-১৬; আস্থা উচ্চ।</string>
-    <string name="lesson_goat_feed_detail1">২০ কেজির ছাগলে দিনে সবুজ ঘাস প্রায় ২–৩ কেজি + দানাদার ১৫০–২৫০ গ্রাম (অবস্থাভেদে বদলায়); শুকনো খাবার দেহের ওজনের প্রায় ৩–৪%।</string>
+    <string formatted="false" name="lesson_goat_feed_detail1">২০ কেজির ছাগলে দিনে সবুজ ঘাস প্রায় ২–৩ কেজি + দানাদার ১৫০–২৫০ গ্রাম (অবস্থাভেদে বদলায়); শুকনো খাবার দেহের ওজনের প্রায় ৩–৪%।</string>
     <string name="lesson_goat_feed_detail2">নেপিয়ার/জার্মান ঘাসের প্লট থাকলে খাবারের খরচ কমে; কচি অবস্থায় কাটলে পুষ্টি বেশি। নেপিয়ার সাধারণত ৬–৮ সপ্তাহ পরপর কাটা যায়।</string>
     <string name="lesson_goat_feed_detail3">নতুন খাবার ৭–১০ দিনে ধীরে ধীরে মেশান; হঠাৎ বদলে পেট খারাপ হতে পারে।</string>
     <string name="lesson_goat_feed_source">উৎস: extension ও feeding guide; যাচাই ২০২৬-১২-১৬; আস্থা মাঝারি-উচ্চ।</string>
     <string name="lesson_goat_breeding_detail1">গরমের লক্ষণ—ডাকাডাকি, লেজ নাড়া, অস্থিরতা; চক্র প্রায় ৩ সপ্তাহ। প্রজননের তারিখ খাতায় লিখুন।</string>
-    <string name="lesson_goat_breeding_detail2">গর্ভকাল ব্ল্যাক বেঙ্গলে প্রায় ১৪২–১৫০ দিন। শালদুধ জন্মের প্রথম ১–২ ঘণ্টায়; প্রথম ২৪ ঘণ্টায় ওজনের প্রায় ১০%।</string>
+    <string formatted="false" name="lesson_goat_breeding_detail2">গর্ভকাল ব্ল্যাক বেঙ্গলে প্রায় ১৪২–১৫০ দিন। শালদুধ জন্মের প্রথম ১–২ ঘণ্টায়; প্রথম ২৪ ঘণ্টায় ওজনের প্রায় ১০%।</string>
     <string name="lesson_goat_breeding_detail3">প্রসবে দেরি/বাচ্চা আটকালে টানাটানি নয়—দ্রুত ভেটেরিনারি ডাক্তার বা উপজেলা প্রাণিসম্পদ অফিসে যোগাযোগ করুন।</string>
     <string name="lesson_goat_breeding_source">উৎস: BLRI গবেষণা; যাচাই ২০২৬-১২-১৬; আস্থা উচ্চ।</string>
     <string name="lesson_goat_health_detail1">PPR প্রথম টিকা সাধারণত ২–৩ মাস বয়সে, এরপর বছরে বুস্টার; ঠিক সূচি উপজেলা প্রাণিসম্পদ অফিস থেকে জেনে নিন।</string>
@@ -477,14 +477,14 @@
     <string name="lesson_poultry_chick_detail3">বাচ্চার সংখ্যা, দাম ও হ্যাচারির নাম সেদিনই খাতায় লিখুন—ব্যাচের হিসাব এখান থেকে শুরু।</string>
     <string name="lesson_poultry_chick_source">উৎস: UVAS ও Hubbard broiler management guide; যাচাই ২০২৬-১২-১৬; আস্থা উচ্চ।</string>
     <string name="lesson_poultry_feed_detail1">খাবারের ধাপ সাধারণত স্টার্টার দিন ১–১৪, গ্রোয়ার ১৫–২৮, ফিনিশার ২৯–বিক্রি (কোম্পানি/জাতভেদে বদলায়)।</string>
-    <string name="lesson_poultry_feed_detail2">FCR = মোট খাবার ÷ মোট জীবিত ওজন; কম মানে ভালো। খাবার মোট উৎপাদন খরচের প্রায় ৬০–৭০%।</string>
+    <string formatted="false" name="lesson_poultry_feed_detail2">FCR = মোট খাবার ÷ মোট জীবিত ওজন; কম মানে ভালো। খাবার মোট উৎপাদন খরচের প্রায় ৬০–৭০%।</string>
     <string name="lesson_poultry_feed_detail3">ভেজা, গন্ধযুক্ত বা দলা বাঁধা খাবার বাদ দিন—ছত্রাকের বিষ লিভার ও রোগপ্রতিরোধ ক্ষতি করে; খাবার শুকনো জায়গায় মেঝের ওপরে রাখুন, আগে কেনা আগে ব্যবহার করুন।</string>
     <string name="lesson_poultry_feed_source">উৎস: Poultry Pilot, Biological Forum 2023, mold review; যাচাই ২০২৬-১২-১৬; আস্থা মাঝারি-উচ্চ।</string>
     <string name="lesson_poultry_health_detail1">মূল টিকা রানিক্ষেত ও গামবোরো; সূচি জাত/এলাকাভেদে বদলায়—হ্যাচারি বা উপজেলা প্রাণিসম্পদ অফিসের সূচি মেনে চলুন, দিন/ডোজ নিজে ঠিক নয়।</string>
     <string name="lesson_poultry_health_detail2">বাইরের লোক/যন্ত্র ঘরে নয়, জুতা বদল বা footbath; মৃত মুরগি প্রতিদিন সরিয়ে গভীরে পুঁতে বা পুড়িয়ে ফেলুন; অসুস্থ আলাদা করুন।</string>
     <string name="lesson_poultry_health_detail3">হঠাৎ অনেক মৃত্যু, শ্বাসের শব্দ বা ঘাড় বাঁকা—জরুরি লক্ষণ; পাল আলাদা করে দ্রুত ভেটেরিনারি ডাক্তার/উপজেলা অফিসে জানান। রোগ নির্ণয় ও ওষুধ ডাক্তারের কাজ।</string>
     <string name="lesson_poultry_health_source">উৎস: FAO Animal Production Manual 23 (2019), বাংলাদেশি টিকা সূচি গবেষণা; যাচাই ২০২৬-১২-১৬; আস্থা উচ্চ (সূচি মাঝারি)।</string>
-    <string name="lesson_poultry_egg_detail1">ডিম শুরু সাধারণত ১৮–২০ সপ্তাহে (জাতভেদে ১৮–২২); তখন ক্যালসিয়ামসমৃদ্ধ লেয়ার খাবার (ক্যালসিয়াম প্রায় ৩–৪%)।</string>
+    <string formatted="false" name="lesson_poultry_egg_detail1">ডিম শুরু সাধারণত ১৮–২০ সপ্তাহে (জাতভেদে ১৮–২২); তখন ক্যালসিয়ামসমৃদ্ধ লেয়ার খাবার (ক্যালসিয়াম প্রায় ৩–৪%)।</string>
     <string name="lesson_poultry_egg_detail2">nest প্রতি ৪–৫ মুরগিতে ১টি (প্রায় ১২×১২ ইঞ্চি); প্রতিদিন ডিম তুলে সংখ্যা খাতায় লিখুন।</string>
     <string name="lesson_poultry_egg_detail3">ডিমের জন্য দিনে প্রায় ১৪–১৬ ঘণ্টা আলো; হঠাৎ আলো কমালে ডিম কমে যায়।</string>
     <string name="lesson_poultry_egg_source">উৎস: Oregon State, Penn State, Wisconsin Extension; যাচাই ২০২৬-১২-১৬; আস্থা উচ্চ।</string>
@@ -496,7 +496,7 @@
     <string name="lesson_crop_land_detail2">আগে আগাছা পরিষ্কার; ধানের জমিতে সাধারণত ২–৩ বার চাষ ও মই দিয়ে জমি সমান করুন।</string>
     <string name="lesson_crop_land_detail3">মাটি পরীক্ষা করালে সুষম সারের লিখিত সুপারিশ পাওয়া যায় (SRDI/উপজেলা কৃষি অফিস); পরীক্ষা ছাড়া সারের মাত্রা অনুমান নয়।</string>
     <string name="lesson_crop_land_source">উৎস: SRDI/DAE, Swanirvar গাইড; যাচাই ২০২৬-১২-১৬; confidence: উচ্চ।</string>
-    <string name="lesson_crop_seed_detail1">প্রত্যয়িত বীজ কিনুন; প্যাকেটে জাত, উৎপাদন তারিখ, অঙ্কুর হার ও মেয়াদ দেখুন। ধানের বীজে অঙ্কুরোদগম ন্যূনতম ৮০% মান।</string>
+    <string formatted="false" name="lesson_crop_seed_detail1">প্রত্যয়িত বীজ কিনুন; প্যাকেটে জাত, উৎপাদন তারিখ, অঙ্কুর হার ও মেয়াদ দেখুন। ধানের বীজে অঙ্কুরোদগম ন্যূনতম ৮০% মান।</string>
     <string name="lesson_crop_seed_detail2">১০০ বীজ ভেজা কাপড়ে রেখে অঙ্কুর পরীক্ষা করুন—৮০ বা বেশি গজালে বীজ উপযোগী। বীজ শোধনের পদ্ধতি কৃষি অফিস থেকে জেনে নিন।</string>
     <string name="lesson_crop_seed_detail3">ধান রোপণে সারি ২০–২৫ সেমি, গুছি ১৫–২০ সেমি দূরত্ব (জাতভেদে বদলায়); বীজতলার বেড ১–১.৫ মিটার চওড়া, ৫–১০ সেমি উঁচু।</string>
     <string name="lesson_crop_seed_source">উৎস: BRRI/NSB বীজ মান, DAE/BAMIS; যাচাই ২০২৬-১২-১৬; confidence: উচ্চ।</string>
@@ -512,8 +512,8 @@
     <string name="lesson_crop_pest_detail2">আক্রান্ত গাছ/পাতার ছবি তুলে উপজেলা কৃষি অফিসে দেখান; নিশ্চিত না হয়ে রোগের নাম ধরে ওষুধ নয়।</string>
     <string name="lesson_crop_pest_detail3">কীটনাশক লাগলে নিবন্ধিত পণ্য, লেবেলের নির্দেশ, সুরক্ষা পোশাক ও ফসল তোলার আগের অপেক্ষার সময় অবশ্যই মানুন; মাত্রা সম্প্রসারণ কর্মকর্তার পরামর্শে।</string>
     <string name="lesson_crop_pest_source">উৎস: DAE Plant Protection Wing/IPM; যাচাই ২০২৬-১২-১৬; confidence: মাঝারি-উচ্চ।</string>
-    <string name="lesson_crop_harvest_detail1">ধান তুলুন যখন বেশিরভাগ (প্রায় ৮০%) দানা পরিপক্ব ও সোনালি; বেশি দেরি হলে দানা ঝরে পড়ে।</string>
-    <string name="lesson_crop_harvest_detail2">রোদে শুকিয়ে ধানের আর্দ্রতা প্রায় ১৪% বা নিচে নামান (বীজের জন্য প্রায় ১২%); ভেজা ধান গুদামে পচে যায়।</string>
+    <string formatted="false" name="lesson_crop_harvest_detail1">ধান তুলুন যখন বেশিরভাগ (প্রায় ৮০%) দানা পরিপক্ব ও সোনালি; বেশি দেরি হলে দানা ঝরে পড়ে।</string>
+    <string formatted="false" name="lesson_crop_harvest_detail2">রোদে শুকিয়ে ধানের আর্দ্রতা প্রায় ১৪% বা নিচে নামান (বীজের জন্য প্রায় ১২%); ভেজা ধান গুদামে পচে যায়।</string>
     <string name="lesson_crop_harvest_detail3">খরচ, ফলন ও বিক্রির দাম খাতায় রাখুন—পরের মৌসুমের সিদ্ধান্ত এই হিসাব থেকেই আসবে।</string>
     <string name="lesson_crop_harvest_source">উৎস: IRRI Rice Knowledge Bank, BRRI; যাচাই ২০২৬-১২-১৬; confidence: উচ্চ।</string>
     <string name="lesson_cattle_buying_detail1">বিশ্বস্ত খামার/পরিচিত বিক্রেতার কাছ থেকে কিনুন; বয়স, কয়বার বাচ্চা দিয়েছে (প্রথম–তৃতীয় lactation সাধারণত ভালো কেনা), প্রতিদিনের দুধ ও টিকার রেকর্ড জিজ্ঞেস করুন।</string>
