@@ -1,10 +1,13 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- mark scaled into adaptive safe zone; background is solid #FEFEE3 -->
-    <group android:scaleX="0.66" android:scaleY="0.66" android:translateX="18.36" android:translateY="15.72">
+    <!-- Variation 7 on the 100 grid (sun centre 50,36 r14 #4C956C;
+         waves y=66/82 stroke 6 round #2C6E49), scaled 0.66 into the
+         66dp adaptive safe zone and centred: (108-66)/2 = 21.
+         Background is solid cream #FEFEE3. -->
+    <group android:scaleX="0.66" android:scaleY="0.66" android:translateX="21" android:translateY="21">
         <path android:fillColor="#4C956C"
-            android:pathData="M50,22 a14,14 0,1 1,0.01 0 z"/>
+            android:pathData="M36,36 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0"/>
         <path android:strokeColor="#2C6E49" android:strokeWidth="6" android:strokeLineCap="round"
             android:pathData="M14,66 Q32,56 50,66 T86,66"/>
         <path android:strokeColor="#2C6E49" android:strokeWidth="6" android:strokeLineCap="round"

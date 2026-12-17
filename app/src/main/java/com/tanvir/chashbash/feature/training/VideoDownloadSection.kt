@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -138,7 +139,10 @@ fun VideoDownloadSection(
 internal fun localizeDigits(text: String, language: String): String {
     if (language == "en") return text
     val bnDigits = "০১২৩৪৫৬৭৮৯"
-    return text.map { ch -> if (ch.isDigit()) bnDigits[ch - '0'] else ch }.joinToString("")
+    // Only Latin digits map: Char.isDigit() is also true for Bangla
+    // digits, and indexing bnDigits with those crashes (lesson video
+    // crash on Bangla-locale phones, T-26a).
+    return text.map { ch -> if (ch in '0'..'9') bnDigits[ch - '0'] else ch }.joinToString("")
 }
 
 /** One-decimal MB (600 KB is "০.৬ MB", not "১ MB"), Bangla digits in Bangla. */
@@ -147,7 +151,12 @@ internal fun formatVideoSizeMb(sizeBytes: Long, language: String): String =
 
 /** Duration chip text, e.g. "০:২৪" in Bangla, "0:24" in English. */
 internal fun formatVideoDuration(durationSeconds: Int, language: String): String =
-    localizeDigits("%d:%02d".format(durationSeconds / 60, durationSeconds % 60), language)
+    // Locale.US: default-locale formatting already emits Bangla digits
+    // on bn phones, which localizeDigits must not see twice.
+    localizeDigits(
+        String.format(Locale.US, "%d:%02d", durationSeconds / 60, durationSeconds % 60),
+        language,
+    )
 
 @Composable
 private fun VideoDownloadContent(
@@ -168,6 +177,15 @@ private fun VideoDownloadContent(
         )
     }
     var watching by remember(spec.lessonId, spec.stepIndex) { mutableStateOf(false) }
+    // Playback failed (corrupt/truncated cache, decoder error): show the
+    // failed card instead of crashing or the system error dialog. The
+    // download state stays Downloaded so the user can retry or delete +
+    // re-download.
+    var playbackFailed by remember(spec.lessonId, spec.stepIndex) { mutableStateOf(false) }
+    // True from the download tap (including while the pre-download
+    // interstitial is up, when state is still NotDownloaded/Failed) until
+    // the download finishes: disables the button against double-taps.
+    var downloadInFlight by remember(spec.lessonId, spec.stepIndex) { mutableStateOf(false) }
     val language = LocalConfiguration.current.locales[0].language
     val title = if (language == "en") {
         "Step ${spec.stepIndex + 1} video"
@@ -178,17 +196,12 @@ private fun VideoDownloadContent(
 
     if (largePoster) {
         if (watching && video != null) {
-            AndroidView(
-                factory = { ctx ->
-                    VideoView(ctx).apply {
-                        setVideoPath(manager.cachedFile(video).absolutePath)
-                        setOnPreparedListener { it.start() }
-                    }
+            VideoPlayer(
+                filePath = manager.cachedFile(video).absolutePath,
+                onPlaybackFailed = {
+                    watching = false
+                    playbackFailed = true
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(24.dp)),
             )
         } else {
             VideoPoster(
@@ -199,7 +212,14 @@ private fun VideoDownloadContent(
                 modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),
                 cornerRadius = 24,
                 playButtonSize = 56,
-                onPlayClick = if (downloaded) ({ watching = true }) else null,
+                onPlayClick = if (downloaded) {
+                    {
+                        playbackFailed = false
+                        watching = true
+                    }
+                } else {
+                    null
+                },
             )
         }
         Text(text = title, style = MaterialTheme.typography.titleSmall)
@@ -239,17 +259,26 @@ private fun VideoDownloadContent(
             }
         }
         if (watching && video != null) {
-            AndroidView(
-                factory = { ctx ->
-                    VideoView(ctx).apply {
-                        setVideoPath(manager.cachedFile(video).absolutePath)
-                        setOnPreparedListener { it.start() }
-                    }
+            VideoPlayer(
+                filePath = manager.cachedFile(video).absolutePath,
+                onPlaybackFailed = {
+                    watching = false
+                    playbackFailed = true
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(24.dp)),
+            )
+        }
+    }
+
+    if (playbackFailed) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = VideoWarmTonal),
+        ) {
+            Text(
+                text = stringResource(R.string.video_playback_failed),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(16.dp),
             )
         }
     }
@@ -281,7 +310,13 @@ private fun VideoDownloadContent(
                 }
             }
             Button(
+                enabled = !downloadInFlight,
                 onClick = {
+                    // In-flight guard: state stays NotDownloaded/Failed
+                    // while the interstitial is up, so without this a
+                    // double-tap queues a second ad + download.
+                    if (downloadInFlight) return@Button
+                    downloadInFlight = true
                     // Interstitial before the download (policy + daily cap
                     // inside AdsManager); the download always proceeds
                     // afterwards, even if no ad was shown.
@@ -290,7 +325,11 @@ private fun VideoDownloadContent(
                         placement = AdPlacement.VIDEO_DOWNLOAD,
                     ) {
                         scope.launch {
-                            state = manager.download(video) { state = it }
+                            try {
+                                state = manager.download(video) { state = it }
+                            } finally {
+                                downloadInFlight = false
+                            }
                         }
                     }
                 },
@@ -337,7 +376,10 @@ private fun VideoDownloadContent(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Button(
-                    onClick = { watching = !watching },
+                    onClick = {
+                        if (!watching) playbackFailed = false
+                        watching = !watching
+                    },
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.height(52.dp),
                 ) {
@@ -350,6 +392,7 @@ private fun VideoDownloadContent(
                 TextButton(
                     onClick = {
                         watching = false
+                        playbackFailed = false
                         manager.delete(video)
                         state = VideoDownloadState.NotDownloaded
                     },
@@ -358,6 +401,60 @@ private fun VideoDownloadContent(
                 }
             }
         }
+    }
+}
+
+/**
+ * Shared offline player for both the step screen and the lesson list
+ * (T-26a crash fix). The [VideoView] is created once per [filePath] in the
+ * AndroidView factory — recomposition never recreates it or resets the
+ * path (no update block), and [key] only swaps the view when the file
+ * itself changes. Playback errors go to [onPlaybackFailed] (failed card,
+ * no crash, no system "can't play" dialog: the listener returns true).
+ * On release the player is stopped and its listeners cleared so a late
+ * prepared/error callback cannot touch a detached view.
+ */
+@Composable
+private fun VideoPlayer(
+    filePath: String,
+    onPlaybackFailed: () -> Unit,
+) {
+    key(filePath) {
+        AndroidView(
+            factory = { ctx ->
+                VideoView(ctx).apply {
+                    setOnErrorListener { _, _, _ ->
+                        onPlaybackFailed()
+                        true
+                    }
+                    setOnPreparedListener { player ->
+                        // The view may have been detached (user navigated
+                        // away / stopped) while preparing; starting then
+                        // can throw. Never let it crash the lesson.
+                        runCatching {
+                            if (isAttachedToWindow) player.start()
+                        }
+                    }
+                    runCatching { setVideoPath(filePath) }
+                        .onFailure {
+                            // Posted: factory runs during composition, and
+                            // the callback writes Compose state.
+                            post { onPlaybackFailed() }
+                        }
+                }
+            },
+            onRelease = { view ->
+                view.setOnErrorListener(null)
+                view.setOnPreparedListener(null)
+                // stopPlayback() releases the underlying MediaPlayer
+                // (VideoView has no release() of its own).
+                runCatching { view.stopPlayback() }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .clip(RoundedCornerShape(24.dp)),
+        )
     }
 }
 

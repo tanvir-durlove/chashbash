@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.services)
+    // Screenshot tests on Robolectric Native Graphics (docs/screenshot-tests.md)
+    alias(libs.plugins.roborazzi)
 }
 
 android {
@@ -127,6 +129,27 @@ android {
         abortOnError = true
         checkReleaseBuilds = true
     }
+    testOptions {
+        unitTests {
+            // Robolectric screenshot tests render real resources (strings,
+            // vector drawables) on the JVM.
+            isIncludeAndroidResources = true
+            all {
+                // Roborazzi-recommended: hardware PixelCopy rendering is
+                // closer to a real device than the software path.
+                it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware"
+                // Screenshot tests need the Robolectric sandbox + native
+                // graphics before their Assume guard can skip; keep them
+                // out of plain testDebugUnitTest entirely. They run only
+                // under record/compare/verifyRoborazziDebug.
+                val roborazziRun = gradle.startParameter.taskNames
+                    .any { name -> name.contains("Roborazzi") }
+                if (!roborazziRun) {
+                    it.exclude("**/screenshot/**")
+                }
+            }
+        }
+    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -153,6 +176,15 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
     testImplementation(libs.org.json)
+    // Screenshot tests (src/test/.../screenshot): Robolectric + Roborazzi
+    // on the JVM, Compose test rule from the same BOM as the app UI.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.core)
@@ -168,4 +200,22 @@ dependencies {
 configurations.configureEach {
     exclude(group = "com.google.android.gms", module = "play-services-ads")
     exclude(group = "com.google.android.gms", module = "play-services-ads-lite")
+}
+
+
+
+
+// Roborazzi's default output dir is build/outputs/roborazzi, which CI
+// clean/artifacts would miss; record goldens straight into the committed
+// location the workflow uploads (docs/screenshot-tests.md).
+roborazzi {
+    outputDir.set(file("src/test/screenshots"))
+}
+
+// Screenshot verify stays skipped until the first goldens are recorded
+// and committed under src/test/screenshots (docs/screenshot-tests.md).
+tasks.matching { it.name == "verifyRoborazziDebug" }.configureEach {
+    onlyIf {
+        !fileTree("src/test/screenshots") { include("**/*.png") }.isEmpty
+    }
 }

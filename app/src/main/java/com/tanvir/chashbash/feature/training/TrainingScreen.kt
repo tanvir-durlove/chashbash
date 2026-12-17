@@ -46,10 +46,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -558,6 +558,7 @@ private val BorderTone = Color(0xFFDCE8DC)
 @Composable
 fun TrainingScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
     val context = LocalContext.current
+    val language = LocalConfiguration.current.locales[0].language
     val store = remember { TrainingProgressStore(context) }
     var completed by remember(dataEpoch) { mutableStateOf(store.completedLessonIds()) }
     var completedSteps by remember(dataEpoch) { mutableStateOf(store.completedStepIds()) }
@@ -622,6 +623,7 @@ fun TrainingScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
         Text(
             text = stringResource(R.string.training_subtitle),
             style = MaterialTheme.typography.bodyLarge,
+            color = SecondaryText,
         )
         if (next != null) {
             TodayStepHero(
@@ -634,24 +636,32 @@ fun TrainingScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = stringResource(R.string.training_progress, doneCount, lessons.size),
+            // %d args stay Int; map digits on the formatted string.
+            text = localizeDigits(
+                stringResource(R.string.training_progress, doneCount, lessons.size),
+                language,
+            ),
             style = MaterialTheme.typography.titleSmall,
         )
         LinearProgressIndicator(
             progress = { if (lessons.isEmpty()) 0f else doneCount.toFloat() / lessons.size },
-            modifier = Modifier.fillMaxWidth(),
+            color = MediumGreen,
+            trackColor = BorderTone,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(CircleShape),
         )
         Image(
             painter = painterResource(R.drawable.illustration_training_sprout_path),
             contentDescription = stringResource(R.string.illustration_desc),
-            modifier = Modifier.fillMaxWidth().height(120.dp),
+            modifier = Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(24.dp)),
         )
         lessons.forEachIndexed { index, lesson ->
             if (index == 0 || lessons[index - 1].track != lesson.track) {
                 Text(
                     text = stringResource(trackTitleRes(lesson.track)),
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 20.sp,
+                    style = MaterialTheme.typography.headlineSmall,
                     color = DeepGreen,
                     modifier = Modifier.padding(top = 12.dp),
                 )
@@ -667,8 +677,9 @@ fun TrainingScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
         }
         Text(
             text = stringResource(R.string.training_note),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = 8.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = SecondaryText,
+            modifier = Modifier.padding(top = 12.dp),
         )
     }
 }
@@ -683,6 +694,7 @@ private fun trackTitleRes(track: LessonTrack): Int = when (track) {
 /** "আজকের ধাপ" hero: exactly one next step, one primary button. */
 @Composable
 private fun TodayStepHero(next: NextLearning, completedSteps: Set<String>, onStart: () -> Unit) {
+    val language = LocalConfiguration.current.locales[0].language
     val lesson = next.lesson
     val stepText = if (next.isCheck) {
         lessonChecks[lesson.id]?.let { stringResource(it) }
@@ -697,19 +709,17 @@ private fun TodayStepHero(next: NextLearning, completedSteps: Set<String>, onSta
     ) {
         Column(
             modifier = Modifier.padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
                 text = stringResource(R.string.training_today_step),
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.labelMedium,
                 letterSpacing = 1.2.sp,
                 color = Cream.copy(alpha = 0.7f),
             )
             Text(
                 text = stringResource(lesson.titleRes),
-                fontFamily = FontFamily.Serif,
-                fontSize = 26.sp,
-                lineHeight = 34.sp,
+                style = MaterialTheme.typography.displayMedium,
                 maxLines = 2,
                 color = Cream,
             )
@@ -725,26 +735,27 @@ private fun TodayStepHero(next: NextLearning, completedSteps: Set<String>, onSta
             )
             if (!next.isCheck) {
                 Text(
-                    text = stringResource(
-                        R.string.lesson_step_counter,
-                        next.stepIndex + 1,
-                        lesson.stepRes.size,
+                    text = localizeDigits(
+                        stringResource(
+                            R.string.lesson_step_counter,
+                            next.stepIndex + 1,
+                            lesson.stepRes.size,
+                        ),
+                        language,
                     ),
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = Cream.copy(alpha = 0.85f),
                 )
             }
             stepText?.let { text ->
                 Text(
                     text = text,
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = Cream.copy(alpha = 0.85f),
                 )
                 measurementHighlight(text)?.let { measurement ->
                     Text(
-                        text = measurement,
+                        text = localizeDigits(measurement, language),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = Cream,
@@ -762,8 +773,7 @@ private fun TodayStepHero(next: NextLearning, completedSteps: Set<String>, onSta
             ) {
                 Text(
                     text = stringResource(R.string.training_start),
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.labelLarge,
                 )
             }
         }
@@ -774,19 +784,19 @@ private fun TodayStepHero(next: NextLearning, completedSteps: Set<String>, onSta
 private fun AllDoneHero() {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = TonalGreen, contentColor = DeepGreen),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column(
             modifier = Modifier.padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             SproutMark(grown = true)
             Text(
                 text = stringResource(R.string.training_all_done_title),
-                fontFamily = FontFamily.Serif,
-                fontSize = 26.sp,
+                style = MaterialTheme.typography.displayMedium,
                 color = DeepGreen,
             )
             Text(
@@ -807,15 +817,15 @@ private fun LessonCard(
     isCurrent: Boolean,
     onClick: () -> Unit,
 ) {
+    val language = LocalConfiguration.current.locales[0].language
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        colors = if (isDone) {
-            CardDefaults.cardColors(containerColor = TonalGreen)
-        } else {
-            CardDefaults.cardColors()
-        },
+        colors = CardDefaults.cardColors(
+            containerColor = if (isDone) TonalGreen else Color.White,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Row(modifier = Modifier.fillMaxWidth()) {
             if (isCurrent && !isDone) {
@@ -827,34 +837,34 @@ private fun LessonCard(
                 )
             }
             Column(
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "$numberInTrack",
-                        fontFamily = FontFamily.Serif,
-                        fontSize = 22.sp,
+                        text = localizeDigits(numberInTrack.toString(), language),
+                        style = MaterialTheme.typography.headlineMedium,
                         color = MediumGreen,
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(lesson.titleRes),
-                            fontSize = 18.sp,
-                            lineHeight = 26.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.titleLarge,
                             color = if (isDone) SecondaryText else Color.Unspecified,
                         )
                         Text(
                             text = if (isDone) {
                                 stringResource(R.string.lesson_done)
                             } else {
-                                stringResource(R.string.lesson_steps, lesson.stepRes.size)
+                                localizeDigits(
+                                    stringResource(R.string.lesson_steps, lesson.stepRes.size),
+                                    language,
+                                )
                             },
-                            fontSize = 14.sp,
+                            style = MaterialTheme.typography.bodySmall,
                             color = SecondaryText,
                         )
                     }
@@ -866,7 +876,22 @@ private fun LessonCard(
                                 .background(DeepGreen),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(text = "✓", color = Cream, fontSize = 14.sp)
+                            // Drawn check, same rounded stroke as the nav icons.
+                            Canvas(modifier = Modifier.size(14.dp)) {
+                                drawPath(
+                                    path = androidx.compose.ui.graphics.Path().apply {
+                                        moveTo(size.width * 0.18f, size.height * 0.54f)
+                                        lineTo(size.width * 0.42f, size.height * 0.78f)
+                                        lineTo(size.width * 0.84f, size.height * 0.26f)
+                                    },
+                                    color = Cream,
+                                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                                        width = 2.dp.toPx(),
+                                        cap = StrokeCap.Round,
+                                        join = androidx.compose.ui.graphics.StrokeJoin.Round,
+                                    ),
+                                )
+                            }
                         }
                     } else {
                         Text(
@@ -946,6 +971,7 @@ private fun StepScreen(
     onOpenNextLesson: (Lesson) -> Unit,
 ) {
     val context = LocalContext.current
+    val language = LocalConfiguration.current.locales[0].language
     val reducedMotion = remember {
         Settings.Global.getFloat(
             context.contentResolver,
@@ -969,7 +995,7 @@ private fun StepScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -977,7 +1003,30 @@ private fun StepScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(onClick = onBack) {
-                Text(text = "← ${stringResource(R.string.lesson_back)}")
+                Canvas(modifier = Modifier.size(18.dp)) {
+                    val stroke = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = 2.dp.toPx(),
+                        cap = StrokeCap.Round,
+                        join = androidx.compose.ui.graphics.StrokeJoin.Round,
+                    )
+                    drawPath(
+                        path = androidx.compose.ui.graphics.Path().apply {
+                            moveTo(size.width * 0.82f, size.height * 0.50f)
+                            lineTo(size.width * 0.18f, size.height * 0.50f)
+                            moveTo(size.width * 0.42f, size.height * 0.24f)
+                            lineTo(size.width * 0.18f, size.height * 0.50f)
+                            lineTo(size.width * 0.42f, size.height * 0.76f)
+                        },
+                        color = DeepGreen,
+                        style = stroke,
+                    )
+                }
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.lesson_back),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = DeepGreen,
+                )
             }
             StitchDots(
                 dots = lessonDotStates(lesson, completedSteps),
@@ -985,12 +1034,15 @@ private fun StepScreen(
             )
             if (!isCheckStage) {
                 Text(
-                    text = stringResource(
-                        R.string.lesson_step_counter,
-                        currentStepIndex + 1,
-                        lesson.stepRes.size,
+                    text = localizeDigits(
+                        stringResource(
+                            R.string.lesson_step_counter,
+                            currentStepIndex + 1,
+                            lesson.stepRes.size,
+                        ),
+                        language,
                     ),
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = SecondaryText,
                 )
             }
@@ -1002,27 +1054,24 @@ private fun StepScreen(
         )
         Text(
             text = stringResource(lesson.titleRes),
-            fontFamily = FontFamily.Serif,
-            fontSize = 24.sp,
-            lineHeight = 32.sp,
+            style = MaterialTheme.typography.headlineLarge,
             color = DeepGreen,
         )
         if (!isCheckStage) {
             val stepText = stringResource(lesson.stepRes[currentStepIndex])
             Text(
                 text = stepText,
-                fontSize = 17.sp,
-                lineHeight = 27.sp,
+                style = MaterialTheme.typography.bodyLarge,
             )
             measurementHighlight(stepText)?.let { measurement ->
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
                         .background(TonalGreen)
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                 ) {
                     Text(
-                        text = measurement,
+                        text = localizeDigits(measurement, language),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = DeepGreen,
@@ -1035,18 +1084,26 @@ private fun StepScreen(
             Button(
                 onClick = onStepUnderstood,
                 shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = DeepGreen,
+                    contentColor = Cream,
+                ),
                 modifier = Modifier.fillMaxWidth().height(52.dp),
             ) {
                 Text(
                     text = stringResource(R.string.lesson_understood_next),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.labelLarge,
                 )
             }
             TextButton(
                 onClick = onBack,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             ) {
-                Text(text = stringResource(R.string.lesson_do_later), fontSize = 15.sp, color = SecondaryText)
+                Text(
+                        text = stringResource(R.string.lesson_do_later),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = SecondaryText,
+                    )
             }
         } else {
             CheckCard(
@@ -1078,7 +1135,7 @@ private fun StepScreen(
 private fun ResearchDetailSection(lesson: Lesson, stepIndex: Int) {
     val detail = researchDetailForStage(lesson, stepIndex)
     if (detail.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             text = stringResource(R.string.lesson_detail_title),
             style = MaterialTheme.typography.titleMedium,
@@ -1115,6 +1172,7 @@ private fun CheckCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = CheckTonal),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(
             modifier = Modifier.padding(24.dp),
@@ -1122,27 +1180,25 @@ private fun CheckCard(
         ) {
             Text(
                 text = stringResource(R.string.lesson_check_title),
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.labelMedium,
                 letterSpacing = 1.2.sp,
                 color = DeepGreen,
             )
             lessonChecks[lesson.id]?.let { checkRes ->
                 Text(
                     text = stringResource(checkRes),
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 20.sp,
-                    lineHeight = 28.sp,
+                    style = MaterialTheme.typography.headlineSmall,
                 )
             }
             if (isLessonCompleted) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     SproutMark(grown = true, animate = checkCelebrated)
                     Text(
-                        text = "✓ ${stringResource(R.string.lesson_done)}",
+                        text = stringResource(R.string.lesson_done),
                         style = MaterialTheme.typography.titleMedium,
                         color = DeepGreen,
                     )
@@ -1151,6 +1207,10 @@ private fun CheckCard(
                     Button(
                         onClick = { onOpenNextLesson(nextLesson) },
                         shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = DeepGreen,
+                            contentColor = Cream,
+                        ),
                         modifier = Modifier.fillMaxWidth().height(52.dp),
                     ) {
                         Text(
@@ -1189,7 +1249,11 @@ private fun CheckCard(
                     onClick = onBack,
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 ) {
-                    Text(text = stringResource(R.string.lesson_do_later), fontSize = 15.sp, color = SecondaryText)
+                    Text(
+                        text = stringResource(R.string.lesson_do_later),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = SecondaryText,
+                    )
                 }
             }
         }

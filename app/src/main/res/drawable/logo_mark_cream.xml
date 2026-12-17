@@ -1,0 +1,13 @@
+<!-- Dark version of final logo (variation 7): all cream on deep green.
+     Same 100 grid as logo_mark.xml: sun centre (50,36) r14,
+     waves y=66 / y=82, stroke 6 round cap. Used by the splash. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp" android:height="100dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+    <path android:fillColor="#FEFEE3"
+        android:pathData="M36,36 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0" />
+    <path android:strokeColor="#FEFEE3" android:strokeWidth="6" android:strokeLineCap="round"
+        android:pathData="M14,66 Q32,56 50,66 T86,66" />
+    <path android:strokeColor="#FEFEE3" android:strokeWidth="6" android:strokeLineCap="round"
+        android:pathData="M14,82 Q32,72 50,82 T86,82" />
+</vector>
