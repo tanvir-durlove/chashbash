@@ -38,8 +38,8 @@ jobs:
       - name: Lint, unit tests, debug and release APK
         run: gradle lintDebug testDebugUnitTest assembleDebug assembleRelease --stacktrace
 
- - name: Record Roborazzi screenshots
-        run: gradle recordRoborazziDebug --stacktrace
+         - name: Record Roborazzi screenshots
+              run: gradle recordRoborazziDebug --stacktrace
 
       - name: Upload Roborazzi screenshots
         if: always()
