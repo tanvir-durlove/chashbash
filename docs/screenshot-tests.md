@@ -6,6 +6,15 @@ show up as image diffs in PRs instead of on Tanvir's phone.
 
 - Tests: `app/src/test/java/com/tanvir/chashbash/screenshot/ScreenshotTest.kt`
 - Goldens (committed): `app/src/test/screenshots/*.png`
+- Output dir: Roborazzi's **default** is `app/build/outputs/roborazzi/`
+  (run 49989317228 recorded there, so the workflow upload of
+  `app/src/test/screenshots/` found nothing and no artifact was
+  produced). `app/build.gradle.kts` therefore sets
+  `roborazzi { outputDir.set(file("src/test/screenshots")) }`, so
+  `recordRoborazziDebug` writes goldens to `app/src/test/screenshots/`
+  and the workflow upload path below stays correct as-is. If that
+  Gradle block is ever removed, the workflow path must change to
+  `app/build/outputs/roborazzi/` instead.
 - Captures (16, P0 scorecard): Home, Home under a night (dark-mode)
   qualifier proving the forced light theme, onboarding welcome +
   choose, login, planning, crop analysing (CalmLoading), planning

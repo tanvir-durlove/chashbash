@@ -205,6 +205,13 @@ configurations.configureEach {
 
 
 
+// Roborazzi's default output dir is build/outputs/roborazzi, which CI
+// clean/artifacts would miss; record goldens straight into the committed
+// location the workflow uploads (docs/screenshot-tests.md).
+roborazzi {
+    outputDir.set(file("src/test/screenshots"))
+}
+
 // Screenshot verify stays skipped until the first goldens are recorded
 // and committed under src/test/screenshots (docs/screenshot-tests.md).
 tasks.matching { it.name == "verifyRoborazziDebug" }.configureEach {
