@@ -108,3 +108,7 @@ Locally recorded goldens may diff against CI — prefer CI-recorded ones.
   system properties the plugin forwards to the test JVM. If a record
   run produces no PNGs and reports all tests skipped, that forwarding
   changed upstream — check the plugin release notes first.
+- **Analysing overlay**: the crop analysing capture must show only the
+  full-screen CalmLoading cover — no horizon header, tabs, or form.
+  Planning numeric inputs display Bangla numerals (৫০০০০০) via
+  VisualTransformation while storing Latin digits.
