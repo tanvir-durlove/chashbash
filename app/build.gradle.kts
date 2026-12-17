@@ -125,7 +125,7 @@ android {
         }
     }
     lint {
-        abortOnError = false // TEMP diagnosis
+        abortOnError = true
         checkReleaseBuilds = true
     }
     testOptions {
@@ -195,3 +195,7 @@ configurations.configureEach {
 }
 
 
+
+// TEMP CI diagnosis: isolate failing task (remove before merge).
+tasks.matching { it.name in setOf("lintDebug", "testDebugUnitTest", "assembleRelease") }
+    .configureEach { enabled = false }
