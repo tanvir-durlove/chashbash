@@ -5,9 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +26,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -43,6 +42,7 @@ import com.tanvir.chashbash.feature.tracking.TasksScreen
 import com.tanvir.chashbash.feature.training.TrainingScreen
 import com.tanvir.chashbash.feature.training.VideoDownloadSection
 import com.tanvir.chashbash.ui.AppShell
+import com.tanvir.chashbash.ui.SplashScreen
 import com.tanvir.chashbash.ui.theme.ChashbashTheme
 import org.junit.Assume
 import org.junit.Before
@@ -191,7 +191,7 @@ class ScreenshotTest {
     }
 
     // Crop analysing state: pause the test clock before the tap so the
-    // 900ms CalmLoading window is captured, not the finished result.
+    // 900ms full-screen CalmLoading overlay is captured, not the result.
     @Test
     fun planning_analysing_light() {
         acknowledgeDisclaimer()
@@ -210,7 +210,7 @@ class ScreenshotTest {
         acknowledgeDisclaimer()
         setScreen { PlanningScreen() }
         composeRule.onAllNodes(hasSetTextAction()).onFirst()
-            .performTextInput("500000")
+            .performTextReplacement("500000")
         composeRule.onNodeWithText(string(R.string.planning_calculate))
             .performClick()
         composeRule.waitForIdle()
@@ -259,33 +259,22 @@ class ScreenshotTest {
         composeRule.onRoot().captureRoboImage()
     }
 
-    // There is no splash composable: Android 12+ splash is the cream
-    // window background + logo_mark (res/values-v31/themes.xml). This
-    // mirrors that pair so a logo/background change shows as a diff.
+    // Real SplashScreen (deep green, cream logo, wordmark, tagline),
+    // not a mirror: pause the clock before composing, then advance
+    // ~1300ms so the logo is drawn and wordmark/tagline have faded in
+    // (sequence is 1400ms; onFinished is a no-op here).
     @Test
     fun splash_logo_light() {
-        setScreen {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color(0xFFFEFEE3)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Image(
-                        painter = painterResource(R.drawable.logo_mark),
-                        contentDescription = stringResource(R.string.app_name),
-                        modifier = Modifier.size(160.dp),
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = Color(0xFF2C6E49),
-                    )
-                }
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            ChashbashTheme() {
+                SplashScreen(
+                    tagline = stringResource(R.string.splash_tagline),
+                    onFinished = {},
+                )
             }
         }
+        composeRule.mainClock.advanceTimeBy(1300)
         composeRule.onRoot().captureRoboImage()
     }
 

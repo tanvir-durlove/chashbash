@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -557,6 +558,7 @@ private val BorderTone = Color(0xFFDCE8DC)
 @Composable
 fun TrainingScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
     val context = LocalContext.current
+    val language = LocalConfiguration.current.locales[0].language
     val store = remember { TrainingProgressStore(context) }
     var completed by remember(dataEpoch) { mutableStateOf(store.completedLessonIds()) }
     var completedSteps by remember(dataEpoch) { mutableStateOf(store.completedStepIds()) }
@@ -634,7 +636,11 @@ fun TrainingScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = stringResource(R.string.training_progress, doneCount, lessons.size),
+            // %d args stay Int; map digits on the formatted string.
+            text = localizeDigits(
+                stringResource(R.string.training_progress, doneCount, lessons.size),
+                language,
+            ),
             style = MaterialTheme.typography.titleSmall,
         )
         LinearProgressIndicator(
@@ -688,6 +694,7 @@ private fun trackTitleRes(track: LessonTrack): Int = when (track) {
 /** "আজকের ধাপ" hero: exactly one next step, one primary button. */
 @Composable
 private fun TodayStepHero(next: NextLearning, completedSteps: Set<String>, onStart: () -> Unit) {
+    val language = LocalConfiguration.current.locales[0].language
     val lesson = next.lesson
     val stepText = if (next.isCheck) {
         lessonChecks[lesson.id]?.let { stringResource(it) }
@@ -728,10 +735,13 @@ private fun TodayStepHero(next: NextLearning, completedSteps: Set<String>, onSta
             )
             if (!next.isCheck) {
                 Text(
-                    text = stringResource(
-                        R.string.lesson_step_counter,
-                        next.stepIndex + 1,
-                        lesson.stepRes.size,
+                    text = localizeDigits(
+                        stringResource(
+                            R.string.lesson_step_counter,
+                            next.stepIndex + 1,
+                            lesson.stepRes.size,
+                        ),
+                        language,
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Cream.copy(alpha = 0.85f),
@@ -745,7 +755,7 @@ private fun TodayStepHero(next: NextLearning, completedSteps: Set<String>, onSta
                 )
                 measurementHighlight(text)?.let { measurement ->
                     Text(
-                        text = measurement,
+                        text = localizeDigits(measurement, language),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = Cream,
@@ -807,6 +817,7 @@ private fun LessonCard(
     isCurrent: Boolean,
     onClick: () -> Unit,
 ) {
+    val language = LocalConfiguration.current.locales[0].language
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
@@ -834,7 +845,7 @@ private fun LessonCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "$numberInTrack",
+                        text = localizeDigits(numberInTrack.toString(), language),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MediumGreen,
                     )
@@ -848,7 +859,10 @@ private fun LessonCard(
                             text = if (isDone) {
                                 stringResource(R.string.lesson_done)
                             } else {
-                                stringResource(R.string.lesson_steps, lesson.stepRes.size)
+                                localizeDigits(
+                                    stringResource(R.string.lesson_steps, lesson.stepRes.size),
+                                    language,
+                                )
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = SecondaryText,
@@ -957,6 +971,7 @@ private fun StepScreen(
     onOpenNextLesson: (Lesson) -> Unit,
 ) {
     val context = LocalContext.current
+    val language = LocalConfiguration.current.locales[0].language
     val reducedMotion = remember {
         Settings.Global.getFloat(
             context.contentResolver,
@@ -1019,10 +1034,13 @@ private fun StepScreen(
             )
             if (!isCheckStage) {
                 Text(
-                    text = stringResource(
-                        R.string.lesson_step_counter,
-                        currentStepIndex + 1,
-                        lesson.stepRes.size,
+                    text = localizeDigits(
+                        stringResource(
+                            R.string.lesson_step_counter,
+                            currentStepIndex + 1,
+                            lesson.stepRes.size,
+                        ),
+                        language,
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = SecondaryText,
@@ -1053,7 +1071,7 @@ private fun StepScreen(
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                 ) {
                     Text(
-                        text = measurement,
+                        text = localizeDigits(measurement, language),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = DeepGreen,

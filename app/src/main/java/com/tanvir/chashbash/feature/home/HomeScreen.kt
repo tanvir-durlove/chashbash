@@ -51,6 +51,7 @@ import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -82,6 +83,15 @@ import com.tanvir.chashbash.ui.DisclaimerDialog
 import java.text.NumberFormat
 import java.util.Locale
 import com.tanvir.chashbash.ui.theme.ChashbashTheme
+
+/** Bangla digits in Bangla, Latin digits otherwise. */
+private fun bnDigits(text: String, language: String): String {
+    if (language == "en") return text
+    val digits = "০১২৩৪৫৬৭৮৯"
+    // Only Latin digits map: Bangla digits pass through untouched
+    // (Char.isDigit() is also true for them; indexing would crash).
+    return text.map { ch -> if (ch in '0'..'9') digits[ch - '0'] else ch }.joinToString("")
+}
 
 // Design tokens (P0 checklist): card radius 24, CTA 52dp / radius 16 in
 // deep green, screen padding 24, gap 12.
@@ -497,6 +507,7 @@ fun HomeScreen(
                 }
             }
         } else {
+            val language = LocalConfiguration.current.locales[0].language
             val format = NumberFormat.getNumberInstance(Locale.US)
             savedPlans.forEach { plan ->
                 Card(
@@ -508,12 +519,16 @@ fun HomeScreen(
                         .padding(bottom = 12.dp),
                 ) {
                     Text(
-                        text = stringResource(
-                            R.string.home_plan_summary,
-                            plan.cattleCountMin,
-                            plan.cattleCountMax,
-                            format.format(plan.setupCostMinBdt),
-                            format.format(plan.setupCostMaxBdt),
+                        // %d counts + Locale.US costs; map digits for bn.
+                        text = bnDigits(
+                            stringResource(
+                                R.string.home_plan_summary,
+                                plan.cattleCountMin,
+                                plan.cattleCountMax,
+                                format.format(plan.setupCostMinBdt),
+                                format.format(plan.setupCostMaxBdt),
+                            ),
+                            language,
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp),
@@ -521,8 +536,11 @@ fun HomeScreen(
                     Text(
                         text = stringResource(
                             R.string.home_plan_saved_on,
-                            SimpleDateFormat("yyyy-MM-dd", Locale.US)
-                                .format(Date(plan.savedAtEpochMs)),
+                            bnDigits(
+                                SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                                    .format(Date(plan.savedAtEpochMs)),
+                                language,
+                            ),
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(start = 24.dp, end = 24.dp),

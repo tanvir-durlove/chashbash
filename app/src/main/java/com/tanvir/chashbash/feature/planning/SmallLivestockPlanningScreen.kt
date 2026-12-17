@@ -32,8 +32,6 @@ import com.tanvir.chashbash.domain.planning.SmallLivestockKind
 import com.tanvir.chashbash.domain.planning.SmallLivestockPlanCalculator
 import com.tanvir.chashbash.domain.planning.SmallLivestockPlanInput
 import com.tanvir.chashbash.domain.planning.SmallLivestockPlanResult
-import java.text.NumberFormat
-import java.util.Locale
 
 private enum class SmallPlanMode { BUDGET, COUNT }
 
@@ -57,14 +55,17 @@ fun SmallLivestockPlanningScreen(
         )
     }
     var mode by rememberSaveable { mutableStateOf(SmallPlanMode.BUDGET) }
-    var amountText by rememberSaveable { mutableStateOf("") }
+    // Prefilled budget so the slider and field start in sync.
+    val defaultBudget = if (isGoat) "100000" else "200000"
+    val defaultCount = if (isGoat) "10" else "500"
+    var amountText by rememberSaveable { mutableStateOf(defaultBudget) }
+    val language = planningLanguage()
     var result by remember { mutableStateOf<SmallLivestockPlanResult?>(null) }
     var showError by rememberSaveable { mutableStateOf(false) }
     var ownPriceText by rememberSaveable { mutableStateOf("") }
     var ownFeedText by rememberSaveable { mutableStateOf("") }
     var saved by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
-    val format = NumberFormat.getNumberInstance(Locale.US)
 
     Column(
         modifier = modifier
@@ -107,12 +108,18 @@ fun SmallLivestockPlanningScreen(
         ) {
             PlanningChip(
                 selected = mode == SmallPlanMode.BUDGET,
-                onClick = { mode = SmallPlanMode.BUDGET },
+                onClick = {
+                    if (mode != SmallPlanMode.BUDGET) amountText = defaultBudget
+                    mode = SmallPlanMode.BUDGET
+                },
                 label = { Text(stringResource(R.string.planning_mode_budget)) },
             )
             PlanningChip(
                 selected = mode == SmallPlanMode.COUNT,
-                onClick = { mode = SmallPlanMode.COUNT },
+                onClick = {
+                    if (mode != SmallPlanMode.COUNT) amountText = defaultCount
+                    mode = SmallPlanMode.COUNT
+                },
                 label = {
                     Text(
                         stringResource(
@@ -147,6 +154,16 @@ fun SmallLivestockPlanningScreen(
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth(),
         )
+        if (mode == SmallPlanMode.BUDGET) {
+            BudgetSlider(
+                amountText = amountText,
+                onAmountChange = { amountText = it },
+                minBdt = if (isGoat) 20_000L else 50_000L,
+                maxBdt = if (isGoat) 500_000L else 1_000_000L,
+                stepBdt = if (isGoat) 5_000L else 10_000L,
+                language = language,
+            )
+        }
         OutlinedTextField(
             value = ownPriceText,
             onValueChange = { ownPriceText = it.filter { ch -> ch.isDigit() } },
@@ -221,9 +238,13 @@ fun SmallLivestockPlanningScreen(
                     }
                     Text(
                         text = stringResource(
-                            if (isGoat) R.string.goat_result_count else R.string.poultry_result_count,
-                            plan.headCountRange.first,
-                            plan.headCountRange.last,
+                            if (isGoat) {
+                                R.string.goat_result_count
+                            } else {
+                                R.string.poultry_result_count
+                            },
+                            formatPlanningNumber(plan.headCountRange.first, language),
+                            formatPlanningNumber(plan.headCountRange.last, language),
                         ),
                         style = MaterialTheme.typography.titleMedium,
                     )
@@ -231,10 +252,11 @@ fun SmallLivestockPlanningScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         text = stringResource(
                             R.string.small_setup_cost,
-                            format.format(plan.totalSetupCostBdt.minBdt),
-                            format.format(plan.totalSetupCostBdt.maxBdt),
+                            formatPlanningNumber(plan.totalSetupCostBdt.minBdt, language),
+                            formatPlanningNumber(plan.totalSetupCostBdt.maxBdt, language),
                         ),
                     )
+                    RangeRibbon(plan.totalSetupCostBdt, language)
                     Text(
                         text = stringResource(
                             if (kind == SmallLivestockKind.POULTRY_LAYER) {
@@ -242,8 +264,8 @@ fun SmallLivestockPlanningScreen(
                             } else {
                                 R.string.small_cycle_feed
                             },
-                            format.format(plan.firstCycleFeedCostBdt.minBdt),
-                            format.format(plan.firstCycleFeedCostBdt.maxBdt),
+                            formatPlanningNumber(plan.firstCycleFeedCostBdt.minBdt, language),
+                            formatPlanningNumber(plan.firstCycleFeedCostBdt.maxBdt, language),
                         ),
                     )
                     Text(
@@ -253,15 +275,15 @@ fun SmallLivestockPlanningScreen(
                                 SmallLivestockKind.POULTRY_LAYER -> R.string.layer_income
                                 else -> R.string.poultry_income
                             },
-                            format.format(plan.cycleIncomeBdt.minBdt),
-                            format.format(plan.cycleIncomeBdt.maxBdt),
+                            formatPlanningNumber(plan.cycleIncomeBdt.minBdt, language),
+                            formatPlanningNumber(plan.cycleIncomeBdt.maxBdt, language),
                         ),
                     )
                     Text(
                         text = stringResource(
                             R.string.small_shed_area,
-                            plan.shedSqFt.first,
-                            plan.shedSqFt.last,
+                            formatPlanningNumber(plan.shedSqFt.first, language),
+                            formatPlanningNumber(plan.shedSqFt.last, language),
                         ),
                     )
                     if (kind == SmallLivestockKind.GOAT_BREEDING) {

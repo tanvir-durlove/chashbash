@@ -2,7 +2,6 @@ package com.tanvir.chashbash.feature.onboarding
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,7 +35,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.feature.auth.LoginScreen
-import com.tanvir.chashbash.ui.FieldHorizon
 
 // Design tokens (P0 checklist): card radius 24, CTA 52dp / radius 16 in
 // deep green, screen padding 24, gap 12.
@@ -48,16 +46,17 @@ private val CtaShape = RoundedCornerShape(16.dp)
 /** One starting path; [planningTab] matches PlanningScreen's tab order. */
 private data class StartingPath(
     val planningTab: Int,
-    val glyph: String,
+    val iconRes: Int,
     val titleRes: Int,
     val descRes: Int,
 )
 
+// Brand line icons (cream on deep green), never emoji glyphs.
 private val StartingPaths = listOf(
-    StartingPath(0, "🐄", R.string.onboarding_cattle, R.string.onboarding_cattle_desc),
-    StartingPath(1, "🐐", R.string.onboarding_goat, R.string.onboarding_goat_desc),
-    StartingPath(2, "🐔", R.string.onboarding_poultry, R.string.onboarding_poultry_desc),
-    StartingPath(3, "🌾", R.string.onboarding_crop, R.string.onboarding_crop_desc),
+    StartingPath(0, R.drawable.icon_path_cattle, R.string.onboarding_cattle, R.string.onboarding_cattle_desc),
+    StartingPath(1, R.drawable.icon_path_goat, R.string.onboarding_goat, R.string.onboarding_goat_desc),
+    StartingPath(2, R.drawable.icon_path_poultry, R.string.onboarding_poultry, R.string.onboarding_poultry_desc),
+    StartingPath(3, R.drawable.icon_path_crop, R.string.onboarding_crop, R.string.onboarding_crop_desc),
 )
 
 /**
@@ -85,18 +84,17 @@ fun OnboardingScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Image(
-            painter = painterResource(R.drawable.illustration_onboarding_dawn_field),
-            contentDescription = stringResource(R.string.illustration_desc),
-            modifier = Modifier.fillMaxWidth().height(180.dp),
-        )
-        FieldHorizon(growth = 0.2f + step * 0.3f)
         when (step) {
             0 -> {
                 Image(
+                    painter = painterResource(R.drawable.illustration_onboarding_dawn_field),
+                    contentDescription = stringResource(R.string.illustration_desc),
+                    modifier = Modifier.fillMaxWidth().height(160.dp),
+                )
+                Image(
                     painter = painterResource(R.drawable.logo_mark),
                     contentDescription = stringResource(R.string.app_name),
-                    modifier = Modifier.size(96.dp),
+                    modifier = Modifier.size(80.dp),
                 )
                 Text(
                     text = stringResource(R.string.onboarding_title),
@@ -146,18 +144,22 @@ fun OnboardingScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(
-                            modifier = Modifier.padding(24.dp),
+                            modifier = Modifier.padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Surface(
                                 shape = CircleShape,
                                 color = DeepGreen,
-                                modifier = Modifier.size(48.dp),
+                                modifier = Modifier.size(40.dp),
                             ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Text(text = path.glyph)
-                                }
+                                Image(
+                                    painter = painterResource(path.iconRes),
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .padding(6.dp)
+                                        .size(28.dp),
+                                )
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(

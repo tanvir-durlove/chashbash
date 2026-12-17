@@ -43,7 +43,10 @@ fun ProvenanceInfo(provenance: DataProvenance, areaName: String? = null) {
             text = stringResource(
                 R.string.provenance_line,
                 source,
-                provenance.dataDate.format(DateTimeFormatter.ISO_LOCAL_DATE),
+                localizePlanningDigits(
+                    provenance.dataDate.format(DateTimeFormatter.ISO_LOCAL_DATE),
+                    planningLanguage(),
+                ),
                 area,
                 confidence,
             ),

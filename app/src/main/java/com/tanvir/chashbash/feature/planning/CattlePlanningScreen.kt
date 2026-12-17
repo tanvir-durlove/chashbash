@@ -42,8 +42,6 @@ import com.tanvir.chashbash.domain.planning.CattlePurpose
 import com.tanvir.chashbash.domain.planning.DataArea
 import com.tanvir.chashbash.domain.planning.DataSource
 import java.time.LocalDate
-import java.text.NumberFormat
-import java.util.Locale
 
 private enum class PlanMode { BUDGET, COUNT }
 
@@ -51,7 +49,8 @@ private enum class PlanMode { BUDGET, COUNT }
 @Composable
 fun CattlePlanningScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
     var mode by rememberSaveable { mutableStateOf(PlanMode.BUDGET) }
-    var amountText by rememberSaveable { mutableStateOf("") }
+    var amountText by rememberSaveable { mutableStateOf("500000") }
+    val language = planningLanguage()
     var purpose by rememberSaveable { mutableStateOf(CattlePurpose.DAIRY) }
     var result by remember { mutableStateOf<CattlePlanResult?>(null) }
     val draftContext = LocalContext.current
@@ -80,12 +79,18 @@ fun CattlePlanningScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
         ) {
             PlanningChip(
                 selected = mode == PlanMode.BUDGET,
-                onClick = { mode = PlanMode.BUDGET },
+                onClick = {
+                    if (mode != PlanMode.BUDGET) amountText = "500000"
+                    mode = PlanMode.BUDGET
+                },
                 label = { Text(stringResource(R.string.planning_mode_budget)) },
             )
             PlanningChip(
                 selected = mode == PlanMode.COUNT,
-                onClick = { mode = PlanMode.COUNT },
+                onClick = {
+                    if (mode != PlanMode.COUNT) amountText = "5"
+                    mode = PlanMode.COUNT
+                },
                 label = { Text(stringResource(R.string.planning_mode_count)) },
             )
         }
@@ -108,6 +113,16 @@ fun CattlePlanningScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth(),
         )
+        if (mode == PlanMode.BUDGET) {
+            BudgetSlider(
+                amountText = amountText,
+                onAmountChange = { amountText = it },
+                minBdt = 50_000L,
+                maxBdt = 2_000_000L,
+                stepBdt = 10_000L,
+                language = language,
+            )
+        }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -208,7 +223,7 @@ fun CattlePlanningScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
         }
         PlanningResultInterstitial(result)
         result?.let { plan ->
-            PlanResultCard(plan)
+            PlanResultCard(plan, language)
             if (usedOwnPrices) {
                 Text(
                     text = stringResource(R.string.planning_own_prices_used),
@@ -238,7 +253,7 @@ fun CattlePlanningScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
 }
 
 @Composable
-private fun PlanResultCard(result: CattlePlanResult) {
+private fun PlanResultCard(result: CattlePlanResult, language: String) {
     PlanningCard {
         Column(
             modifier = Modifier.padding(24.dp),
@@ -253,32 +268,41 @@ private fun PlanResultCard(result: CattlePlanResult) {
             }
             ResultRow(
                 stringResource(R.string.result_cattle_count),
-                "${result.cattleCountRange.first}–${result.cattleCountRange.last}",
+                formatPlanningRange(
+                    result.cattleCountRange.first,
+                    result.cattleCountRange.last,
+                    language,
+                ),
             )
             ResultRow(
                 stringResource(R.string.result_setup_cost),
-                formatRange(result.totalSetupCostBdt),
+                formatPlanningMoneyRange(result.totalSetupCostBdt, language),
             )
+            // Range ribbon + low/midway/high scenarios for setup cost.
+            RangeRibbon(result.totalSetupCostBdt, language)
             ResultRow(
                 stringResource(R.string.result_monthly_feed),
-                formatRange(result.monthlyFeedCostBdt),
+                formatPlanningMoneyRange(result.monthlyFeedCostBdt, language),
             )
             ResultRow(
                 stringResource(R.string.result_working_capital),
-                formatRange(result.workingCapitalBdt),
+                formatPlanningMoneyRange(result.workingCapitalBdt, language),
             )
             result.monthlyMilkIncomeBdt?.let {
-                ResultRow(stringResource(R.string.result_milk_income), formatRange(it))
+                ResultRow(
+                    stringResource(R.string.result_milk_income),
+                    formatPlanningMoneyRange(it, language),
+                )
             }
             ResultRow(
                 stringResource(R.string.result_shed_size),
-                "${result.shedSqFt.first}–${result.shedSqFt.last} " +
-                    stringResource(R.string.unit_sqft),
+                formatPlanningRange(result.shedSqFt.first, result.shedSqFt.last, language) +
+                    " " + stringResource(R.string.unit_sqft),
             )
             ResultRow(
                 stringResource(R.string.result_land_size),
-                "${result.landSqFt.first}–${result.landSqFt.last} " +
-                    stringResource(R.string.unit_sqft),
+                formatPlanningRange(result.landSqFt.first, result.landSqFt.last, language) +
+                    " " + stringResource(R.string.unit_sqft),
             )
             Text(
                 text = stringResource(R.string.planning_confidence_warning),
@@ -314,7 +338,3 @@ private fun ResultRow(label: String, value: String) {
     }
 }
 
-private fun formatRange(range: PriceRange): String {
-    val format = NumberFormat.getNumberInstance(Locale.US)
-    return "৳${format.format(range.minBdt)}–৳${format.format(range.maxBdt)}"
-}

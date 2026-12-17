@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -34,6 +35,7 @@ import com.tanvir.chashbash.data.TaskProgressStore
 @Composable
 fun TasksScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
     val context = LocalContext.current
+    val language = LocalConfiguration.current.locales[0].language
     val hasPlan = remember(dataEpoch) { SavedPlanStore(context).load().isNotEmpty() }
     val tasks = listOf(
         "visit_office" to R.string.task_visit_office,
@@ -65,10 +67,14 @@ fun TasksScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
             ),
         )
         Text(
-            text = stringResource(
-                R.string.tasks_progress,
-                done.count { id -> id in allTaskIds },
-                allTaskIds.size,
+            // %d args stay Int; map digits on the formatted string.
+            text = bnDigits(
+                stringResource(
+                    R.string.tasks_progress,
+                    done.count { id -> id in allTaskIds },
+                    allTaskIds.size,
+                ),
+                language,
             ),
             style = MaterialTheme.typography.titleSmall,
         )

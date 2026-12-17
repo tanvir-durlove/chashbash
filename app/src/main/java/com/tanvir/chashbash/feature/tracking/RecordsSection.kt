@@ -3,6 +3,8 @@ package com.tanvir.chashbash.feature.tracking
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -47,13 +50,25 @@ private fun categoryLabelRes(category: RecordCategory): Int = when (category) {
     RecordCategory.OTHER -> R.string.record_cat_other
 }
 
-private fun taka(amount: Long): String =
-    "৳" + NumberFormat.getNumberInstance(Locale.US).format(amount)
+/** Bangla digits in Bangla, Latin digits otherwise. */
+internal fun bnDigits(text: String, language: String): String {
+    if (language == "en") return text
+    val digits = "০১২৩৪৫৬৭৮৯"
+    // Only Latin digits map: Bangla digits pass through untouched
+    // (Char.isDigit() is also true for them; indexing would crash).
+    return text.map { ch -> if (ch in '0'..'9') digits[ch - '0'] else ch }.joinToString("")
+}
+
+private fun taka(amount: Long, language: String): String =
+    // Locale.US first for stable grouping, then map digits: ৳০ in Bangla.
+    "৳" + bnDigits(NumberFormat.getNumberInstance(Locale.US).format(amount), language)
 
 /** Expense/income notebook with running totals; stored only on this phone. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RecordsSection(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
     val context = LocalContext.current
+    val language = LocalConfiguration.current.locales[0].language
     val store = remember { FarmRecordStore(context) }
     var records by remember(dataEpoch) { mutableStateOf(store.load()) }
     var type by remember { mutableStateOf(RecordType.EXPENSE) }
@@ -71,13 +86,21 @@ fun RecordsSection(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
         Text(text = stringResource(R.string.records_subtitle))
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = stringResource(R.string.records_total_expense, taka(summary.totalExpenseBdt)))
-                Text(text = stringResource(R.string.records_total_income, taka(summary.totalIncomeBdt)))
+                Text(text = stringResource(R.string.records_total_expense, taka(summary.totalExpenseBdt, language)))
+                Text(text = stringResource(R.string.records_total_income, taka(summary.totalIncomeBdt, language)))
                 Text(
-                    text = stringResource(R.string.records_balance, taka(summary.balanceBdt)),
+                    text = stringResource(R.string.records_balance, taka(summary.balanceBdt, language)),
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
+        }
+        if (records.isEmpty()) {
+            Image(
+                painter = painterResource(R.drawable.illustration_records_empty_ledger),
+                contentDescription = stringResource(R.string.illustration_desc),
+                modifier = Modifier.fillMaxWidth().height(150.dp),
+            )
+            Text(text = stringResource(R.string.records_empty))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
@@ -91,15 +114,16 @@ fun RecordsSection(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
                 label = { Text(stringResource(R.string.record_type_income)) },
             )
         }
-        RecordCategory.entries.chunked(3).forEach { rowCategories ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                rowCategories.forEach { cat ->
-                    FilterChip(
-                        selected = category == cat,
-                        onClick = { category = cat },
-                        label = { Text(stringResource(categoryLabelRes(cat))) },
-                    )
-                }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            RecordCategory.entries.forEach { cat ->
+                FilterChip(
+                    selected = category == cat,
+                    onClick = { category = cat },
+                    label = { Text(stringResource(categoryLabelRes(cat))) },
+                )
             }
         }
         OutlinedTextField(
@@ -130,14 +154,6 @@ fun RecordsSection(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
         ) {
             Text(text = stringResource(R.string.record_add))
         }
-        if (records.isEmpty()) {
-            Image(
-                painter = painterResource(R.drawable.illustration_records_empty_ledger),
-                contentDescription = stringResource(R.string.illustration_desc),
-                modifier = Modifier.fillMaxWidth().height(150.dp),
-            )
-            Text(text = stringResource(R.string.records_empty))
-        }
         records.forEach { record ->
             Card(modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -152,12 +168,12 @@ fun RecordsSection(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
                                 } else {
                                     R.string.record_line_income
                                 },
-                                taka(record.amountBdt),
+                                taka(record.amountBdt, language),
                                 stringResource(categoryLabelRes(record.category)),
                             ),
                             style = MaterialTheme.typography.titleSmall,
                         )
-                        val date = LocalDate.ofEpochDay(record.epochDay).toString()
+                        val date = bnDigits(LocalDate.ofEpochDay(record.epochDay).toString(), language)
                         Text(text = if (record.note.isBlank()) date else "$date · ${record.note}")
                     }
                     TextButton(

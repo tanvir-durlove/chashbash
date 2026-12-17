@@ -52,11 +52,8 @@ private const val ReducedMotionHoldMillis = 700L
  * Deep-green splash: alpana one-line cream drawing, logo (sun + field
  * lines, all cream on deep green), serif wordmark, then [tagline].
  *
- * TAGLINE GAP: the checklist tagline has no dedicated string resource
- * yet (only home_tagline / onboarding_subtitle, with different copy),
- * and strings.xml is out of scope here, so [tagline] defaults to null
- * and is simply not shown until that string exists. Pass
- * stringResource(...) once it does; nothing else needs to change.
+ * MainActivity passes R.string.splash_tagline; [tagline] stays
+ * nullable only so previews/tests may omit it.
  *
  * Reduced motion: static logo + wordmark, no drawing animation.
  */
@@ -102,7 +99,7 @@ fun SplashScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(horizontal = 32.dp),
         ) {
-            Canvas(modifier = Modifier.size(200.dp)) {
+            Canvas(modifier = Modifier.size(220.dp)) {
                 val cream = ChashbashColors.Background
                 // Alpana one-line ring, drawn over the first 600ms.
                 val alpanaFraction = (p * SplashMillis / 600f).coerceIn(0f, 1f)
@@ -177,8 +174,8 @@ fun SplashScreen(
             Text(
                 text = appName,
                 style = MaterialTheme.typography.displayLarge.copy(
-                    fontSize = 36.sp,
-                    lineHeight = 44.sp,
+                    fontSize = 48.sp,
+                    lineHeight = 58.sp,
                 ),
                 color = ChashbashColors.Background,
                 modifier = Modifier.alpha(wordmarkAlpha),
@@ -189,7 +186,7 @@ fun SplashScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = tagline,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     color = ChashbashColors.Background.copy(alpha = 0.85f),
                     modifier = Modifier.alpha(taglineAlpha),
                 )
