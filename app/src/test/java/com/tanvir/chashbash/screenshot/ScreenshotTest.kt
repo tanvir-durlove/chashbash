@@ -47,7 +47,7 @@ import org.robolectric.annotation.GraphicsMode
  *
  * Every capture is the same fixed device: 393x852dp, xxhdpi, Bangla
  * (bn-rBD, the app default), portrait, light theme forced both by the
- * notnight qualifier and ChashbashTheme(darkTheme = false) — the app
+ * notnight qualifier and ChashbashTheme() — the app
  * must never render dark (Tanvir, 2026-12-16).
  *
  * SDK is pinned to 35 because Robolectric needs JDK 21 to simulate
@@ -88,7 +88,7 @@ class ScreenshotTest {
 
     private fun setScreen(content: @Composable () -> Unit) {
         composeRule.setContent {
-            ChashbashTheme(darkTheme = false) {
+            ChashbashTheme() {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
