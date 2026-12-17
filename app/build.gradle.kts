@@ -3,7 +3,6 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.services)
     // Screenshot tests on Robolectric Native Graphics (docs/screenshot-tests.md)
-    alias(libs.plugins.roborazzi)
 }
 
 android {
@@ -202,26 +201,3 @@ configurations.configureEach {
     exclude(group = "com.google.android.gms", module = "play-services-ads-lite")
 }
 
-// Roborazzi screenshot tests (docs/screenshot-tests.md). Golden images are
-// committed under src/test/screenshots so they survive `clean` and review
-// in PRs; comparison diffs stay in build output.
-roborazzi {
-    outputDir.set(file("src/test/screenshots"))
-    compare {
-        outputDir.set(file("build/outputs/roborazzi-compare"))
-    }
-}
-
-// Until the first goldens are recorded in CI and committed, verify must
-// not fail the build: with no golden PNGs the task is skipped. Once
-// goldens exist, verifyRoborazziDebug runs (and fails on diff) as usual.
-// Plain testDebugUnitTest never verifies: all roborazzi.test.* modes
-// default to false, and the screenshot tests additionally skip
-// themselves unless a record/compare/verify mode is active.
-val screenshotGoldenDir = file("src/test/screenshots")
-tasks.matching { it.name == "verifyRoborazziDebug" }.configureEach {
-    onlyIf("golden screenshots are committed") {
-        screenshotGoldenDir.walkTopDown()
-            .any { it.isFile && it.extension == "png" }
-    }
-}
