@@ -1,9 +1,6 @@
 package com.tanvir.chashbash.feature.planning
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -38,7 +35,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.tanvir.chashbash.R
 import com.tanvir.chashbash.feature.ads.PlanningResultInterstitial
-import com.tanvir.chashbash.ui.CalmLoading
 import com.tanvir.chashbash.ui.theme.ChashbashColors
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.delay
@@ -54,7 +50,10 @@ import java.util.Calendar
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun CropPlanningScreen(modifier: Modifier = Modifier) {
+fun CropPlanningScreen(
+    modifier: Modifier = Modifier,
+    onAnalysingChange: (Boolean) -> Unit = {},
+) {
     var landText by rememberSaveable { mutableStateOf("") }
     var budgetText by rememberSaveable { mutableStateOf("") }
     var soil by rememberSaveable { mutableStateOf(SoilType.LOAM) }
@@ -81,7 +80,8 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
             )
             OutlinedTextField(
                 value = landText,
-                onValueChange = { landText = it.filter { ch -> ch.isDigit() || ch == '.' } },
+                onValueChange = { landText = normalizeTypedDigits(it).filter { ch -> ch in '0'..'9' || ch == '.' } },
+                visualTransformation = BanglaDigitsVisualTransformation(language),
                 label = { Text(stringResource(R.string.crop_land_label)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
@@ -90,7 +90,8 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
             )
             OutlinedTextField(
                 value = budgetText,
-                onValueChange = { budgetText = it.filter { ch -> ch.isDigit() } },
+                onValueChange = { budgetText = normalizeTypedDigits(it).filter { ch -> ch in '0'..'9' } },
+                visualTransformation = BanglaDigitsVisualTransformation(language),
                 label = { Text(stringResource(R.string.crop_budget_label)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
@@ -158,6 +159,7 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
                     } else {
                         showError = false
                         analysing = true
+                        onAnalysingChange(true)
                         scope.launch {
                             delay(900)
                             results = CropRecommender.recommend(
@@ -172,6 +174,7 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
                             ).filter { !it.excluded }.take(5)
                             searched = true
                             analysing = false
+                            onAnalysingChange(false)
                         }
                     }
                 },
@@ -264,23 +267,6 @@ fun CropPlanningScreen(modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            }
-        }
-        if (analysing) {
-            // Full-screen analysing state (P0 screenshot FAIL was a small
-            // loading under the form): cream cover, sun-rise CalmLoading
-            // centred with its calculating text, form input blocked.
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(ChashbashColors.Background)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                    ) {},
-                contentAlignment = Alignment.Center,
-            ) {
-                CalmLoading()
             }
         }
     }

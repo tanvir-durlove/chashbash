@@ -135,7 +135,8 @@ fun SmallLivestockPlanningScreen(
         }
         OutlinedTextField(
             value = amountText,
-            onValueChange = { amountText = it.filter { ch -> ch.isDigit() } },
+            onValueChange = { amountText = normalizeTypedDigits(it).filter { ch -> ch in '0'..'9' } },
+            visualTransformation = BanglaDigitsVisualTransformation(language),
             label = {
                 Text(
                     stringResource(
@@ -166,7 +167,8 @@ fun SmallLivestockPlanningScreen(
         }
         OutlinedTextField(
             value = ownPriceText,
-            onValueChange = { ownPriceText = it.filter { ch -> ch.isDigit() } },
+            onValueChange = { ownPriceText = normalizeTypedDigits(it).filter { ch -> ch in '0'..'9' } },
+            visualTransformation = BanglaDigitsVisualTransformation(language),
             label = { Text(stringResource(R.string.small_own_animal_price)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
@@ -175,7 +177,8 @@ fun SmallLivestockPlanningScreen(
         )
         OutlinedTextField(
             value = ownFeedText,
-            onValueChange = { ownFeedText = it.filter { ch -> ch.isDigit() } },
+            onValueChange = { ownFeedText = normalizeTypedDigits(it).filter { ch -> ch in '0'..'9' } },
+            visualTransformation = BanglaDigitsVisualTransformation(language),
             label = { Text(stringResource(R.string.small_own_feed)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
