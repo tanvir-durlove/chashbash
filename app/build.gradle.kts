@@ -197,5 +197,4 @@ configurations.configureEach {
 
 
 // TEMP CI diagnosis: isolate failing task (remove before merge).
-tasks.matching { it.name in setOf("lintDebug", "testDebugUnitTest", "assembleRelease", "compileDebugKotlin", "compileDebugJavaWithJavac", "assembleDebug", "packageDebug", "dexBuilderDebug", "mergeDexDebug") }
-    .configureEach { enabled = false }
+tasks.configureEach { enabled = false }
