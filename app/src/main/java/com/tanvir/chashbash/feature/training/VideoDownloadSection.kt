@@ -139,7 +139,10 @@ fun VideoDownloadSection(
 internal fun localizeDigits(text: String, language: String): String {
     if (language == "en") return text
     val bnDigits = "০১২৩৪৫৬৭৮৯"
-    return text.map { ch -> if (ch.isDigit()) bnDigits[ch - '0'] else ch }.joinToString("")
+    // Only Latin digits map: Char.isDigit() is also true for Bangla
+    // digits, and indexing bnDigits with those crashes (lesson video
+    // crash on Bangla-locale phones, T-26a).
+    return text.map { ch -> if (ch in '0'..'9') bnDigits[ch - '0'] else ch }.joinToString("")
 }
 
 /** One-decimal MB (600 KB is "০.৬ MB", not "১ MB"), Bangla digits in Bangla. */
@@ -148,7 +151,12 @@ internal fun formatVideoSizeMb(sizeBytes: Long, language: String): String =
 
 /** Duration chip text, e.g. "০:২৪" in Bangla, "0:24" in English. */
 internal fun formatVideoDuration(durationSeconds: Int, language: String): String =
-    localizeDigits("%d:%02d".format(durationSeconds / 60, durationSeconds % 60), language)
+    // Locale.US: default-locale formatting already emits Bangla digits
+    // on bn phones, which localizeDigits must not see twice.
+    localizeDigits(
+        String.format(Locale.US, "%d:%02d", durationSeconds / 60, durationSeconds % 60),
+        language,
+    )
 
 @Composable
 private fun VideoDownloadContent(
