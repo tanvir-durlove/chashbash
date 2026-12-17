@@ -16,9 +16,10 @@ import java.io.File
  * see docs/fonts.md for sources, subsetting, and the license texts shipped
  * in assets/fonts/OFL-*.txt.
  *
- * The TTFs ship as base64 text assets (assets/fonts/*.ttf.b64), the same
- * workaround as the video thumbnails: the GitHub connector used to push
- * this repo only carries UTF-8 text, so binary font files cannot be pushed
+ * The TTFs ship as base64 text assets (ttf.b64 files under assets/fonts),
+ * the same workaround as the video thumbnails: the GitHub connector used
+ * to push this repo only carries UTF-8 text, so binary font files cannot
+ * be pushed
  * directly. On first use each asset is decoded once into cacheDir/fonts/
  * and handed to Compose as a file-backed [Font]. Any failure (missing
  * asset, bad base64, unwritable cache) falls back to the platform
