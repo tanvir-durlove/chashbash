@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.services)
     // Screenshot tests on Robolectric Native Graphics (docs/screenshot-tests.md)
+    alias(libs.plugins.roborazzi)
 }
 
 android {
@@ -177,6 +178,13 @@ dependencies {
     testImplementation(libs.org.json)
     // Screenshot tests (src/test/.../screenshot): Robolectric + Roborazzi
     // on the JVM, Compose test rule from the same BOM as the app UI.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.core)
@@ -196,5 +204,11 @@ configurations.configureEach {
 
 
 
-// TEMP CI diagnosis: isolate failing task (remove before merge).
-tasks.configureEach { enabled = false }
+
+// Screenshot verify stays skipped until the first goldens are recorded
+// and committed under src/test/screenshots (docs/screenshot-tests.md).
+tasks.matching { it.name == "verifyRoborazziDebug" }.configureEach {
+    onlyIf {
+        fileTree("src/test/screenshots") { include("**/*.png") }.isNotEmpty
+    }
+}
