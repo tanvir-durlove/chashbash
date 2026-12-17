@@ -214,7 +214,7 @@ class ScreenshotTest {
         composeRule.onNodeWithText(string(R.string.planning_calculate))
             .performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText(string(R.string.result_cattle_count))
+        composeRule.onNodeWithText(string(R.string.planning_scenario_mid))
             .performScrollTo()
         composeRule.waitForIdle()
         composeRule.onRoot().captureRoboImage()
