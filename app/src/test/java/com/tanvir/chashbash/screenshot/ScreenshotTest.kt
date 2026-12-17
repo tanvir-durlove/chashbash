@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -21,18 +22,27 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.tanvir.chashbash.R
+import com.tanvir.chashbash.data.DisclaimerStore
 import com.tanvir.chashbash.feature.auth.LoginScreen
+import com.tanvir.chashbash.feature.disease.HelpScreen
 import com.tanvir.chashbash.feature.home.HomeScreen
 import com.tanvir.chashbash.feature.onboarding.OnboardingScreen
+import com.tanvir.chashbash.feature.planning.PlanningScreen
+import com.tanvir.chashbash.feature.tracking.TasksScreen
 import com.tanvir.chashbash.feature.training.TrainingScreen
+import com.tanvir.chashbash.feature.training.VideoDownloadSection
+import com.tanvir.chashbash.ui.AppShell
 import com.tanvir.chashbash.ui.theme.ChashbashTheme
 import org.junit.Assume
 import org.junit.Before
@@ -103,6 +113,14 @@ class ScreenshotTest {
     private fun string(resId: Int): String =
         ApplicationProvider.getApplicationContext<Context>().getString(resId)
 
+    private fun context(): Context =
+        ApplicationProvider.getApplicationContext()
+
+    /** Planning captures show the form/result, not the first-run disclaimer. */
+    private fun acknowledgeDisclaimer() {
+        DisclaimerStore(context()).acknowledge()
+    }
+
     // Highest-risk capture: Home composes the AdMob banner (test IDs are
     // configured, so HomeBannerAd builds a real AdView) and reads
     // Firebase auth state. Both are defensive in app code, but if the
@@ -150,6 +168,94 @@ class ScreenshotTest {
             .onFirst()
             .performClick()
         composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    // Scorecard proof: the phone is in dark mode (night qualifier) and
+    // the app must still render the forced light theme (T-26c).
+    @Test
+    @Config(
+        sdk = [35],
+        qualifiers = "bn-rBD-w393dp-h852dp-port-night-xxhdpi",
+    )
+    fun home_dark_mode_forced_light() {
+        setScreen { HomeScreen() }
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun planning_light() {
+        acknowledgeDisclaimer()
+        setScreen { PlanningScreen() }
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    // Crop analysing state: pause the test clock before the tap so the
+    // 900ms CalmLoading window is captured, not the finished result.
+    @Test
+    fun planning_analysing_light() {
+        acknowledgeDisclaimer()
+        setScreen { PlanningScreen(initialTab = 3) }
+        composeRule.onAllNodes(hasSetTextAction()).onFirst()
+            .performTextInput("2")
+        composeRule.mainClock.autoAdvance = false
+        composeRule.onNodeWithText(string(R.string.crop_recommend))
+            .performClick()
+        composeRule.mainClock.advanceTimeBy(300)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun planning_result_light() {
+        acknowledgeDisclaimer()
+        setScreen { PlanningScreen() }
+        composeRule.onAllNodes(hasSetTextAction()).onFirst()
+            .performTextInput("500000")
+        composeRule.onNodeWithText(string(R.string.planning_calculate))
+            .performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(string(R.string.result_cattle_count))
+            .performScrollTo()
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    // খাতা (ledger) lives at the bottom of the কাজ tab; scroll its
+    // empty state into view.
+    @Test
+    fun ledger_light() {
+        setScreen { TasksScreen() }
+        composeRule.onNodeWithText(string(R.string.records_empty))
+            .performScrollTo()
+        composeRule.waitForIdle()
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun help_light() {
+        setScreen { HelpScreen() }
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    // Step-video poster/download state (shed step 1), as on a lesson
+    // step screen but isolated so the poster is fully visible.
+    @Test
+    fun video_light() {
+        setScreen {
+            Column(modifier = Modifier.padding(24.dp)) {
+                VideoDownloadSection(lessonId = "shed", stepIndex = 0)
+            }
+        }
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    // Whole shell, onboarded, fresh-install data, Robolectric offline:
+    // offline banner + empty-plans Home + bottom nav in one capture.
+    @Test
+    fun empty_offline_home_light() {
+        context().getSharedPreferences("app_state", Context.MODE_PRIVATE)
+            .edit().putBoolean("onboarded", true).commit()
+        setScreen { AppShell() }
         composeRule.onRoot().captureRoboImage()
     }
 

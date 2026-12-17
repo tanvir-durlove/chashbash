@@ -6,9 +6,13 @@ show up as image diffs in PRs instead of on Tanvir's phone.
 
 - Tests: `app/src/test/java/com/tanvir/chashbash/screenshot/ScreenshotTest.kt`
 - Goldens (committed): `app/src/test/screenshots/*.png`
-- Captures: Home, onboarding welcome + choose, login, training home,
-  first lesson step, splash logo, launcher icon — all at 393x852dp,
-  xxhdpi, bn-rBD, forced light theme, fresh-install state.
+- Captures (16, P0 scorecard): Home, Home under a night (dark-mode)
+  qualifier proving the forced light theme, onboarding welcome +
+  choose, login, planning, crop analysing (CalmLoading), planning
+  result, training home, first lesson step, step video poster, ledger
+  (খাতা) empty state, help/triage, empty+offline Home in the full
+  shell (offline banner + bottom nav), splash logo, launcher icon —
+  all at 393x852dp, xxhdpi, bn-rBD, fresh-install state.
 
 ## Versions
 
@@ -37,9 +41,24 @@ Goldens must be recorded and verified on the **same OS/architecture**
 x86_64/arm64). CI is ubuntu-latest x86_64, so record there, not on a
 laptop:
 
-1. Add a one-off CI step (or a `workflow_dispatch` job) running:
-   `gradle recordRoborazziDebug --stacktrace`
-   and upload `app/src/test/screenshots/` as an artifact.
+1. Add these steps to `.github/workflows/android.yml` after the
+   "Lint, unit tests, debug and release APK" step (workflow edits go
+   through the GitHub web editor — the connector app has no Workflows
+   permission):
+
+   ```yaml
+      - name: Record Roborazzi screenshots
+        run: gradle recordRoborazziDebug --stacktrace
+
+      - name: Upload Roborazzi screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chashbash-roborazzi-screenshots
+          path: app/src/test/screenshots/
+          if-no-files-found: warn
+          retention-days: 14
+   ```
 2. Download the artifact, eyeball every PNG (Bangla glyphs rendered?
    light theme? logo correct?), commit them under
    `app/src/test/screenshots/`.
