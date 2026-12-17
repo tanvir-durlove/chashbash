@@ -230,7 +230,7 @@ class StringParityTest {
         // formatted string reads as multiple non-positional
         // substitutions and fails the build (PR #55). Prose percents
         // must carry formatted="false".
-        val barePercent = Regex("""%(?![0-9]+\$|%)""")
+        val barePercent = Regex("%(?![0-9]+\\$|%)")
         for (folder in listOf("values", "values-bn", "values-en")) {
             val dir = File(resDir(), folder)
             dir.listFiles { file -> file.extension == "xml" }.orEmpty()
