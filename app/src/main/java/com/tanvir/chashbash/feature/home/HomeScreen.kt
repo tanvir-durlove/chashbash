@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.Image
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.clickable
@@ -188,26 +189,50 @@ fun HomeScreen(
                     text = stringResource(R.string.about_title),
                     style = MaterialTheme.typography.titleMedium,
                 )
+                // T-18a: a phone may have no browser/mail app; never crash,
+                // show the address so the user can open it themselves.
+                var linkFailedFor by remember { mutableStateOf<String?>(null) }
+                fun openExternal(action: String, uri: String, display: String) {
+                    try {
+                        homeContext.startActivity(Intent(action, Uri.parse(uri)))
+                        linkFailedFor = null
+                    } catch (e: ActivityNotFoundException) {
+                        linkFailedFor = display
+                    }
+                }
                 TextButton(onClick = {
-                    homeContext.startActivity(
-                        Intent(Intent.ACTION_VIEW, Uri.parse(AppLinks.PRIVACY_POLICY_URL)),
+                    openExternal(
+                        Intent.ACTION_VIEW,
+                        AppLinks.PRIVACY_POLICY_URL,
+                        AppLinks.PRIVACY_POLICY_URL,
                     )
                 }) {
                     Text(text = stringResource(R.string.about_privacy_policy))
                 }
                 TextButton(onClick = {
-                    homeContext.startActivity(
-                        Intent(Intent.ACTION_VIEW, Uri.parse(AppLinks.DELETE_ACCOUNT_URL)),
+                    openExternal(
+                        Intent.ACTION_VIEW,
+                        AppLinks.DELETE_ACCOUNT_URL,
+                        AppLinks.DELETE_ACCOUNT_URL,
                     )
                 }) {
                     Text(text = stringResource(R.string.about_delete_account))
                 }
                 TextButton(onClick = {
-                    homeContext.startActivity(
-                        Intent(Intent.ACTION_SENDTO, Uri.parse(AppLinks.CONTACT_MAILTO)),
+                    openExternal(
+                        Intent.ACTION_SENDTO,
+                        AppLinks.CONTACT_MAILTO,
+                        AppLinks.CONTACT_EMAIL,
                     )
                 }) {
                     Text(text = stringResource(R.string.about_contact))
+                }
+                linkFailedFor?.let { address ->
+                    Text(
+                        text = stringResource(R.string.about_link_failed, address),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
                 }
             }
         }
