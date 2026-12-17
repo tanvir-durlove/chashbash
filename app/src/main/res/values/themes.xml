@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Chashbash" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Always light, even when the phone is in dark mode: Light parent,
+         no values-night variant. windowBackground is the deep-green
+         splash colour so the launch window matches the splash screen
+         instead of flashing white/cream before Compose draws. -->
+    <style name="Theme.Chashbash" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#2C6E49</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
 </resources>

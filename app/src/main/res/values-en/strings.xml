@@ -2,12 +2,13 @@
 <resources>
     <string name="app_name">Chashbash</string>
     <string name="home_tagline">Planning, training and step-by-step support for new farming entrepreneurs.</string>
-    <string name="home_coming_soon">Coming soon: budget-based farm planning, crop advice, visual training and progress tracking.</string>
+    <string name="home_login_cta">Log in</string>
+    <string name="home_login_note">Login is optional. Your plan is saved on this device.</string>
+    <string name="home_start_paths_title">What will you start with?</string>
     <string name="tab_home">Home</string>
     <string name="tab_planning">Planning</string>
     <string name="tab_training">Training</string>
     <string name="tab_tracking">Tracking</string>
-    <string name="home_start_cattle_plan">Start a cattle farm plan</string>
     <string name="home_my_plans">My plans</string>
     <string name="home_no_plans">No saved plans yet.</string>
     <string name="planning_coming_soon">Cattle farm planning is coming soon.</string>
@@ -44,10 +45,14 @@
     <string name="onboarding_choose">What do you want to build?</string>
     <string name="onboarding_cattle">Cattle farm</string>
     <string name="onboarding_cattle_desc">Land, shed and cost planning from budget or cattle count.</string>
-    <string name="onboarding_choose_cattle">Start with cattle</string>
+    <string name="onboarding_goat">Goat farm</string>
+    <string name="onboarding_goat_desc">House, feed and cost planning from budget or goat count.</string>
+    <string name="onboarding_poultry">Poultry farm</string>
+    <string name="onboarding_poultry_desc">Chick, feed, house and egg/meat cost-and-income planning.</string>
     <string name="onboarding_crop">Crop farming</string>
-    <string name="onboarding_crop_desc">Crop advice by land, season and soil (coming soon).</string>
-    <string name="onboarding_choose_crop">Start with crops</string>
+    <string name="onboarding_crop_desc">Crop advice by land, season and soil.</string>
+    <string name="onboarding_login_entry">Already have an account? Log in</string>
+    <string name="onboarding_login_assurance">Login is not mandatory — your plan is saved on this device, and you can log in later if you want.</string>
     <string name="training_title">Learn</string>
     <string name="training_subtitle">Step-by-step cattle farm lessons.</string>
     <string name="lesson_shed">Shed building and site choice</string>
@@ -218,7 +223,7 @@
     <string name="record_line_expense">Expense %1$s · %2$s</string>
     <string name="record_line_income">Income %1$s · %2$s</string>
     <string name="auth_title">Log in</string>
-    <string name="auth_subtitle">Log in with Google or Facebook to keep your plans and records safe. You can also use the app without logging in.</string>
+    <string name="auth_subtitle">Log in with Google or Facebook. Login is not mandatory — your plan is saved on this device.</string>
     <string name="auth_google">Log in with Google</string>
     <string name="auth_facebook">Log in with Facebook</string>
     <string name="auth_sign_out">Log out</string>
@@ -372,7 +377,7 @@
     <string name="small_buck_note">Setup includes 1 buck (BDT 10,000-22,000) and its shed.</string>
     <string name="layer_feed_annual">First-year total feed cost (rearing + 12 months) BDT %1$s-%2$s</string>
     <string name="small_assumptions_goat">Assumed: kidding twice a year, ~1.6 kids each time; kids sold at 6-8 months. Deaths/illness reduce income and are not included.</string>
-    <string name="small_assumptions_broiler">Assumed: FCR 1.5-1.7, sale weight 1.6-2.0 kg, mortality ~4%% (3-8% risk).</string>
+    <string formatted="false" name="small_assumptions_broiler">Assumed: FCR 1.5-1.7, sale weight 1.6-2.0 kg, mortality ~4% (3-8% risk).</string>
     <string name="small_assumptions_sonali">Assumed: sale weight 0.9-1.0 kg, 60-70 day cycle; mortality not included.</string>
     <string name="small_assumptions_layer">Assumed: laying starts at 18-19 weeks, 0.74-0.8 eggs/hen/day; mortality not included.</string>
     <string name="export_data_button">Export / back up my data</string>

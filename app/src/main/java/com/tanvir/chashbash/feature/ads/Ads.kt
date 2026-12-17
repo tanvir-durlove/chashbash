@@ -12,6 +12,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -37,6 +40,7 @@ import com.tanvir.chashbash.domain.ads.AdFrequencyCap
 import com.tanvir.chashbash.domain.ads.AdPlacement
 import com.tanvir.chashbash.domain.ads.AdPlacementPolicy
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * AdMob (GMA Next-Gen SDK) wiring. Test IDs only for now — see AdConfig.
@@ -53,14 +57,34 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 object AdsManager {
     private val mainHandler = Handler(Looper.getMainLooper())
-    private var initialized = false
-    private var loading = false
-    private var readyAd: InterstitialAd? = null
+
+    /**
+     * Init-complete gate (T-26a): preload, banner and show are all no-ops
+     * until the SDK init callback has fired — touching the SDK before
+     * then can crash. Set only from that callback (unknown thread, hence
+     * @Volatile); the Compose mirror lets the banner appear once ready
+     * instead of staying missing for the whole session.
+     */
+    @Volatile
+    private var initComplete = false
+    private val initCompleteState = mutableStateOf(false)
+    internal val sdkReadyState: State<Boolean> = initCompleteState
+
+    private val initializing = AtomicBoolean(false)
+    private val loading = AtomicBoolean(false)
+
+    /** Taken with getAndSet so two placements can't show the same ad. */
+    private val readyAd = AtomicReference<InterstitialAd?>(null)
+
+    private fun markInitComplete() {
+        initComplete = true
+        initCompleteState.value = true
+    }
 
     /** SDK init must run on a background thread (Next-Gen requirement). */
     fun initialize(context: Context) {
-        if (initialized || !AdConfig.isConfigured) return
-        initialized = true
+        if (initComplete || !AdConfig.isConfigured) return
+        if (!initializing.compareAndSet(false, true)) return
         val appContext = context.applicationContext
         Thread {
             runCatching {
@@ -68,16 +92,25 @@ object AdsManager {
                     appContext,
                     InitializationConfig.Builder(AdConfig.appId).build(),
                 ) {
+                    markInitComplete()
                     preloadInterstitial()
                 }
+            }.onFailure {
+                // Init never started: allow a later call to retry. The
+                // gate stays closed meanwhile, so nothing touches the SDK.
+                initializing.set(false)
             }
         }.start()
     }
 
     /** Keep one interstitial loaded so a placement can show without delay. */
     fun preloadInterstitial() {
-        if (!AdConfig.isConfigured || loading || readyAd != null) return
-        loading = true
+        if (!initComplete || !AdConfig.isConfigured || readyAd.get() != null) return
+        if (!loading.compareAndSet(false, true)) return
+        if (readyAd.get() != null) {
+            loading.set(false)
+            return
+        }
         runCatching {
             InterstitialAd.load(
                 AdRequest.Builder(AdConfig.interstitialUnitId).build(),
@@ -85,17 +118,17 @@ object AdsManager {
                     override fun onAdLoaded(ad: InterstitialAd) {
                         // Callbacks arrive on a background thread.
                         mainHandler.post {
-                            loading = false
-                            readyAd = ad
+                            loading.set(false)
+                            readyAd.set(ad)
                         }
                     }
 
                     override fun onAdFailedToLoad(loadAdError: LoadAdError) {
-                        mainHandler.post { loading = false }
+                        mainHandler.post { loading.set(false) }
                     }
                 },
             )
-        }.onFailure { loading = false }
+        }.onFailure { loading.set(false) }
     }
 
     /**
@@ -109,6 +142,13 @@ object AdsManager {
         lessonId: String? = null,
         onFinished: () -> Unit = {},
     ) {
+        // Cap store, ad show and callbacks all belong on the main thread.
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            mainHandler.post {
+                showInterstitial(activity, placement, lessonId, onFinished)
+            }
+            return
+        }
         val finished = AtomicBoolean(false)
         fun finish() {
             if (finished.compareAndSet(false, true)) {
@@ -118,6 +158,14 @@ object AdsManager {
         if (activity == null || !AdConfig.isConfigured ||
             !AdPlacementPolicy.isInterstitial(placement)
         ) {
+            finish()
+            return
+        }
+        if (!initComplete) {
+            // SDK not ready: never touch it, never burn the frequency
+            // cap, and never block the user's action. Kick init off so
+            // a later placement can show.
+            initialize(activity)
             finish()
             return
         }
@@ -136,25 +184,30 @@ object AdsManager {
             finish()
             return
         }
-        val ad = readyAd
+        val ad = readyAd.getAndSet(null)
         if (ad == null) {
             // Not loaded yet: never make the user wait for an ad.
             preloadInterstitial()
             finish()
             return
         }
-        readyAd = null
         ad.adEventCallback = object : InterstitialAdEventCallback {
+            // Event callbacks may arrive off the main thread; preload and
+            // the caller's continuation are posted back to it.
             override fun onAdDismissedFullScreenContent() {
-                preloadInterstitial()
-                finish()
+                mainHandler.post {
+                    preloadInterstitial()
+                    finish()
+                }
             }
 
             override fun onAdFailedToShowFullScreenContent(
                 fullScreenContentError: FullScreenContentError,
             ) {
-                preloadInterstitial()
-                finish()
+                mainHandler.post {
+                    preloadInterstitial()
+                    finish()
+                }
             }
         }
         // Record at show time so the cap holds even if a callback is lost.
@@ -193,6 +246,12 @@ fun HomeBannerAd(modifier: Modifier = Modifier) {
     if (!AdConfig.isConfigured) return
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() } ?: return
+    // Init-complete gate: no AdView is created or loaded before the SDK
+    // init callback. Reading the state recomposes this banner in once
+    // the SDK is ready, instead of it missing for the whole session.
+    val sdkReady by AdsManager.sdkReadyState
+    LaunchedEffect(context) { AdsManager.initialize(context) }
+    if (!sdkReady) return
     val widthDp = LocalConfiguration.current.screenWidthDp - 48
     val adView = remember(activity) { AdView(activity) }
     LaunchedEffect(adView, widthDp) {

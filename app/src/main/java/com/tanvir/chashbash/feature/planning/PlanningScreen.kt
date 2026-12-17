@@ -23,9 +23,21 @@ import com.tanvir.chashbash.data.DisclaimerStore
 import com.tanvir.chashbash.domain.planning.DisclaimerPolicy
 import com.tanvir.chashbash.ui.DisclaimerDialog
 
+/**
+ * Planning tabs: 0 cattle, 1 goat, 2 poultry, 3 crop. [initialTab] is the
+ * tab a Home/onboarding starting-path card asked for; AppShell re-keys this
+ * screen per request so tapping a card always lands on that tab, while a
+ * plain bottom-nav visit keeps the tab the user last chose here.
+ */
 @Composable
-fun PlanningScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
-    var tab by rememberSaveable { mutableStateOf(0) }
+fun PlanningScreen(
+    modifier: Modifier = Modifier,
+    dataEpoch: Int = 0,
+    initialTab: Int = 0,
+) {
+    var tab by rememberSaveable(initialTab) {
+        mutableStateOf(initialTab.coerceIn(0, 3))
+    }
     val context = LocalContext.current
     val disclaimerStore = remember { DisclaimerStore(context) }
     var showDisclaimer by remember {

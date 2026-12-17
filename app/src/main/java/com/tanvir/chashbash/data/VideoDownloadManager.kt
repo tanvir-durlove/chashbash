@@ -9,11 +9,32 @@ import com.tanvir.chashbash.domain.training.VideoUsagePolicy
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.coroutineContext
+
+/**
+ * Per-video download lock (T-26a). Two downloads of the same video must
+ * never write the same `.part` file at once (double-tap, or the same step
+ * shown on two screens): the second caller waits for the first, then
+ * re-checks the cache inside the lock and returns without any network
+ * request if the first one finished. Different videos still download in
+ * parallel. Extracted as its own class so the in-flight guard is unit
+ * testable without Android.
+ */
+internal class PerVideoDownloadLock {
+    private val locks = ConcurrentHashMap<String, Mutex>()
+
+    suspend fun <T> withLock(key: String, block: suspend () -> T): T =
+        locks.computeIfAbsent(key) { Mutex() }.withLock { block() }
+
+    internal fun isLocked(key: String): Boolean = locks[key]?.isLocked == true
+}
 
 /**
  * Downloads lesson videos over plain HTTPS into the app-private cache
@@ -79,7 +100,21 @@ class VideoDownloadManager(context: Context) {
         cachedFile(video).delete()
     }
 
+    /**
+     * Serialized per video by [downloadLocks]: a concurrent second call for
+     * the same video waits (without occupying an IO thread) instead of
+     * racing the same `.part` file, then hits the already-cached check
+     * below. The lock registry is shared across manager instances because
+     * each composable remembers its own manager.
+     */
     suspend fun download(
+        video: LessonVideo,
+        onProgress: (VideoDownloadState) -> Unit,
+    ): VideoDownloadState = downloadLocks.withLock(video.cacheFileName) {
+        downloadLocked(video, onProgress)
+    }
+
+    private suspend fun downloadLocked(
         video: LessonVideo,
         onProgress: (VideoDownloadState) -> Unit,
     ): VideoDownloadState = withContext(Dispatchers.IO) {
@@ -139,6 +174,8 @@ class VideoDownloadManager(context: Context) {
     }
 
     private companion object {
+        /** Shared across instances; bounded by the catalog size (76 videos). */
+        val downloadLocks = PerVideoDownloadLock()
         const val USER_AGENT = "Chashbash/0.2.0 (Android)"
         const val KEY_DOWNLOADS_ENABLED = "downloads_enabled"
         const val KEY_CONTROL_FETCHED_AT = "control_fetched_at_ms"

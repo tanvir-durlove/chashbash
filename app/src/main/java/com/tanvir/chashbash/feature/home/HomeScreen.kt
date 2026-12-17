@@ -1,6 +1,11 @@
 package com.tanvir.chashbash.feature.home
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,14 +14,23 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import android.app.Activity
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Card
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,9 +70,33 @@ import java.text.NumberFormat
 import java.util.Locale
 import com.tanvir.chashbash.ui.theme.ChashbashTheme
 
+// Design tokens (P0 checklist): card radius 24, CTA 52dp / radius 16 in
+// deep green, screen padding 24, gap 12.
+private val DeepGreen = Color(0xFF2C6E49)
+private val Cream = Color(0xFFFEFEE3)
+private val CardShape = RoundedCornerShape(24.dp)
+private val CtaShape = RoundedCornerShape(16.dp)
+
+/** One starting path; [planningTab] matches PlanningScreen's tab order. */
+private data class StartingPath(
+    val planningTab: Int,
+    val glyph: String,
+    val titleRes: Int,
+    val descRes: Int,
+)
+
+// Four equal starting paths (T-24a): cattle, goat, poultry and crop are
+// all full MVP paths — no single cattle-only CTA, nothing "coming soon".
+private val StartingPaths = listOf(
+    StartingPath(0, "🐄", R.string.onboarding_cattle, R.string.onboarding_cattle_desc),
+    StartingPath(1, "🐐", R.string.onboarding_goat, R.string.onboarding_goat_desc),
+    StartingPath(2, "🐔", R.string.onboarding_poultry, R.string.onboarding_poultry_desc),
+    StartingPath(3, "🌾", R.string.onboarding_crop, R.string.onboarding_crop_desc),
+)
+
 @Composable
 fun HomeScreen(
-    onStartPlanning: () -> Unit = {},
+    onStartPlanning: (planningTab: Int) -> Unit = {},
     modifier: Modifier = Modifier,
     dataEpoch: Int = 0,
 ) {
@@ -92,11 +130,149 @@ fun HomeScreen(
             modifier = Modifier.padding(top = 12.dp),
         )
         val homeContext = LocalContext.current
-        val district = remember(showLocationPicker, dataEpoch) { LocationStore(homeContext).selected() }
+        // T-26b: login/account is visible at the top of Home — one tap on
+        // "Login করুন" opens LoginScreen; no hunting through the page.
+        // Login stays optional: the plan saves on this device either way.
+        var authRefresh by remember { mutableStateOf(0) }
+        val authState = remember(showLogin, dataEpoch, authRefresh) {
+            AuthRepository(homeContext).currentState()
+        }
         Card(
+            shape = CardShape,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 24.dp)
+                .padding(top = 24.dp),
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    AccountAvatar(
+                        initial = (authState as? AuthState.SignedIn)
+                            ?.user?.label?.trim()?.firstOrNull()?.uppercase(),
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = when (authState) {
+                                is AuthState.SignedIn -> stringResource(
+                                    R.string.auth_signed_in_as,
+                                    authState.user.label,
+                                )
+                                AuthState.SignedOut ->
+                                    stringResource(R.string.auth_login_card)
+                            },
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = stringResource(R.string.home_login_note),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                when (authState) {
+                    AuthState.SignedOut -> Button(
+                        onClick = { showLogin = true },
+                        shape = CtaShape,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = DeepGreen,
+                            contentColor = Cream,
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                    ) {
+                        Text(text = stringResource(R.string.home_login_cta))
+                    }
+                    is AuthState.SignedIn -> Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Button(
+                            onClick = { showLogin = true },
+                            shape = CtaShape,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = DeepGreen,
+                                contentColor = Cream,
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(52.dp),
+                        ) {
+                            Text(text = stringResource(R.string.auth_login_card))
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                AuthRepository(homeContext).signOut()
+                                authRefresh++
+                            },
+                            shape = CtaShape,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(52.dp),
+                        ) {
+                            Text(text = stringResource(R.string.auth_sign_out))
+                        }
+                    }
+                }
+            }
+        }
+        Text(
+            text = stringResource(R.string.home_start_paths_title),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(top = 24.dp, bottom = 12.dp),
+        )
+        StartingPaths.chunked(2).forEach { rowPaths ->
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(bottom = 12.dp),
+            ) {
+                rowPaths.forEach { path ->
+                    Card(
+                        onClick = { onStartPlanning(path.planningTab) },
+                        shape = CardShape,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 148.dp),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = DeepGreen,
+                                modifier = Modifier.size(44.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(text = path.glyph)
+                                }
+                            }
+                            Text(
+                                text = stringResource(path.titleRes),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                text = stringResource(path.descRes),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        val district = remember(showLocationPicker, dataEpoch) { LocationStore(homeContext).selected() }
+        Card(
+            shape = CardShape,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp)
                 .clickable { showLocationPicker = true },
         ) {
             Text(
@@ -110,26 +286,10 @@ fun HomeScreen(
                 modifier = Modifier.padding(16.dp),
             )
         }
-        val authState = remember(showLogin, dataEpoch) { AuthRepository(homeContext).currentState() }
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 16.dp)
-                .clickable { showLogin = true },
-        ) {
-            Text(
-                text = when (authState) {
-                    is AuthState.SignedIn ->
-                        stringResource(R.string.auth_signed_in_as, authState.user.label)
-                    AuthState.SignedOut -> stringResource(R.string.auth_login_card)
-                },
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(16.dp),
-            )
-        }
         val languageStore = remember { LanguageStore(homeContext) }
         val currentLanguage = remember { languageStore.selected() }
         Card(
+            shape = CardShape,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 16.dp),
@@ -168,6 +328,7 @@ fun HomeScreen(
             DisclaimerDialog(onDismiss = { showDisclaimer = false })
         }
         Card(
+            shape = CardShape,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 16.dp)
@@ -180,6 +341,7 @@ fun HomeScreen(
             )
         }
         Card(
+            shape = CardShape,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 16.dp),
@@ -236,14 +398,6 @@ fun HomeScreen(
                 }
             }
         }
-        Button(
-            onClick = onStartPlanning,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 32.dp),
-        ) {
-            Text(text = stringResource(R.string.home_start_cattle_plan))
-        }
         Text(
             text = stringResource(R.string.home_my_plans),
             style = MaterialTheme.typography.titleMedium,
@@ -254,7 +408,7 @@ fun HomeScreen(
         val savedPlans = remember(refreshCount, dataEpoch) { SavedPlanStore(context).load() }
         val online = remember(refreshCount) { isOnline(context) }
         if (savedPlans.isEmpty()) {
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(shape = CardShape, modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Image(
                         painter = painterResource(R.drawable.illustration_empty_plan_seed_plot),
@@ -282,6 +436,7 @@ fun HomeScreen(
             val format = NumberFormat.getNumberInstance(Locale.US)
             savedPlans.forEach { plan ->
                 Card(
+                    shape = CardShape,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 8.dp),
@@ -331,6 +486,41 @@ fun HomeScreen(
         // Only banner placement: bottom of Home (never login/location/triage).
         Spacer(modifier = Modifier.height(16.dp))
         HomeBannerAd(modifier = Modifier.padding(top = 16.dp))
+    }
+}
+
+/** Account avatar: the signed-in initial, or a drawn person glyph. */
+@Composable
+private fun AccountAvatar(initial: String?) {
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .background(DeepGreen),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (initial != null) {
+            Text(
+                text = initial,
+                color = Cream,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+            )
+        } else {
+            Canvas(modifier = Modifier.size(48.dp)) {
+                // Head and shoulders, clipped by the circle above.
+                drawCircle(
+                    color = Cream,
+                    radius = size.minDimension * 0.16f,
+                    center = Offset(size.width / 2f, size.height * 0.38f),
+                )
+                drawCircle(
+                    color = Cream,
+                    radius = size.minDimension * 0.30f,
+                    center = Offset(size.width / 2f, size.height * 1.02f),
+                )
+            }
+        }
     }
 }
 

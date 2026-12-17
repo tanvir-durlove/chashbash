@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12+ splash: cream background, final logo mark. -->
+    <!-- Android 12+ system splash: deep green background with the
+         all-cream logo mark (dark version of variation 7), matching
+         the in-app SplashScreen that follows it. Always light theme:
+         no values-night variant, so dark mode gets this too. -->
     <style name="Theme.Chashbash" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowSplashScreenBackground">#FEFEE3</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/logo_mark</item>
+        <item name="android:windowBackground">#2C6E49</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowSplashScreenBackground">#2C6E49</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/logo_mark_cream</item>
     </style>
 </resources>

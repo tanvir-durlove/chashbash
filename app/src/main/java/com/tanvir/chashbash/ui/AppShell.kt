@@ -10,6 +10,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,13 +48,25 @@ fun AppShell(modifier: Modifier = Modifier) {
         mutableStateOf(prefs.getBoolean(KEY_ONBOARDED, false))
     }
     var tab by rememberSaveable(dataEpoch) { mutableStateOf(AppTab.HOME) }
+    // Starting-path routing (T-23a/T-24a): a Home/onboarding card names the
+    // planning tab (0 cattle, 1 goat, 2 poultry, 3 crop). The request
+    // counter re-keys PlanningScreen so every card tap lands on its tab
+    // even if the user had manually switched tabs inside Planning; a plain
+    // bottom-nav tap does not bump it and keeps the last chosen tab.
+    var planningInitialTab by rememberSaveable(dataEpoch) { mutableStateOf(0) }
+    var planningRequest by rememberSaveable(dataEpoch) { mutableStateOf(0) }
+    fun openPlanning(planningTab: Int) {
+        planningInitialTab = planningTab
+        planningRequest++
+        tab = AppTab.PLANNING
+    }
 
     if (!onboarded) {
         OnboardingScreen(
-            onDone = { startWithCattle ->
+            onDone = { planningTab ->
                 prefs.edit().putBoolean(KEY_ONBOARDED, true).apply()
                 onboarded = true
-                tab = if (startWithCattle) AppTab.PLANNING else AppTab.HOME
+                openPlanning(planningTab)
             },
             modifier = modifier,
         )
@@ -105,8 +118,13 @@ fun AppShell(modifier: Modifier = Modifier) {
             OfflineBanner()
             Box(modifier = Modifier.fillMaxSize()) {
             when (tab) {
-                AppTab.HOME -> HomeScreen(onStartPlanning = { tab = AppTab.PLANNING }, dataEpoch = dataEpoch)
-                AppTab.PLANNING -> PlanningScreen(dataEpoch = dataEpoch)
+                AppTab.HOME -> HomeScreen(onStartPlanning = ::openPlanning, dataEpoch = dataEpoch)
+                AppTab.PLANNING -> key(planningRequest) {
+                    PlanningScreen(
+                        dataEpoch = dataEpoch,
+                        initialTab = planningInitialTab,
+                    )
+                }
                 AppTab.TRAINING -> TrainingScreen(dataEpoch = dataEpoch)
                 AppTab.TASKS -> TasksScreen(dataEpoch = dataEpoch)
                 AppTab.HELP -> HelpScreen()

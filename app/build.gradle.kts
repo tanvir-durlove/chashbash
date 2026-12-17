@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.services)
+    // Screenshot tests on Robolectric Native Graphics (docs/screenshot-tests.md)
+    alias(libs.plugins.roborazzi)
 }
 
 android {
@@ -127,6 +129,18 @@ android {
         abortOnError = true
         checkReleaseBuilds = true
     }
+    testOptions {
+        unitTests {
+            // Robolectric screenshot tests render real resources (strings,
+            // vector drawables) on the JVM.
+            isIncludeAndroidResources = true
+            all {
+                // Roborazzi-recommended: hardware PixelCopy rendering is
+                // closer to a real device than the software path.
+                it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware"
+            }
+        }
+    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -153,6 +167,15 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
     testImplementation(libs.org.json)
+    // Screenshot tests (src/test/.../screenshot): Robolectric + Roborazzi
+    // on the JVM, Compose test rule from the same BOM as the app UI.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.core)
@@ -168,4 +191,28 @@ dependencies {
 configurations.configureEach {
     exclude(group = "com.google.android.gms", module = "play-services-ads")
     exclude(group = "com.google.android.gms", module = "play-services-ads-lite")
+}
+
+// Roborazzi screenshot tests (docs/screenshot-tests.md). Golden images are
+// committed under src/test/screenshots so they survive `clean` and review
+// in PRs; comparison diffs stay in build output.
+roborazzi {
+    outputDir.set(file("src/test/screenshots"))
+    compare {
+        outputDir.set(file("build/outputs/roborazzi-compare"))
+    }
+}
+
+// Until the first goldens are recorded in CI and committed, verify must
+// not fail the build: with no golden PNGs the task is skipped. Once
+// goldens exist, verifyRoborazziDebug runs (and fails on diff) as usual.
+// Plain testDebugUnitTest never verifies: all roborazzi.test.* modes
+// default to false, and the screenshot tests additionally skip
+// themselves unless a record/compare/verify mode is active.
+val screenshotGoldenDir = file("src/test/screenshots")
+tasks.matching { it.name == "verifyRoborazziDebug" }.configureEach {
+    onlyIf("golden screenshots are committed") {
+        screenshotGoldenDir.walkTopDown()
+            .any { it.isFile && it.extension == "png" }
+    }
 }

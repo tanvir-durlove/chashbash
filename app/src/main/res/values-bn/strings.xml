@@ -2,12 +2,13 @@
 <resources>
     <string name="app_name">চাষবাস</string>
     <string name="home_tagline">নতুন কৃষি উদ্যোক্তার জন্য পরিকল্পনা, প্রশিক্ষণ ও ধাপে ধাপে সহায়তা।</string>
-    <string name="home_coming_soon">শীঘ্রই আসছে: বাজেট অনুযায়ী খামার পরিকল্পনা, ফসলের পরামর্শ, ভিজ্যুয়াল প্রশিক্ষণ ও অগ্রগতি ট্র্যাকিং।</string>
+    <string name="home_login_cta">Login করুন</string>
+    <string name="home_login_note">Login বাধ্যতামূলক নয়। আপনার পরিকল্পনা এই ফোনেই save হয়।</string>
+    <string name="home_start_paths_title">কী দিয়ে শুরু করবেন?</string>
     <string name="tab_home">হোম</string>
     <string name="tab_planning">পরিকল্পনা</string>
     <string name="tab_training">শেখা</string>
     <string name="tab_tracking">ট্র্যাকিং</string>
-    <string name="home_start_cattle_plan">গরুর খামার পরিকল্পনা শুরু করুন</string>
     <string name="home_my_plans">আমার পরিকল্পনা</string>
     <string name="home_no_plans">এখনো কোনো পরিকল্পনা save করা হয়নি।</string>
     <string name="planning_coming_soon">গরুর খামার পরিকল্পনা শীঘ্রই আসছে।</string>
@@ -44,10 +45,14 @@
     <string name="onboarding_choose">আপনি কী গড়তে চান?</string>
     <string name="onboarding_cattle">গরুর খামার</string>
     <string name="onboarding_cattle_desc">বাজেট বা গরুর সংখ্যা থেকে জমি, শেড ও খরচের পরিকল্পনা।</string>
-    <string name="onboarding_choose_cattle">গরু দিয়ে শুরু</string>
+    <string name="onboarding_goat">ছাগলের খামার</string>
+    <string name="onboarding_goat_desc">বাজেট বা ছাগলের সংখ্যা থেকে ঘর, খাবার ও খরচের পরিকল্পনা।</string>
+    <string name="onboarding_poultry">মুরগির খামার</string>
+    <string name="onboarding_poultry_desc">বাচ্চা, খাবার, ঘর ও ডিম/মাংসের খরচ-আয়ের পরিকল্পনা।</string>
     <string name="onboarding_crop">ফসল চাষ</string>
-    <string name="onboarding_crop_desc">জমি, মৌসুম ও মাটি অনুযায়ী ফসলের পরামর্শ (শীঘ্রই)।</string>
-    <string name="onboarding_choose_crop">ফসল দিয়ে শুরু</string>
+    <string name="onboarding_crop_desc">জমি, মৌসুম ও মাটি অনুযায়ী ফসলের পরামর্শ।</string>
+    <string name="onboarding_login_entry">আগে থেকে অ্যাকাউন্ট আছে? Login করুন</string>
+    <string name="onboarding_login_assurance">Login বাধ্যতামূলক নয় — পরিকল্পনা এই ফোনেই save হয়, পরে চাইলে Login করতে পারবেন।</string>
     <string name="training_title">শেখা</string>
     <string name="training_subtitle">গরুর খামারের ধাপে ধাপে পাঠ।</string>
     <string name="lesson_shed">শেড তৈরি ও জায়গা বাছাই</string>
@@ -218,7 +223,7 @@
     <string name="record_line_expense">খরচ %1$s · %2$s</string>
     <string name="record_line_income">আয় %1$s · %2$s</string>
     <string name="auth_title">লগইন করুন</string>
-    <string name="auth_subtitle">পরিকল্পনা ও হিসাব নিরাপদে রাখতে Google বা Facebook দিয়ে লগইন করুন। লগইন ছাড়াও অ্যাপ ব্যবহার করা যাবে।</string>
+    <string name="auth_subtitle">Google বা Facebook দিয়ে Login করুন। Login বাধ্যতামূলক নয় — আপনার পরিকল্পনা এই ফোনেই save হয়।</string>
     <string name="auth_google">Google দিয়ে লগইন</string>
     <string name="auth_facebook">Facebook দিয়ে লগইন</string>
     <string name="auth_sign_out">লগআউট</string>
@@ -372,7 +377,7 @@
     <string name="small_buck_note">সেটআপ খরচে ১টি পাঁঠা (৳১০,০০০–২২,০০০) ও তার ঘর ধরা হয়েছে।</string>
     <string name="layer_feed_annual">প্রথম বছরের মোট খাবার খরচ (ডিমের আগের + ১২ মাস) ৳%1$s–৳%2$s</string>
     <string name="small_assumptions_goat">ধরা হয়েছে: বছরে ২ বার বাচ্চা, বারে গড়ে ~১.৬টি; বাচ্চা ৬–৮ মাসে বিক্রি। মৃত্যু/অসুখ হলে আয় কমবে—এই হিসাবে ধরা নেই।</string>
-    <string name="small_assumptions_broiler">ধরা হয়েছে: FCR ১.৫–১.৭, বিক্রির ওজন ১.৬–২.০ কেজি, মৃত্যুহার ~৪%% (৩–৮% ঝুঁকি)।</string>
+    <string formatted="false" name="small_assumptions_broiler">ধরা হয়েছে: FCR ১.৫–১.৭, বিক্রির ওজন ১.৬–২.০ কেজি, মৃত্যুহার ~৪% (৩–৮% ঝুঁকি)।</string>
     <string name="small_assumptions_sonali">ধরা হয়েছে: বিক্রির ওজন ০.৯–১.০ কেজি, চক্র ৬০–৭০ দিন; মৃত্যুহার হিসাবে ধরা নেই।</string>
     <string name="small_assumptions_layer">ধরা হয়েছে: ১৮–১৯ সপ্তাহে ডিম শুরু, দিনে গড়ে ০.৭৪–০.৮ ডিম/মুরগি; মৃত্যুহার হিসাবে ধরা নেই।</string>
     <string name="export_data_button">আমার data export / backup করুন</string>
