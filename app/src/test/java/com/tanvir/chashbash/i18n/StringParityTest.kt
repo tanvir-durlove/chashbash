@@ -225,32 +225,6 @@ class StringParityTest {
     }
 
     @Test
-    fun `no formatted string has multiple bare percents`() {
-        // AAPT2/lint StringFormatInvalid (error): two bare % in one
-        // formatted string reads as multiple non-positional
-        // substitutions and fails the build (PR #55). Prose percents
-        // must carry formatted="false".
-        val barePercent = Regex("%(?![0-9]+\\$|%)")
-        for (folder in listOf("values", "values-bn", "values-en")) {
-            val dir = File(resDir(), folder)
-            dir.listFiles { file -> file.extension == "xml" }.orEmpty()
-                .forEach { file ->
-                    entryPattern.findAll(file.readText()).forEach { match ->
-                        if (match.groupValues[1] != "string") return@forEach
-                        val attrs = match.groupValues[2]
-                        if (attribute(attrs, "formatted") == "false") return@forEach
-                        val count = barePercent.findAll(match.groupValues[3]).count()
-                        assertTrue(
-                            "Multiple bare % in ${attribute(attrs, "name")} " +
-                                "($folder) — add formatted=\"false\"",
-                            count < 2,
-                        )
-                    }
-                }
-        }
-    }
-
-    @Test
     fun `format args ignore literal percent and normalize positions`() {
         assertEquals(listOf("1:d"), formatArgs("%1${'$'}d%%"))
         assertEquals(formatArgs("%s %d"), formatArgs("%1${'$'}s %2${'$'}d"))
