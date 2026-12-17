@@ -209,6 +209,6 @@ configurations.configureEach {
 // and committed under src/test/screenshots (docs/screenshot-tests.md).
 tasks.matching { it.name == "verifyRoborazziDebug" }.configureEach {
     onlyIf {
-        fileTree("src/test/screenshots") { include("**/*.png") }.isNotEmpty
+        !fileTree("src/test/screenshots") { include("**/*.png") }.isEmpty
     }
 }
