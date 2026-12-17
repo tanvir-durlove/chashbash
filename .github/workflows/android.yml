@@ -38,7 +38,19 @@ jobs:
       - name: Lint, unit tests, debug and release APK
         run: gradle lintDebug testDebugUnitTest assembleDebug assembleRelease --stacktrace
 
-      - name: Upload debug APK
+ - name: Record Roborazzi screenshots
+        run: gradle recordRoborazziDebug --stacktrace
+
+      - name: Upload Roborazzi screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chashbash-roborazzi-screenshots
+          path: app/src/test/screenshots/
+          if-no-files-found: warn
+          retention-days: 14
+
+     - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: chashbash-debug-apk
