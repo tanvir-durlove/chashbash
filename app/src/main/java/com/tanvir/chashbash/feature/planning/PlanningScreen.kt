@@ -4,6 +4,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,7 +45,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.text.NumberFormat
@@ -53,6 +59,7 @@ import com.tanvir.chashbash.R
 import com.tanvir.chashbash.data.DisclaimerStore
 import com.tanvir.chashbash.domain.model.PriceRange
 import com.tanvir.chashbash.domain.planning.DisclaimerPolicy
+import com.tanvir.chashbash.ui.CalmLoading
 import com.tanvir.chashbash.ui.DisclaimerDialog
 import com.tanvir.chashbash.ui.FieldHorizon
 import com.tanvir.chashbash.ui.theme.ChashbashColors
@@ -86,7 +93,9 @@ fun PlanningScreen(
             },
         )
     }
-    Column(modifier = modifier.fillMaxSize()) {
+    var analysing by rememberSaveable { mutableStateOf(false) }
+    Box(modifier = modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize()) {
         // Living-scene header: the field horizon grows in once on entry
         // (sun rises, seedlings grow), then rests — no infinite motion.
         val growth = remember { Animatable(0.2f) }
@@ -136,8 +145,26 @@ fun PlanningScreen(
             0 -> CattlePlanningScreen(dataEpoch = dataEpoch)
             1 -> SmallLivestockPlanningScreen(isGoat = true)
             2 -> SmallLivestockPlanningScreen(isGoat = false)
-            else -> CropPlanningScreen()
+            else -> CropPlanningScreen(onAnalysingChange = { analysing = it })
         }
+    }
+    if (analysing) {
+        // True full-screen analysing state: covers the horizon header,
+        // the four tabs and the form (Design v3 FAIL was horizon+tabs
+        // still visible above a loading cover inside the crop tab).
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(ChashbashColors.Background)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) {},
+            contentAlignment = Alignment.Center,
+        ) {
+            CalmLoading()
+        }
+    }
     }
 }
 
@@ -221,6 +248,31 @@ internal fun localizePlanningDigits(text: String, language: String): String {
         .joinToString("")
 }
 
+
+/**
+ * Displays typed Latin digits as Bangla numerals in the Bangla UI
+ * (৫০০০০০, not 500000) while the stored value stays Latin for parsing.
+ * One-to-one character mapping, so offsets map identically.
+ */
+internal class BanglaDigitsVisualTransformation(
+    private val language: String,
+) : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText =
+        TransformedText(
+            AnnotatedString(localizePlanningDigits(text.text, language)),
+            OffsetMapping.Identity,
+        )
+}
+
+/** Normalises typed Bangla digits to Latin so parsing never breaks. */
+internal fun normalizeTypedDigits(text: String): String {
+    val bnDigits = "০১২৩৪৫৬৭৮৯"
+    return text.map { ch ->
+        val idx = bnDigits.indexOf(ch)
+        if (idx >= 0) '0' + idx else ch
+    }.joinToString("")
+}
+
 /** Grouped number with localised digits, e.g. ৫০০,০০০ in Bangla. */
 internal fun formatPlanningNumber(value: Long, language: String): String =
     localizePlanningDigits(
@@ -244,8 +296,7 @@ internal fun formatPlanningRange(first: Int, last: Int, language: String): Strin
  * Budget slider synced two ways with the budget text field: dragging
  * writes the rounded amount into the field, typing moves the thumb
  * (clamped to the slider range; the typed value itself is kept as-is).
- * The amount readout uses Bangla digits; the field keeps Latin digits
- * the user types.
+ * The amount readout and the field display use Bangla digits.
  */
 @Composable
 internal fun BudgetSlider(

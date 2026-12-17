@@ -96,7 +96,8 @@ fun CattlePlanningScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
         }
         OutlinedTextField(
             value = amountText,
-            onValueChange = { amountText = it.filter { ch -> ch.isDigit() } },
+            onValueChange = { amountText = normalizeTypedDigits(it).filter { ch -> ch in '0'..'9' } },
+            visualTransformation = BanglaDigitsVisualTransformation(language),
             label = {
                 Text(
                     stringResource(
@@ -150,10 +151,11 @@ fun CattlePlanningScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
         OutlinedTextField(
             value = ownCowPriceText,
             onValueChange = {
-                ownCowPriceText = it.filter { ch -> ch.isDigit() }
+                ownCowPriceText = normalizeTypedDigits(it).filter { ch -> ch in '0'..'9' }
                 draftStore.save(ownCowPriceText, ownFeedText)
             },
             label = { Text(stringResource(R.string.planning_own_cow_price)) },
+            visualTransformation = BanglaDigitsVisualTransformation(language),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             shape = RoundedCornerShape(16.dp),
@@ -162,10 +164,11 @@ fun CattlePlanningScreen(modifier: Modifier = Modifier, dataEpoch: Int = 0) {
         OutlinedTextField(
             value = ownFeedText,
             onValueChange = {
-                ownFeedText = it.filter { ch -> ch.isDigit() }
+                ownFeedText = normalizeTypedDigits(it).filter { ch -> ch in '0'..'9' }
                 draftStore.save(ownCowPriceText, ownFeedText)
             },
             label = { Text(stringResource(R.string.planning_own_feed)) },
+            visualTransformation = BanglaDigitsVisualTransformation(language),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             shape = RoundedCornerShape(16.dp),
